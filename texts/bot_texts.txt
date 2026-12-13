@@ -1,0 +1,4565 @@
+# ТЕКСТЫ БОТА TikSaves — правь любые строки под нужным языком и перезапускай бота.
+# Правила: не трогай строки ===== и --- xx ---; {плейсхолдеры} в фигурных скобках оставляй как есть;
+# HTML-теги (<b>, <i>, <code>, <a href="…">) закрывай. Пустой язык = остаётся прежний текст.
+# Проверка перед запуском:  python tools/texts.py check
+
+===== 0001 | core/config.py:377 =====
+--- ru ---
+🖼 <b>Готово</b> · @tiksavesbot
+--- en ---
+🖼 <b>Done</b> · @tiksavesbot
+--- uk ---
+🖼 <b>Готово</b> · @tiksavesbot
+--- kk ---
+🖼 <b>Дайын</b> · @tiksavesbot
+--- uz ---
+🖼 <b>Tayyor</b> · @tiksavesbot
+--- ky ---
+🖼 <b>Даяр</b> · @tiksavesbot
+
+===== 0002 | core/config.py:378 =====
+--- ru ---
+🎬 <b>Готово</b> · @tiksavesbot
+--- en ---
+🎬 <b>Done</b> · @tiksavesbot
+--- uk ---
+🎬 <b>Готово</b> · @tiksavesbot
+--- kk ---
+🎬 <b>Дайын</b> · @tiksavesbot
+--- uz ---
+🎬 <b>Tayyor</b> · @tiksavesbot
+--- ky ---
+🎬 <b>Даяр</b> · @tiksavesbot
+
+===== 0003 | core/config.py:379 =====
+--- ru ---
+🎵 <b>Звук готов</b> · @tiksavesbot
+--- en ---
+🎵 <b>Audio ready</b> · @tiksavesbot
+--- uk ---
+🎵 <b>Звук готовий</b> · @tiksavesbot
+--- kk ---
+🎵 <b>Дыбыс дайын</b> · @tiksavesbot
+--- uz ---
+🎵 <b>Ovoz tayyor</b> · @tiksavesbot
+--- ky ---
+🎵 <b>Үн даяр</b> · @tiksavesbot
+
+===== 0004 | core/config.py:388 =====
+--- ru ---
+<b>⚠️ Перед скачиванием</b>
+<blockquote>Скачивай только свой контент или тот, на который есть разрешение автора. Уважай чужой труд 🙏</blockquote>
+--- en ---
+<b>⚠️ Before you download</b>
+<blockquote>Download only your own content or content you have the author's permission for. Respect other people's work 🙏</blockquote>
+--- uk ---
+<b>⚠️ Перед завантаженням</b>
+<blockquote>Завантажуй лише власний контент або той, на який є дозвіл автора. Поважай чужу працю 🙏</blockquote>
+--- kk ---
+<b>⚠️ Жүктемес бұрын</b>
+<blockquote>Тек өз контентіңізді немесе автор рұқсат берген контентті жүктеңіз. Басқалардың еңбегін құрметтеңіз 🙏</blockquote>
+--- uz ---
+<b>⚠️ Yuklashdan oldin</b>
+<blockquote>Faqat oʻzingizning yoki muallif ruxsat bergan kontentni yuklang. Boshqalarning mehnatini hurmat qiling 🙏</blockquote>
+--- ky ---
+<b>⚠️ Жүктөөдөн мурун</b>
+<blockquote>Өзүңүздүн же автор уруксат берген контентти гана жүктөңүз. Башкалардын эмгегин сыйлаңыз 🙏</blockquote>
+
+===== 0005 | core/config.py:392 =====
+--- ru ---
+🛡 <b>Не так быстро</b>
+Запросы идут слишком часто. Подожди ~{n} сек. и пробуй снова — это защита от флуда.
+--- en ---
+🛡 <b>Not so fast</b>
+Requests are coming too often. Wait ~{n} sec. and try again — it's flood protection.
+--- uk ---
+🛡 <b>Не так швидко</b>
+Запити надходять надто часто. Зачекай ~{n} сек. і спробуй знову — це захист від флуду.
+--- kk ---
+🛡 <b>Тым жылдам</b>
+Сұраныстар тым жиі келіп жатыр. ~{n} сек. күтіп, қайта көріңіз — бұл флудтан қорғау.
+--- uz ---
+🛡 <b>Shoshilmang</b>
+Soʻrovlar juda tez-tez kelyapti. ~{n} soniya kuting va qayta urinib koʻring — bu fluddan himoya.
+--- ky ---
+🛡 <b>Ашыкпаңыз</b>
+Суроолор өтө тез-тез келип жатат. ~{n} сек. күтүп, кайра аракет кылыңыз — бул флуддан коргонуу.
+
+===== 0006 | core/config.py:393 =====
+--- ru ---
+⏳ <b>Лимит скачиваний</b>
+Подожди ~{n} сек. — и продолжим.
+--- en ---
+⏳ <b>Download limit</b>
+Wait ~{n} sec. — and we'll continue.
+--- uk ---
+⏳ <b>Ліміт завантажень</b>
+Зачекай ~{n} сек. — і продовжимо.
+--- kk ---
+⏳ <b>Жүктеу шегі</b>
+~{n} сек. күтіңіз — жалғастырамыз.
+--- uz ---
+⏳ <b>Yuklash chegarasi</b>
+~{n} soniya kuting — davom etamiz.
+--- ky ---
+⏳ <b>Жүктөө чеги</b>
+~{n} сек. күтүңүз — улантабыз.
+
+===== 0007 | core/config.py:394 =====
+--- ru ---
+📸 <b>Лимит по фото</b>
+Подожди ~{n} сек. — и продолжим.
+--- en ---
+📸 <b>Photo limit</b>
+Wait ~{n} sec. — and we'll continue.
+--- uk ---
+📸 <b>Ліміт фото</b>
+Зачекай ~{n} сек. — і продовжимо.
+--- kk ---
+📸 <b>Фото шегі</b>
+~{n} сек. күтіңіз — жалғастырамыз.
+--- uz ---
+📸 <b>Rasm chegarasi</b>
+~{n} soniya kuting — davom etamiz.
+--- ky ---
+📸 <b>Сүрөт чеги</b>
+~{n} сек. күтүңүз — улантабыз.
+
+===== 0008 | core/donate.py:29 =====
+--- ru ---
+💖 Поддержка разработчика
+--- en ---
+💖 Support the developer
+--- uk ---
+💖 Підтримка розробника
+--- kk ---
+💖 Әзірлеушіні қолдау
+--- uz ---
+💖 Dasturchini qoʻllab-quvvatlash
+--- ky ---
+💖 Иштеп чыгуучуну колдоо
+
+===== 0009 | core/donate.py:30 =====
+--- ru ---
+Донат на развитие бота
+--- en ---
+A donation for the bot's development
+--- uk ---
+Донат на розвиток бота
+--- kk ---
+Ботты дамытуға донат
+--- uz ---
+Botni rivojlantirish uchun xayriya
+--- ky ---
+Ботту өнүктүрүүгө донат
+
+===== 0010 | core/donate.py:34 =====
+--- ru ---
+Чаевые
+--- en ---
+Tip
+--- uk ---
+Чайові
+--- kk ---
+Шайлық
+--- uz ---
+Choychaqa
+--- ky ---
+Чайлык
+
+===== 0011 | core/gates.py:117 =====
+--- ru ---
+Бан за флуд.
+--- en ---
+Banned for flooding.
+--- uk ---
+Бан за флуд.
+--- kk ---
+Флуд үшін бұғатталды.
+--- uz ---
+Flud uchun bloklandi.
+--- ky ---
+Флуд үчүн бөгөттөлдү.
+
+===== 0012 | core/gates.py:54 =====
+--- ru ---
+🛠 <b>Технические работы</b>
+--- en ---
+🛠 <b>Maintenance</b>
+--- uk ---
+🛠 <b>Технічні роботи</b>
+--- kk ---
+🛠 <b>Техникалық жұмыстар</b>
+--- uz ---
+🛠 <b>Texnik ishlar</b>
+--- ky ---
+🛠 <b>Техникалык иштер</b>
+
+===== 0013 | core/gates.py:96 =====
+--- ru ---
+Вы в бане.
+--- en ---
+You are banned.
+--- uk ---
+Ти в бані.
+--- kk ---
+Сіз бұғатталдыңыз.
+--- uz ---
+Siz bloklandingiz.
+--- ky ---
+Сиз бөгөттөлдүңүз.
+
+===== 0014 | core/live_settings.py:19 =====
+--- ru ---
+МБ
+--- en ---
+MB
+--- uk ---
+МБ
+--- kk ---
+МБ
+--- uz ---
+MB
+--- ky ---
+МБ
+
+===== 0015 | core/live_settings.py:26 =====
+--- ru ---
+фото
+--- en ---
+photo
+--- uk ---
+фото
+--- kk ---
+фото
+--- uz ---
+foto
+--- ky ---
+сүрөт
+
+===== 0016 | core/nudge_texts.py:20 =====
+--- ru ---
+Если TikSaves вам полезен, можно поддержать проект добровольным донатом. Любая сумма помогает оплачивать сервер и дальнейшую работу бота.
+
+Доступные способы: ⭐ Telegram Stars, 🏦 СБП или 💳 карта.
+--- en ---
+If TikSaves is useful to you, you can support the project with a voluntary donation. Any amount helps cover server costs and ongoing development.
+
+Available methods: ⭐ Telegram Stars, 🏦 local bank transfer or 💳 card.
+--- uk ---
+Якщо TikSaves корисний для вас, проєкт можна підтримати добровільним донатом. Будь-яка сума допомагає оплачувати сервер і подальшу роботу бота.
+
+Доступні способи: ⭐ Telegram Stars, 🏦 СБП або 💳 картка.
+--- kk ---
+TikSaves сізге пайдалы болса, жобаны ерікті донатпен қолдауға болады. Кез келген сома сервер мен боттың әрі қарайғы жұмысын қаржыландыруға көмектеседі.
+
+Қолжетімді тәсілдер: ⭐ Telegram Stars, 🏦 СБП немесе 💳 карта.
+--- uz ---
+TikSaves sizga foydali boʻlsa, loyihani ixtiyoriy xayriya bilan qoʻllab-quvvatlashingiz mumkin. Har bir summa server va botning keyingi ishini moliyalashtirishga yordam beradi.
+
+Usullar: ⭐ Telegram Stars, 🏦 bank oʻtkazmasi yoki 💳 karta.
+--- ky ---
+TikSaves сизге пайдалуу болсо, долбоорду ыктыярдуу донат менен колдоо берсеңиз болот. Ар кандай сумма серверди жана боттун андан кийинки ишин каржылоого жардам берет.
+
+Жолдор: ⭐ Telegram Stars, 🏦 СБП же 💳 карта.
+
+===== 0017 | core/nudge_texts.py:28 =====
+--- ru ---
+Поддержка проекта необязательна, но благодарна за помощь. Если хотите, откройте раздел доната и выберите удобный способ.
+--- en ---
+Supporting the project is optional, but always appreciated. If you'd like to help, open the donation section and choose a convenient method.
+--- uk ---
+Підтримка проєкту необов’язкова, але ми вдячні за допомогу. Якщо хочете допомогти, відкрийте розділ донату та оберіть зручний спосіб.
+--- kk ---
+Жобаны қолдау міндетті емес, бірақ көмегіңіз үшін рақмет. Қалаған жағдайда донат бөлімін ашып, ыңғайлы тәсілді таңдаңыз.
+--- uz ---
+Loyihani qoʻllab-quvvatlash majburiy emas, ammo yordam uchun minnatdormiz. Xohlov boʻlsa, xayriya boʻlimini ochib, qulay usulni tanlang.
+--- ky ---
+Долбоорду колдоо милдеттүү эмес, бирок жардам үчүн рахмат. Каалаңызча донат бөлүмүн ачып, ыңгайлуу ыкманы тандаңыз.
+
+===== 0018 | core/nudge_texts.py:36 =====
+--- ru ---
+TikSaves экономит время на скачиваниях. Если хотите выразить благодарность, доступен добровольный донат: ⭐ Stars, СБП или банковская карта.
+--- en ---
+TikSaves saves time on downloads. If you'd like to say thank you, you can use a voluntary donation: ⭐ Stars, a local bank transfer or a card.
+--- uk ---
+TikSaves економить час під час завантажень. Якщо хочете подякувати, доступний добровільний донат: ⭐ Stars, СБП або банківська картка.
+--- kk ---
+TikSaves жүктеулер кезінде уақытты үнемдейді. Рахмет айтқыңыз келсе, ерікті донат қолжетімді: ⭐ Stars, СБП немесе банк картасы.
+--- uz ---
+TikSaves yuklashda vaqt tejaydi. Minnatdorchilik bildirishni xohlasangiz, ixtiyoriy xayriya mavjud: ⭐ Stars, bank oʻtkazmasi yoki karta.
+--- ky ---
+TikSaves жүктөөлөрдө убакыт үнөмдөйт. Рахмат айткыңыз келсе, ыктыярдуу донат бар: ⭐ Stars, СБП же банк карты.
+
+===== 0019 | core/nudge_texts.py:44 =====
+--- ru ---
+Бот продолжит работу благодаря сообществу. Если хотите поддержать сервер и развитие, откройте /donate.
+--- en ---
+The bot relies on community support to keep running. If you'd like to help with hosting and development, open /donate.
+--- uk ---
+Бот продовжує працювати завдяки спільноті. Якщо хочете підтримати сервер і розвиток, відкрийте /donate.
+--- kk ---
+Бот қауымдастықтың қолдауымен жұмысын жалғастырады. Сервер мен дамуды қолдағыңыз келсе, /donate бөлімін ашыңыз.
+--- uz ---
+Bot hamjamiyat koʻmagida ishlashni davom ettiradi. Server va rivojlanishni qoʻllab-quvvatlamoqchi boʻlsangiz, /donate boʻlimini oching.
+--- ky ---
+Бот коомчулуктун колдоосу менен иштөөдө. Серверди жана өнүгүүнү колдогуңуз келсе, /donate бөлүмүн ачыңыз.
+
+===== 0020 | core/nudge_texts.py:52 =====
+--- ru ---
+TikSaves остаётся доступным без рекламы. Можно поддержать проект добровольным донатом — это помогает сохранить стабильную работу.
+--- en ---
+TikSaves remains available without advertising. You can support the project with an optional donation to help maintain reliable operation.
+--- uk ---
+TikSaves залишаються доступними без реклами. Проєкт можна підтримати добровільним донатом — це допоможе зберегти стабільну роботу.
+--- kk ---
+TikSaves жарнамасыз жұмысын жалғастыруда. Жобаға ерікті донатпен қолдау көрсетіп, тұрақты жұмысты сақтауға көмектесе аласыз.
+--- uz ---
+TikSaves reklamasiz ishlashda davom etadi. Loyihani ixtiyoriy xayriya bilan qoʻllab-quvvatlab, barqaror ishini saqlab qolishga yordam berishingiz mumkin.
+--- ky ---
+TikSaves рекламасыз иштей берет. Долбоорду ыктыярдуу донат менен колдоп, туруктуу ишин сактап калууга жардам бере аласыз.
+
+===== 0021 | core/nudge_texts.py:60 =====
+--- ru ---
+Спасибо за использование TikSaves. Поддержать проект можно через Telegram Stars, СБП или доступную карточную систему.
+--- en ---
+Thank you for using TikSaves. You can support the project through Telegram Stars, a local bank transfer or a card.
+--- uk ---
+Дякуємо за використання TikSaves. Підтримати проєкт можна через Telegram Stars, СБП або доступну карткову систему.
+--- kk ---
+TikSaves-ті пайдаланғаныңыз үшін рақмет. Жобаны Telegram Stars, СБП немесе қолжетімді карта жүйесі арқылы қолдай аласыз.
+--- uz ---
+TikSaves-dan foydalanganingiz uchun rahmat. Loyihani Telegram Stars, bank oʻtkazmasi yoki mavjud karta tizimi orqali qoʻllab-quvvatlashingiz mumkin.
+--- ky ---
+TikSaves колдонуганыңыз үчүн рахмат. Долбоорду Telegram Stars, СБП же жеткиликтүү карта системасы аркылуу колдоно аласыз.
+
+===== 0022 | core/nudge_texts.py:71 =====
+--- ru ---
+💎 <b>ХОЧЕШЬ БЕЗ ЭТИХ СООБЩЕНИЙ?</b> 💎
+
+Бери <b>PREMIUM</b>: 🔕 никаких напоминаний, ⚡ лимиты ×{m}, 🛡 мягкий антифлуд и значок 💎 — всего за ⭐ Stars!
+
+👇 <b>ПОДРОБНЕЕ</b>
+--- en ---
+💎 <b>WANT NO MORE OF THESE MESSAGES?</b> 💎
+
+Get <b>PREMIUM</b>: 🔕 no reminders, ⚡ limits ×{m}, 🛡 softer anti-flood and a 💎 badge — just for ⭐ Stars!
+
+👇 <b>LEARN MORE</b>
+--- uk ---
+💎 <b>ХОЧЕШ БЕЗ ЦИХ ПОВІДОМЛЕНЬ?</b> 💎
+
+Бери <b>PREMIUM</b>: 🔕 жодних нагадувань, ⚡ ліміти ×{m}, 🛡 м’який антифлуд і значок 💎 — лише за ⭐ Stars!
+
+👇 <b>ДОКЛАДНІШЕ</b>
+--- kk ---
+💎 <b>БҰЛ ХАБАРЛАМАЛАРСЫЗ ҚАЛАЙСЫЗ БА?</b> 💎
+
+<b>PREMIUM</b> алыңыз: 🔕 еске салулар жоқ, ⚡ лимиттер ×{m}, 🛡 жұмсақ флудқа қарсы жүйе және 💎 белгісі — тек ⭐ Stars-қа!
+
+👇 <b>ТОЛЫҒЫРАҚ</b>
+--- uz ---
+💎 <b>BU XABARLARSIZ XOHLAYSIZMI?</b> 💎
+
+<b>PREMIUM</b> oling: 🔕 eslatmalarsiz, ⚡ limitlar ×{m}, 🛡 yumshoq antiflud va 💎 belgisi — faqat ⭐ Stars evaziga!
+
+👇 <b>BATAFSIL</b>
+--- ky ---
+💎 <b>БУЛ КАБАРЛАРСЫЗ КАЛАЙСЫЗБЫ?</b> 💎
+
+<b>PREMIUM</b> алыңыз: 🔕 эскертмелерсиз, ⚡ лимиттер ×{m}, 🛡 жумшак антифлуд жана 💎 белгиси — болгону ⭐ Stars үчүн!
+
+👇 <b>КЕҢИРИ</b>
+
+===== 0023 | core/nudge_texts.py:80 =====
+--- ru ---
+📌 <b>НЕ ЗАБЫВАЙ!</b>
+
+Что-то не работает или есть идея? Команда <b>/support</b> — и админ ответит прямо в чате. 🙌
+--- en ---
+📌 <b>DON'T FORGET!</b>
+
+Something broken or have an idea? The <b>/support</b> command — and the admin will reply right in the chat. 🙌
+--- uk ---
+📌 <b>НЕ ЗАБУВАЙ!</b>
+
+Щось не працює або є ідея? Команда <b>/support</b> — і адмін відповість прямо в чаті. 🙌
+--- kk ---
+📌 <b>ЕСТЕН ШЫҒАРМАҢЫЗ!</b>
+
+Бір нәрсе жұмыс істемей ме немесе идеяңыз бар ма? <b>/support</b> командасы — әкімші чатта жауап береді. 🙌
+--- uz ---
+📌 <b>ESDAN CHIQARMANG!</b>
+
+Nimadir ishlamayaptimi yoki gʻoyangiz bormi? <b>/support</b> buyrugʻi — administrator chatda javob beradi. 🙌
+--- ky ---
+📌 <b>УНУТПАҢЫЗ!</b>
+
+Бир нерсе иштебей жатабы же идеяңыз барбы? <b>/support</b> буйругу — администратор чатта жооп берет. 🙌
+
+===== 0024 | core/nudge_texts.py:90 =====
+--- ru ---
+Поддержите развитие TikSaves добровольным донатом.
+
+Команда /donate позволяет выбрать Telegram Stars, СБП или доступный способ оплаты. Любая сумма помогает поддерживать сервер и безрекламную работу бота.
+
+Спасибо за использование сервиса.
+--- en ---
+Support TikSaves development with an optional donation.
+
+Use /donate to choose Telegram Stars, a local bank transfer or another available payment method. Any amount helps maintain the server and an ad-free experience.
+
+Thank you for using the service.
+--- uk ---
+Підтримайте розвиток TikSaves добровільним донатом.
+
+Команда /donate дозволяє обрати Telegram Stars, СБП або інший доступний спосіб оплати. Будь-яка сума допомагає підтримувати сервер і безрекламну роботу бота.
+
+Дякуємо за користування сервісом.
+--- kk ---
+TikSaves дамуын ерікті донатпен қолдаңыз.
+
+/donate командасы Telegram Stars, СБП немесе басқа қолжетімді төлем тәсілін таңдауға мүмкіндік береді. Кез келген сома сервер мен боттың жарнамасыз жұмысын сақтауға көмектеседі.
+
+Қызметті пайдаланғаныңыз үшін рақмет.
+--- uz ---
+TikSaves rivojlanishini ixtiyoriy xayriya bilan qoʻllab-quvvatlang.
+
+/donate buyrugʻi Telegram Stars, bank oʻtkazmasi yoki boshqa mavjud toʻlov usulini tanlash imkonini beradi. Har qanday summa server va botning reklamasiz ishlashini taʼminlashga yordam beradi.
+
+Xizmatdan foydalanganingiz uchun rahmat.
+--- ky ---
+TikSaves өнүгүүсүн ыктыярдуу донат менен колдоңуз.
+
+/donate буйругу Telegram Stars, СБП же башка жеткиликтүү төлөм ыкмасын тандоо мүмкүнчүлүгүн берет. Ар кандай сумма серверди жана боттун рекламасыз ишин сактоого жардам берет.
+
+Кызматты колдонуганыңыз үчүн рахмат.
+
+===== 0025 | core/owner_gifts.py:35 =====
+--- ru ---
+🎁 <b>Подарок владельцу бота</b>
+━━━━━━━━━━━━━━━━━━━━
+
+Хочешь порадовать автора? Выбери подарок — он оплачивается звёздами ⭐ и придёт владельцу в личные сообщения.
+
+ℹ️ Администрация бота может видеть отправителя в служебных логах, даже если ты выберешь «анонимно».
+
+Выбери подарок 👇
+--- en ---
+🎁 <b>Gift to the bot owner</b>
+━━━━━━━━━━━━━━━━━━━━
+
+Want to make the author happy? Pick a gift — it's paid with Stars ⭐ and will arrive in the owner's private messages.
+
+ℹ️ Bot administration may see the sender in service logs, even if you choose «anonymous».
+
+Pick a gift 👇
+--- uk ---
+🎁 <b>Подарунок власнику бота</b>
+━━━━━━━━━━━━━━━━━━━━
+
+Хочеш потішити автора? Обери подарунок — він оплачується зірками ⭐ і прийде власнику в особисті повідомлення.
+
+ℹ️ Адміністрація бота може бачити відправника в службових логах, навіть якщо ти обереш «анонімно».
+
+Обери подарунок 👇
+--- kk ---
+🎁 <b>Бот иесіне сыйлық</b>
+━━━━━━━━━━━━━━━━━━━━
+
+Авторды қуантқыңыз келе ме? Сыйлық таңдаңыз — ол жұлдыздармен ⭐ төленеді және иесіне жеке хабарламамен жетеді.
+
+ℹ️ «Анонимді» таңдасаңыз да, бот әкімшілігі қызметтік логтарда жіберушіні көре алады.
+
+Сыйлық таңдаңыз 👇
+--- uz ---
+🎁 <b>Bot egasiga sovg‘a</b>
+━━━━━━━━━━━━━━━━━━━━
+
+Muallifni xursand qilmoqchimisiz? Sovg‘ani tanlang — u yulduzlar ⭐ bilan to‘lanadi va egasiga shaxsiy xabarda yetib boradi.
+
+ℹ️ «Anonim»ni tanlasangiz ham, bot ma’muriyati xizmat loglarida jo‘natuvchini ko‘rishi mumkin.
+
+Sovg‘ani tanlang 👇
+--- ky ---
+🎁 <b>Бот ээсине белек</b>
+━━━━━━━━━━━━━━━━━━━━
+
+Авторду кубандыргыңыз келеби? Белек тандаңыз — ал жылдыздар ⭐ менен төлөнөт жана ээсине жеке билдирүү менен жетет.
+
+ℹ️ «Анонимдүү» тандасаңыз да, бот администрациясы кызматтык логдордо жөнөтүүчүнү көрүшү мүмкүн.
+
+Белек тандаңыз 👇
+
+===== 0026 | core/owner_gifts.py:41 =====
+--- ru ---
+🎁 Подарки пока не добавлены — загляни позже.
+--- en ---
+🎁 No gifts have been added yet — check back later.
+--- uk ---
+🎁 Подарунків поки немає — зазирни пізніше.
+--- kk ---
+🎁 Сыйлықтар әлі қосылмаған — кейінірек кіріңіз.
+--- uz ---
+🎁 Sovg‘alar hali qo‘shilmagan — keyinroq kiring.
+--- ky ---
+🎁 Белектер азырынча кошула элек — кийинчерээк кириңиз.
+
+===== 0027 | core/owner_gifts.py:43 =====
+--- ru ---
+{emoji} <b>{name}</b> — {price} ⭐
+
+Как отправить подарок?
+
+🕶 <b>Анонимно</b> — имя не будет указано в подарке
+👤 <b>От моего имени</b> — владелец увидит, кто подарил
+--- en ---
+{emoji} <b>{name}</b> — {price} ⭐
+
+How do you want to send the gift?
+
+🕶 <b>Anonymously</b> — your name won't be shown in the gift
+👤 <b>From my name</b> — the owner will see who sent it
+--- uk ---
+{emoji} <b>{name}</b> — {price} ⭐
+
+Як надіслати подарунок?
+
+🕶 <b>Анонімно</b> — ім’я не буде вказано в подарунку
+👤 <b>Від мого імені</b> — власник побачить, хто подарував
+--- kk ---
+{emoji} <b>{name}</b> — {price} ⭐
+
+Сыйлықты қалай жіберу керек?
+
+🕶 <b>Анонимді</b> — сыйлықта атыңыз көрсетілмейді
+👤 <b>Өз атымнан</b> — иесі кім сыйлағанын көреді
+--- uz ---
+{emoji} <b>{name}</b> — {price} ⭐
+
+Sovg‘ani qanday yuborasiz?
+
+🕶 <b>Anonim</b> — sovg‘ada ismingiz ko‘rsatilmaydi
+👤 <b>Mening ismimdan</b> — egasi kim sovg‘a qilganini ko‘radi
+--- ky ---
+{emoji} <b>{name}</b> — {price} ⭐
+
+Белекти кантип жөнөтөсүз?
+
+🕶 <b>Анонимдүү</b> — белекте атыңыз көрсөтүлбөйт
+👤 <b>Өз атымдан</b> — ээси ким белек бергенин көрөт
+
+===== 0028 | core/owner_gifts.py:48 =====
+--- ru ---
+💌 <b>Добавить сообщение к подарку?</b>
+--- en ---
+💌 <b>Add a message to the gift?</b>
+--- uk ---
+💌 <b>Додати повідомлення до подарунка?</b>
+--- kk ---
+💌 <b>Сыйлыққа хабарлама қосасыз ба?</b>
+--- uz ---
+💌 <b>Sovg‘aga xabar qo‘shasizmi?</b>
+--- ky ---
+💌 <b>Белекке билдирүү кошосузбу?</b>
+
+===== 0029 | core/owner_gifts.py:49 =====
+--- ru ---
+✍️ Напиши текст к подарку одним сообщением (до {n} символов).
+
+Отмена — кнопка ниже.
+--- en ---
+✍️ Write the text for the gift in one message (up to {n} characters).
+
+To cancel, use the button below.
+--- uk ---
+✍️ Напиши текст до подарунка одним повідомленням (до {n} символів).
+
+Скасувати — кнопка нижче.
+--- kk ---
+✍️ Сыйлыққа мәтінді бір хабарламамен жазыңыз ({n} таңбаға дейін).
+
+Болдырмау — төмендегі түйме.
+--- uz ---
+✍️ Sovg‘a uchun matnni bitta xabarda yozing ({n} belgigacha).
+
+Bekor qilish — pastdagi tugma.
+--- ky ---
+✍️ Белекке текстти бир билдирүү менен жазыңыз ({n} белгиге чейин).
+
+Жокко чыгаруу — төмөнкү баскыч.
+
+===== 0030 | core/owner_gifts.py:50 =====
+--- ru ---
+❌ Слишком длинно: максимум {n} символов. Сократи и пришли ещё раз.
+--- en ---
+❌ Too long: {n} characters maximum. Shorten it and send again.
+--- uk ---
+❌ Занадто довго: максимум {n} символів. Скороти й надішли ще раз.
+--- kk ---
+❌ Тым ұзын: ең көбі {n} таңба. Қысқартып, қайта жіберіңіз.
+--- uz ---
+❌ Juda uzun: ko‘pi bilan {n} belgi. Qisqartirib, qayta yuboring.
+--- ky ---
+❌ Өтө узун: эң көбү {n} белги. Кыскартып, кайра жөнөтүңүз.
+
+===== 0031 | core/owner_gifts.py:52 =====
+--- ru ---
+🎁 <b>Проверь подарок</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> — {price} ⭐
+👤 От кого: <b>{sender}</b>
+💌 Текст: {text}
+
+Всё верно? Нажми «Оплатить».
+--- en ---
+🎁 <b>Check your gift</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> — {price} ⭐
+👤 From: <b>{sender}</b>
+💌 Text: {text}
+
+All correct? Tap «Pay».
+--- uk ---
+🎁 <b>Перевір подарунок</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> — {price} ⭐
+👤 Від кого: <b>{sender}</b>
+💌 Текст: {text}
+
+Все вірно? Натисни «Сплатити».
+--- kk ---
+🎁 <b>Сыйлықты тексеріңіз</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> — {price} ⭐
+👤 Кімнен: <b>{sender}</b>
+💌 Мәтін: {text}
+
+Бәрі дұрыс па? «Төлеу» түймесін басыңыз.
+--- uz ---
+🎁 <b>Sovg‘ani tekshiring</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> — {price} ⭐
+👤 Kimdan: <b>{sender}</b>
+💌 Matn: {text}
+
+Hammasi to‘g‘rimi? «To‘lash»ni bosing.
+--- ky ---
+🎁 <b>Белегиңизди текшериңиз</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> — {price} ⭐
+👤 Кимден: <b>{sender}</b>
+💌 Текст: {text}
+
+Бардыгы туурабы? «Төлөө» баскычын басыңыз.
+
+===== 0032 | core/owner_gifts.py:59 =====
+--- ru ---
+🕶 анонимно
+--- en ---
+🕶 anonymously
+--- uk ---
+🕶 анонімно
+--- kk ---
+🕶 анонимді
+--- uz ---
+🕶 anonim
+--- ky ---
+🕶 анонимдүү
+
+===== 0033 | core/owner_gifts.py:60 =====
+--- ru ---
+👤 от моего имени
+--- en ---
+👤 from my name
+--- uk ---
+👤 від мого імені
+--- kk ---
+👤 өз атымнан
+--- uz ---
+👤 mening ismimdan
+--- ky ---
+👤 өз атымдан
+
+===== 0034 | core/owner_gifts.py:61 =====
+--- ru ---
+— без текста —
+--- en ---
+— no text —
+--- uk ---
+— без тексту —
+--- kk ---
+— мәтінсіз —
+--- uz ---
+— matnsiz —
+--- ky ---
+— тексти жок —
+
+===== 0035 | core/owner_gifts.py:62 =====
+--- ru ---
+❌ Отменено.
+--- en ---
+❌ Cancelled.
+--- uk ---
+❌ Скасовано.
+--- kk ---
+❌ Болдырылмады.
+--- uz ---
+❌ Bekor qilindi.
+--- ky ---
+❌ Жокко чыгарылды.
+
+===== 0036 | core/owner_gifts.py:63 =====
+--- ru ---
+⌛ Выбор подарка устарел — открой /donate и начни заново.
+--- en ---
+⌛ The gift selection has expired — open /donate and start again.
+--- uk ---
+⌛ Вибір подарунка застарів — відкрий /donate і почни знову.
+--- kk ---
+⌛ Сыйлық таңдау мерзімі өтті — /donate ашып, қайта бастаңыз.
+--- uz ---
+⌛ Sovg‘a tanlash eskirdi — /donate ni ochib, qaytadan boshlang.
+--- ky ---
+⌛ Белек тандоо эскирди — /donate ачып, кайра баштаңыз.
+
+===== 0037 | core/owner_gifts.py:64 =====
+--- ru ---
+✅ <b>Подарок отправлен!</b> 🎁
+
+Спасибо — владельцу будет приятно 💛
+--- en ---
+✅ <b>Gift sent!</b> 🎁
+
+Thank you — the owner will be happy 💛
+--- uk ---
+✅ <b>Подарунок надіслано!</b> 🎁
+
+Дякуємо — власнику буде приємно 💛
+--- kk ---
+✅ <b>Сыйлық жіберілді!</b> 🎁
+
+Рахмет — иесі қуанады 💛
+--- uz ---
+✅ <b>Sovg‘a yuborildi!</b> 🎁
+
+Rahmat — egasi xursand bo‘ladi 💛
+--- ky ---
+✅ <b>Белек жөнөтүлдү!</b> 🎁
+
+Рахмат — ээси кубанат 💛
+
+===== 0038 | core/owner_gifts.py:65 =====
+--- ru ---
+⚠️ Оплата получена, но данные подарка потерялись. Напиши в /support — разберёмся.
+--- en ---
+⚠️ Payment received, but the gift data was lost. Write to /support and we'll sort it out.
+--- uk ---
+⚠️ Оплату отримано, але дані подарунка втрачено. Напиши в /support — розберемося.
+--- kk ---
+⚠️ Төлем алынды, бірақ сыйлық деректері жоғалды. /support бөліміне жазыңыз — анықтаймыз.
+--- uz ---
+⚠️ To‘lov olindi, lekin sovg‘a ma’lumotlari yo‘qolgan. /support ga yozing — hal qilamiz.
+--- ky ---
+⚠️ Төлөм алынды, бирок белек маалыматы жоголгон. /support бөлүмүнө жазыңыз — чечебиз.
+
+===== 0039 | core/owner_gifts.py:66 =====
+--- ru ---
+🎁 <b>Вам подарок!</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> · {price} ⭐
+👤 От: {sender}
+--- en ---
+🎁 <b>You have a gift!</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> · {price} ⭐
+👤 From: {sender}
+--- uk ---
+🎁 <b>Вам подарунок!</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> · {price} ⭐
+👤 Від: {sender}
+--- kk ---
+🎁 <b>Сізге сыйлық!</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> · {price} ⭐
+👤 Кімнен: {sender}
+--- uz ---
+🎁 <b>Sizga sovg‘a!</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> · {price} ⭐
+👤 Kimdan: {sender}
+--- ky ---
+🎁 <b>Сизге белек!</b>
+━━━━━━━━━━━━━━━━━━━━
+
+{emoji} <b>{name}</b> · {price} ⭐
+👤 Кимден: {sender}
+
+===== 0040 | core/owner_gifts.py:67 =====
+--- ru ---
+🕶 Аноним
+--- en ---
+🕶 Anonymous
+--- uk ---
+🕶 Анонім
+--- kk ---
+🕶 Аноним
+--- uz ---
+🕶 Anonim
+--- ky ---
+🕶 Аноним
+
+===== 0041 | core/owner_gifts.py:68 =====
+--- ru ---
+Подарок владельцу бота
+--- en ---
+A gift for the bot owner
+--- uk ---
+Подарунок власнику бота
+--- kk ---
+Бот иесіне сыйлық
+--- uz ---
+Bot egasiga sovg‘a
+--- ky ---
+Бот ээсине белек
+
+===== 0042 | core/owner_gifts.py:69 =====
+--- ru ---
+🕶 Анонимно
+--- en ---
+🕶 Anonymously
+--- uk ---
+🕶 Анонімно
+--- kk ---
+🕶 Анонимді
+--- uz ---
+🕶 Anonim
+--- ky ---
+🕶 Анонимдүү
+
+===== 0043 | core/owner_gifts.py:70 =====
+--- ru ---
+👤 От моего имени
+--- en ---
+👤 From my name
+--- uk ---
+👤 Від мого імені
+--- kk ---
+👤 Өз атымнан
+--- uz ---
+👤 Mening ismimdan
+--- ky ---
+👤 Өз атымдан
+
+===== 0044 | core/owner_gifts.py:71 =====
+--- ru ---
+✍️ Добавить текст
+--- en ---
+✍️ Add text
+--- uk ---
+✍️ Додати текст
+--- kk ---
+✍️ Мәтін қосу
+--- uz ---
+✍️ Matn qo‘shish
+--- ky ---
+✍️ Текст кошуу
+
+===== 0045 | core/owner_gifts.py:72 =====
+--- ru ---
+➡️ Без текста
+--- en ---
+➡️ No text
+--- uk ---
+➡️ Без тексту
+--- kk ---
+➡️ Мәтінсіз
+--- uz ---
+➡️ Matnsiz
+--- ky ---
+➡️ Текстсиз
+
+===== 0046 | core/owner_gifts.py:73 =====
+--- ru ---
+⬅️ Назад
+--- en ---
+⬅️ Back
+--- uk ---
+⬅️ Назад
+--- kk ---
+⬅️ Артқа
+--- uz ---
+⬅️ Orqaga
+--- ky ---
+⬅️ Артка
+
+===== 0047 | core/owner_gifts.py:74 =====
+--- ru ---
+❌ Отмена
+--- en ---
+❌ Cancel
+--- uk ---
+❌ Скасувати
+--- kk ---
+❌ Болдырмау
+--- uz ---
+❌ Bekor qilish
+--- ky ---
+❌ Жокко чыгаруу
+
+===== 0048 | core/owner_gifts.py:75 =====
+--- ru ---
+⭐ Оплатить {price}
+--- en ---
+⭐ Pay {price}
+--- uk ---
+⭐ Сплатити {price}
+--- kk ---
+⭐ Төлеу {price}
+--- uz ---
+⭐ To‘lash {price}
+--- ky ---
+⭐ Төлөө {price}
+
+===== 0049 | core/owner_gifts.py:76 =====
+--- ru ---
+🎁 Подарить подарок
+--- en ---
+🎁 Send a gift
+--- uk ---
+🎁 Подарувати подарунок
+--- kk ---
+🎁 Сыйлық жасау
+--- uz ---
+🎁 Sovg‘a qilish
+--- ky ---
+🎁 Белек берүү
+
+===== 0050 | core/stats.py:256 =====
+--- ru ---
+🎬 Видео скачано:
+--- en ---
+🎬 Videos downloaded:
+--- uk ---
+🎬 Відео завантажено:
+--- kk ---
+🎬 Жүктелген бейне:
+--- uz ---
+🎬 Yuklab olingan video:
+--- ky ---
+🎬 Жүктөлгөн видео:
+
+===== 0051 | core/stats.py:257 =====
+--- ru ---
+По платформам:
+--- en ---
+By platform:
+--- uk ---
+За платформами:
+--- kk ---
+Платформалар бойынша:
+--- uz ---
+Platformalar boʻyicha:
+--- ky ---
+Платформалар боюнча:
+
+===== 0052 | core/stats.py:258 =====
+--- ru ---
+🗃️ <b>Другие скачивания:</b>
+--- en ---
+🗃️ <b>Other downloads:</b>
+--- uk ---
+🗃️ <b>Інші завантаження:</b>
+--- kk ---
+🗃️ <b>Басқа жүктеулер:</b>
+--- uz ---
+🗃️ <b>Boshqa yuklashlar:</b>
+--- ky ---
+🗃️ <b>Башка жүктөөлөр:</b>
+
+===== 0053 | core/stats.py:259 =====
+--- ru ---
+🖼️ Фото скачано:
+--- en ---
+🖼️ Photos downloaded:
+--- uk ---
+🖼️ Фото завантажено:
+--- kk ---
+🖼️ Жүктелген фото:
+--- uz ---
+🖼️ Yuklab olingan rasm:
+--- ky ---
+🖼️ Жүктөлгөн сүрөт:
+
+===== 0054 | core/stats.py:260 =====
+--- ru ---
+🎵 Аудио скачано:
+--- en ---
+🎵 Audio downloaded:
+--- uk ---
+🎵 Аудіо завантажено:
+--- kk ---
+🎵 Жүктелген аудио:
+--- uz ---
+🎵 Yuklab olingan audio:
+--- ky ---
+🎵 Жүктөлгөн аудио:
+
+===== 0055 | core/stats.py:261 =====
+--- ru ---
+📝 Описаний скачано:
+--- en ---
+📝 Descriptions downloaded:
+--- uk ---
+📝 Описів завантажено:
+--- kk ---
+📝 Жүктелген сипаттама:
+--- uz ---
+📝 Yuklab olingan tavsif:
+--- ky ---
+📝 Жүктөлгөн сүрөттөмө:
+
+===== 0056 | core/stats.py:286 =====
+--- ru ---
+📊 <b>Твоя статистика (диапазон)</b>
+--- en ---
+📊 <b>Your stats (range)</b>
+--- uk ---
+📊 <b>Твоя статистика (діапазон)</b>
+--- kk ---
+📊 <b>Сіздің статистикаңыз (аралық)</b>
+--- uz ---
+📊 <b>Statistikangiz (oraliq)</b>
+--- ky ---
+📊 <b>Сиздин статистикаңыз (аралык)</b>
+
+===== 0057 | core/stats.py:514 =====
+--- ru ---
+год
+--- en ---
+year
+--- uk ---
+рік
+--- kk ---
+жыл
+--- uz ---
+yil
+--- ky ---
+жыл
+
+===== 0058 | core/stats.py:514 =====
+--- ru ---
+месяц
+--- en ---
+month
+--- uk ---
+місяць
+--- kk ---
+ай
+--- uz ---
+oy
+--- ky ---
+ай
+
+===== 0059 | core/stats.py:514 =====
+--- ru ---
+неделя
+--- en ---
+week
+--- uk ---
+тиждень
+--- kk ---
+апта
+--- uz ---
+hafta
+--- ky ---
+апта
+
+===== 0060 | core/stats.py:564 =====
+--- ru ---
+💎 Premium активен до {date}
+--- en ---
+💎 Premium is active until {date}
+--- uk ---
+💎 Premium активний до {date}
+--- kk ---
+💎 Premium {date} дейін белсенді
+--- uz ---
+💎 Premium {date} gacha faol
+--- ky ---
+💎 Premium {date} чейин иштейт
+
+===== 0061 | core/stats.py:572 =====
+--- ru ---
+💛 <b>Донаты:</b>
+--- en ---
+💛 <b>Donations:</b>
+--- uk ---
+💛 <b>Донати:</b>
+--- kk ---
+💛 <b>Донаттар:</b>
+--- uz ---
+💛 <b>Xayriyalar:</b>
+--- ky ---
+💛 <b>Донаттар:</b>
+
+===== 0062 | core/stats.py:573 =====
+--- ru ---
+⭐ Донат звёздами:
+--- en ---
+⭐ Donated in Stars:
+--- uk ---
+⭐ Донат зірками:
+--- kk ---
+⭐ Жұлдызбен донат:
+--- uz ---
+⭐ Yulduzlar bilan xayriya:
+--- ky ---
+⭐ Жылдыз менен донат:
+
+===== 0063 | core/stats.py:574 =====
+--- ru ---
+🪙 Донат в рублях (крипто/DonationAlerts):
+--- en ---
+🪙 Donated in rubles (crypto/DonationAlerts):
+--- uk ---
+🪙 Донат у рублях (крипто/DonationAlerts):
+--- kk ---
+🪙 Рубльмен донат (крипто/DonationAlerts):
+--- uz ---
+🪙 Rublda xayriya (kripto/DonationAlerts):
+--- ky ---
+🪙 Рубль менен донат (крипто/DonationAlerts):
+
+===== 0064 | core/stats.py:592 =====
+--- ru ---
+неизвестно
+--- en ---
+unknown
+--- uk ---
+невідомо
+--- kk ---
+белгісіз
+--- uz ---
+nomaʼlum
+--- ky ---
+белгисиз
+
+===== 0065 | core/stats.py:595 =====
+--- ru ---
+📊 <b>Твоя статистика:</b>
+--- en ---
+📊 <b>Your stats:</b>
+--- uk ---
+📊 <b>Твоя статистика:</b>
+--- kk ---
+📊 <b>Сіздің статистикаңыз:</b>
+--- uz ---
+📊 <b>Statistikangiz:</b>
+--- ky ---
+📊 <b>Сиздин статистикаңыз:</b>
+
+===== 0066 | core/stats.py:598 =====
+--- ru ---
+🕒 Первое появление в боте:
+--- en ---
+🕒 First seen in the bot:
+--- uk ---
+🕒 Перша поява в боті:
+--- kk ---
+🕒 Ботта алғаш пайда болған уақыт:
+--- uz ---
+🕒 Botda birinchi koʻrinish:
+--- ky ---
+🕒 Ботто биринчи пайда болгон убакыт:
+
+===== 0067 | core/stats.py:614 =====
+--- ru ---
+день
+--- en ---
+day
+--- uk ---
+день
+--- kk ---
+күн
+--- uz ---
+kun
+--- ky ---
+күн
+
+===== 0068 | core/stats.py:620 =====
+--- ru ---
+📊 <b>Твоя статистика</b>
+--- en ---
+📊 <b>Your stats</b>
+--- uk ---
+📊 <b>Твоя статистика</b>
+--- kk ---
+📊 <b>Сіздің статистикаңыз</b>
+--- uz ---
+📊 <b>Statistikangiz</b>
+--- ky ---
+📊 <b>Сиздин статистикаңыз</b>
+
+===== 0069 | core/stats.py:624 =====
+--- ru ---
+⭐ Stars пожертвовано:
+--- en ---
+⭐ Stars donated:
+--- uk ---
+⭐ Stars пожертвувано:
+--- kk ---
+⭐ Stars қайырымдалды:
+--- uz ---
+⭐ Stars xayriya qilindi:
+--- ky ---
+⭐ Stars кайрымдалды:
+
+===== 0070 | core/stats.py:625 =====
+--- ru ---
+🪙 Рублей пожертвовано:
+--- en ---
+🪙 Rubles donated:
+--- uk ---
+🪙 Рублів пожертвувано:
+--- kk ---
+🪙 Рубль қайырымдалды:
+--- uz ---
+🪙 Rubl xayriya qilindi:
+--- ky ---
+🪙 Рубль кайрымдалды:
+
+===== 0071 | core/strikes.py:112 =====
+--- ru ---
+🚫 <b>Вы заблокированы.</b>
+
+👤 User/id: <b>{u}</b>
+⏳ Бан до: <b>{until} МСК</b>
+📌 Причина: <b>{reason}</b>
+
+🆘 Поддержка: {support}
+--- en ---
+🚫 <b>You are banned.</b>
+
+👤 User/id: <b>{u}</b>
+⏳ Ban until: <b>{until} MSK</b>
+📌 Reason: <b>{reason}</b>
+
+🆘 Support: {support}
+--- uk ---
+🚫 <b>Тебе заблоковано.</b>
+
+👤 User/id: <b>{u}</b>
+⏳ Бан до: <b>{until} МСК</b>
+📌 Причина: <b>{reason}</b>
+
+🆘 Підтримка: {support}
+--- kk ---
+🚫 <b>Сіз бұғатталдыңыз.</b>
+
+👤 User/id: <b>{u}</b>
+⏳ Бан мерзімі: <b>{until} МСК</b>
+📌 Себебі: <b>{reason}</b>
+
+🆘 Қолдау: {support}
+--- uz ---
+🚫 <b>Siz bloklandingiz.</b>
+
+👤 User/id: <b>{u}</b>
+⏳ Ban muddati: <b>{until} MSK</b>
+📌 Sababi: <b>{reason}</b>
+
+🆘 Yordam: {support}
+--- ky ---
+🚫 <b>Сиз бөгөттөлдүңүз.</b>
+
+👤 User/id: <b>{u}</b>
+⏳ Тыюу мөөнөтү: <b>{until} МСК</b>
+📌 Себеби: <b>{reason}</b>
+
+🆘 Колдоо: {support}
+
+===== 0072 | core/web_broadcast.py:42 =====
+--- ru ---
+Premium
+--- en ---
+Premium
+--- uk ---
+Premium
+--- kk ---
+Premium
+--- uz ---
+Premium
+--- ky ---
+Premium
+
+===== 0073 | handlers/admin_commands.py:845 =====
+--- ru ---
+📩 <b>Сообщение от администрации</b>
+--- en ---
+📩 <b>Message from the administration</b>
+--- uk ---
+📩 <b>Повідомлення від адміністрації</b>
+--- kk ---
+📩 <b>Әкімшіліктен хабарлама</b>
+--- uz ---
+📩 <b>Ma’muriyatdan xabar</b>
+--- ky ---
+📩 <b>Администрациядан кабар</b>
+
+===== 0074 | handlers/donate_callbacks.py:107 =====
+--- ru ---
+Нет описания для этого видео.
+--- en ---
+This video has no description.
+--- uk ---
+Для цього відео немає опису.
+--- kk ---
+Бұл бейнеде сипаттама жоқ.
+--- uz ---
+Bu videoda tavsif yoʻq.
+--- ky ---
+Бул видеодо сүрөттөмө жок.
+
+===== 0075 | handlers/donate_callbacks.py:110 =====
+--- ru ---
+Отправляю описание…
+--- en ---
+Sending description…
+--- uk ---
+Надсилаю опис…
+--- kk ---
+Сипаттама жіберілуде…
+--- uz ---
+Tavsif yuborilmoqda…
+--- ky ---
+Сүрөттөмө жөнөтүлүүдө…
+
+===== 0076 | handlers/donate_callbacks.py:186 =====
+--- ru ---
+✍️ Введи сумму доната {a}–{b} ⭐ одним числом:
+--- en ---
+✍️ Enter the donation amount {a}–{b} ⭐ as a single number:
+--- uk ---
+✍️ Введи суму донату {a}–{b} ⭐ одним числом:
+--- kk ---
+✍️ Донат сомасын {a}–{b} ⭐ бір санмен енгізіңіз:
+--- uz ---
+✍️ Xayriya miqdorini {a}–{b} ⭐ bitta son bilan kiriting:
+--- ky ---
+✍️ Донат суммасын {a}–{b} ⭐ бир сан менен киргизиңиз:
+
+===== 0077 | handlers/donate_callbacks.py:192 =====
+--- ru ---
+❌ Ошибка суммы
+--- en ---
+❌ Invalid amount
+--- uk ---
+❌ Помилка суми
+--- kk ---
+❌ Сома қате
+--- uz ---
+❌ Miqdor notoʻgʻri
+--- ky ---
+❌ Сумма туура эмес
+
+===== 0078 | handlers/donate_callbacks.py:196 =====
+--- ru ---
+❌ Сумма должна быть {a}–{b} ⭐
+--- en ---
+❌ The amount must be {a}–{b} ⭐
+--- uk ---
+❌ Сума має бути {a}–{b} ⭐
+--- kk ---
+❌ Сома {a}–{b} ⭐ болуы керек
+--- uz ---
+❌ Miqdor {a}–{b} ⭐ boʻlishi kerak
+--- ky ---
+❌ Сумма {a}–{b} ⭐ болушу керек
+
+===== 0079 | handlers/donate_callbacks.py:282 =====
+--- ru ---
+✅ <b>Оплата прошла!</b>
+Получено: <b>{stars} ⭐</b>
+
+Спасибо за поддержку 🙌
+--- en ---
+✅ <b>Payment successful!</b>
+Received: <b>{stars} ⭐</b>
+
+Thank you for your support 🙌
+--- uk ---
+✅ <b>Оплата пройшла!</b>
+Отримано: <b>{stars} ⭐</b>
+
+Дякуємо за підтримку 🙌
+--- kk ---
+✅ <b>Төлем сәтті өтті!</b>
+Алынды: <b>{stars} ⭐</b>
+
+Қолдауыңыз үшін рахмет 🙌
+--- uz ---
+✅ <b>Toʻlov amalga oshdi!</b>
+Qabul qilindi: <b>{stars} ⭐</b>
+
+Qoʻllab-quvvatlaganingiz uchun rahmat 🙌
+--- ky ---
+✅ <b>Төлөм ийгиликтүү өттү!</b>
+Алынды: <b>{stars} ⭐</b>
+
+Колдооңуз үчүн рахмат 🙌
+
+===== 0080 | handlers/donate_callbacks.py:43 =====
+--- ru ---
+🎤 <b>Оригинальный звук</b>
+Автор: <b>{author}</b>
+
+Это звук самого автора видео — в музыкальных сервисах его, скорее всего, нет. Можно скачать как аудио 👇
+--- en ---
+🎤 <b>Original sound</b>
+Author: <b>{author}</b>
+
+This is the video author's own sound — it's most likely not in music services. You can download it as audio 👇
+--- uk ---
+🎤 <b>Оригінальний звук</b>
+Автор: <b>{author}</b>
+
+Це звук самого автора відео — у музичних сервісах його, найімовірніше, немає. Можна завантажити як аудіо 👇
+--- kk ---
+🎤 <b>Түпнұсқа дыбыс</b>
+Автор: <b>{author}</b>
+
+Бұл бейне авторының өз дыбысы — музыкалық сервистерде ол, ықтимал, жоқ. Аудио ретінде жүктеуге болады 👇
+--- uz ---
+🎤 <b>Asl ovoz</b>
+Muallif: <b>{author}</b>
+
+Bu video muallifining oʻz ovozi — musiqa xizmatlarida u, ehtimol, yoʻq. Audio sifatida yuklab olish mumkin 👇
+--- ky ---
+🎤 <b>Түпнуска үн</b>
+Автор: <b>{author}</b>
+
+Бул видеонун автору өзү жазган үн — музыкалык сервистерде ал, кыязы, жок. Аудио катары жүктөп алса болот 👇
+
+===== 0081 | handlers/donate_callbacks.py:45 =====
+--- ru ---
+🎵 <b>Песня из видео</b>
+<b>{title}</b>
+{author}
+
+Найди её в любимом сервисе или скачай звук 👇
+--- en ---
+🎵 <b>Song from the video</b>
+<b>{title}</b>
+{author}
+
+Find it in your favorite service or download the sound 👇
+--- uk ---
+🎵 <b>Пісня з відео</b>
+<b>{title}</b>
+{author}
+
+Знайди її в улюбленому сервісі або завантаж звук 👇
+--- kk ---
+🎵 <b>Бейнедегі ән</b>
+<b>{title}</b>
+{author}
+
+Оны сүйікті сервисте табыңыз немесе дыбысты жүктеңіз 👇
+--- uz ---
+🎵 <b>Videodagi qoʻshiq</b>
+<b>{title}</b>
+{author}
+
+Uni sevimli xizmatingizda toping yoki ovozni yuklab oling 👇
+--- ky ---
+🎵 <b>Видеодогу ыр</b>
+<b>{title}</b>
+{author}
+
+Аны жактырган сервисиңизден табыңыз же үндү жүктөп алыңыз 👇
+
+===== 0082 | handlers/donate_callbacks.py:72 =====
+--- ru ---
+Нет звука для этого видео.
+--- en ---
+This video has no audio.
+--- uk ---
+Для цього відео немає звуку.
+--- kk ---
+Бұл бейнеде дыбыс жоқ.
+--- uz ---
+Bu videoda audio yoʻq.
+--- ky ---
+Бул видеодо үн жок.
+
+===== 0083 | handlers/donate_callbacks.py:75 =====
+--- ru ---
+Отправляю звук…
+--- en ---
+Sending audio…
+--- uk ---
+Надсилаю звук…
+--- kk ---
+Дыбыс жіберілуде…
+--- uz ---
+Audio yuborilmoqda…
+--- ky ---
+Үн жөнөтүлүүдө…
+
+===== 0084 | handlers/donate_callbacks.py:93 =====
+--- ru ---
+Нет данных о песне для этого видео.
+--- en ---
+No song data for this video.
+--- uk ---
+Немає даних про пісню для цього відео.
+--- kk ---
+Бұл бейне үшін ән туралы дерек жоқ.
+--- uz ---
+Bu video uchun qoʻshiq maʼlumoti yoʻq.
+--- ky ---
+Бул видео үчүн ыр жөнүндө маалымат жок.
+
+===== 0085 | handlers/history_command.py:36 =====
+--- ru ---
+📭 История скачиваний пока пуста. Пришли ссылку — и она появится здесь.
+--- en ---
+📭 Your download history is empty for now. Send a link and it will show up here.
+--- uk ---
+📭 Історія завантажень поки порожня. Надішли посилання — і воно з'явиться тут.
+--- kk ---
+📭 Жүктеу тарихы әзірге бос. Сілтеме жіберіңіз — ол осында пайда болады.
+--- uz ---
+📭 Yuklab olish tarixi hozircha boʻsh. Havola yuboring — u shu yerda paydo boʻladi.
+--- ky ---
+📭 Жүктөө тарыхы азырынча бош. Шилтеме жөнөтүңүз — ал ушул жерде пайда болот.
+
+===== 0086 | handlers/history_command.py:37 =====
+--- ru ---
+🧾 История скачиваний: {n} шт. (хранятся последние {cap}).
+--- en ---
+🧾 Download history: {n} items (the last {cap} are kept).
+--- uk ---
+🧾 Історія завантажень: {n} шт. (зберігаються останні {cap}).
+--- kk ---
+🧾 Жүктеу тарихы: {n} дана (соңғы {cap} сақталады).
+--- uz ---
+🧾 Yuklab olish tarixi: {n} ta (oxirgi {cap} tasi saqlanadi).
+--- ky ---
+🧾 Жүктөө тарыхы: {n} даана (акыркы {cap} сакталат).
+
+===== 0087 | handlers/history_command.py:63 =====
+--- ru ---
+звук
+--- en ---
+audio
+--- uk ---
+звук
+--- kk ---
+дыбыс
+--- uz ---
+audio
+--- ky ---
+үн
+
+===== 0088 | handlers/history_command.py:64 =====
+--- ru ---
+видео
+--- en ---
+video
+--- uk ---
+відео
+--- kk ---
+бейне
+--- uz ---
+video
+--- ky ---
+видео
+
+===== 0089 | handlers/history_command.py:88 =====
+--- ru ---
+История скачиваний
+--- en ---
+Download history
+--- uk ---
+Історія завантажень
+--- kk ---
+Жүктеу тарихы
+--- uz ---
+Yuklab olish tarixi
+--- ky ---
+Жүктөө тарыхы
+
+===== 0090 | handlers/history_command.py:92 =====
+--- ru ---
+Пользователь
+--- en ---
+User
+--- uk ---
+Користувач
+--- kk ---
+Пайдаланушы
+--- uz ---
+Foydalanuvchi
+--- ky ---
+Колдонуучу
+
+===== 0091 | handlers/history_command.py:94 =====
+--- ru ---
+Сформировано (МСК)
+--- en ---
+Generated (MSK)
+--- uk ---
+Сформовано (МСК)
+--- kk ---
+Құрастырылды (МСК)
+--- uz ---
+Shakllantirildi (MSK)
+--- ky ---
+Түзүлдү (МСК)
+
+===== 0092 | handlers/history_command.py:95 =====
+--- ru ---
+Записей
+--- en ---
+Entries
+--- uk ---
+Записів
+--- kk ---
+Жазбалар
+--- uz ---
+Yozuvlar
+--- ky ---
+Жазуулар
+
+===== 0093 | handlers/inline_handler.py:138 =====
+--- ru ---
+В посте нет видео
+--- en ---
+The post has no video
+--- uk ---
+У пості немає відео
+--- kk ---
+Постта бейне жоқ
+--- uz ---
+Postda video yoʻq
+--- ky ---
+Постто видео жок
+
+===== 0094 | handlers/inline_handler.py:310 =====
+--- ru ---
+✅ Готово — отправить видео
+--- en ---
+✅ Ready — send the video
+--- uk ---
+✅ Готово — надіслати відео
+--- kk ---
+✅ Дайын — бейнені жіберу
+--- uz ---
+✅ Tayyor — videoni yuborish
+--- ky ---
+✅ Даяр — видеону жөнөтүү
+
+===== 0095 | handlers/inline_handler.py:324 =====
+--- ru ---
+🖼 Фото {i} из {n}
+--- en ---
+🖼 Photo {i} of {n}
+--- uk ---
+🖼 Фото {i} з {n}
+--- kk ---
+🖼 Фото {i} / {n}
+--- uz ---
+🖼 Rasm {i} / {n}
+--- ky ---
+🖼 Сүрөт {i} / {n}
+
+===== 0096 | handlers/inline_handler.py:325 =====
+--- ru ---
+Нажми — кадр отправится в чат
+--- en ---
+Tap to send this frame to the chat
+--- uk ---
+Натисни — кадр надійде в чат
+--- kk ---
+Басыңыз — кадр чатқа жіберіледі
+--- uz ---
+Bosing — kadr chatga yuboriladi
+--- ky ---
+Басыңыз — кадр чатка жөнөтүлөт
+
+===== 0097 | handlers/inline_handler.py:352 =====
+--- ru ---
+🔗 Вставь ссылку на видео или фото
+--- en ---
+🔗 Paste a link to a video or photo
+--- uk ---
+🔗 Встав посилання на відео або фото
+--- kk ---
+🔗 Бейне немесе фото сілтемесін қойыңыз
+--- uz ---
+🔗 Video yoki rasm havolasini qoʻying
+--- ky ---
+🔗 Видео же сүрөткө шилтеме коюңуз
+
+===== 0098 | handlers/inline_handler.py:353 =====
+--- ru ---
+TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit. Для фото добавь формат: 1:1, 4:3, 3:4, 16:9, 9:16
+--- en ---
+TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit. For photos add a format: 1:1, 4:3, 3:4, 16:9, 9:16
+--- uk ---
+TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit. Для фото додай формат: 1:1, 4:3, 3:4, 16:9, 9:16
+--- kk ---
+TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit. Фото үшін форматты қосыңыз: 1:1, 4:3, 3:4, 16:9, 9:16
+--- uz ---
+TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit. Rasm uchun format qoʻshing: 1:1, 4:3, 3:4, 16:9, 9:16
+--- ky ---
+TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit. Сүрөт үчүн форматты кошуңуз: 1:1, 4:3, 3:4, 16:9, 9:16
+
+===== 0099 | handlers/inline_handler.py:355 =====
+--- ru ---
+📎 Пришли мне ссылку на TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube или Reddit — скачаю видео и фото без водяных знаков.
+
+В inline-режиме: @tiksavesbot ссылка. Для фото можно добавить формат кадра: 1:1, 4:3, 3:4, 16:9 или 9:16.
+--- en ---
+📎 Send me a link to TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube or Reddit — I'll download the video and photos without watermarks.
+
+In inline mode: @tiksavesbot link. For photos you can add a frame format: 1:1, 4:3, 3:4, 16:9 or 9:16.
+--- uk ---
+📎 Надішли мені посилання на TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube або Reddit — завантажу відео та фото без водяних знаків.
+
+В inline-режимі: @tiksavesbot посилання. Для фото можна додати формат кадру: 1:1, 4:3, 3:4, 16:9 або 9:16.
+--- kk ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube немесе Reddit сілтемесін жіберіңіз — бейне мен фотоны су белгісінсіз жүктеп беремін.
+
+Inline-режимде: @tiksavesbot сілтеме. Фото үшін кадр форматын қосуға болады: 1:1, 4:3, 3:4, 16:9 немесе 9:16.
+--- uz ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube yoki Reddit havolasini yuboring — video va rasmlarni suv belgisisiz yuklab beraman.
+
+Inline-rejimda: @tiksavesbot havola. Rasm uchun kadr formatini qoʻshish mumkin: 1:1, 4:3, 3:4, 16:9 yoki 9:16.
+--- ky ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube же Reddit шилтемесин жөнөтүңүз — видео жана сүрөттөрдү суу белгисиз жүктөп берем.
+
+Inline-режимде: @tiksavesbot шилтеме. Сүрөт үчүн кадр форматын кошсо болот: 1:1, 4:3, 3:4, 16:9 же 9:16.
+
+===== 0100 | handlers/inline_handler.py:366 =====
+--- ru ---
+Ссылка не распознана
+--- en ---
+Link not recognized
+--- uk ---
+Посилання не розпізнано
+--- kk ---
+Сілтеме танылмады
+--- uz ---
+Havola aniqlanmadi
+--- ky ---
+Шилтеме таанылган жок
+
+===== 0101 | handlers/inline_handler.py:367 =====
+--- ru ---
+Поддерживаются TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit
+--- en ---
+Supported: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit
+--- uk ---
+Підтримуються TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit
+--- kk ---
+Қолдау көрсетіледі: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit
+--- uz ---
+Qoʻllab-quvvatlanadi: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit
+--- ky ---
+Колдоого алынат: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube, Reddit
+
+===== 0102 | handlers/inline_handler.py:368 =====
+--- ru ---
+❌ Не нашёл поддерживаемую ссылку в запросе.
+--- en ---
+❌ No supported link found in the query.
+--- uk ---
+❌ Не знайшов підтримуваного посилання в запиті.
+--- kk ---
+❌ Сұраныста қолдау көрсетілетін сілтеме табылмады.
+--- uz ---
+❌ Soʻrovda qoʻllab-quvvatlanadigan havola topilmadi.
+--- ky ---
+❌ Суроодо колдоого алынган шилтеме табылган жок.
+
+===== 0103 | handlers/inline_handler.py:396 =====
+--- ru ---
+⏳ Слишком много запросов подряд
+--- en ---
+⏳ Too many requests in a row
+--- uk ---
+⏳ Забагато запитів поспіль
+--- kk ---
+⏳ Қатарынан тым көп сұраныс
+--- uz ---
+⏳ Ketma-ket juda koʻp soʻrov
+--- ky ---
+⏳ Удаалаш өтө көп суроо
+
+===== 0104 | handlers/inline_handler.py:397 =====
+--- ru ---
+Попробуй через минуту
+--- en ---
+Try again in a minute
+--- uk ---
+Спробуй за хвилину
+--- kk ---
+Бір минуттан кейін қайталаңыз
+--- uz ---
+Bir daqiqadan keyin urinib koʻring
+--- ky ---
+Бир мүнөттөн кийин кайра аракет кылыңыз
+
+===== 0105 | handlers/inline_handler.py:398 =====
+--- ru ---
+⏳ Слишком много запросов подряд — попробуй через минуту.
+--- en ---
+⏳ Too many requests in a row — try again in a minute.
+--- uk ---
+⏳ Забагато запитів поспіль — спробуй за хвилину.
+--- kk ---
+⏳ Қатарынан тым көп сұраныс — бір минуттан кейін қайталаңыз.
+--- uz ---
+⏳ Ketma-ket juda koʻp soʻrov — bir daqiqadan keyin urinib koʻring.
+--- ky ---
+⏳ Удаалаш өтө көп суроо — бир мүнөттөн кийин кайра аракет кылыңыз.
+
+===== 0106 | handlers/inline_handler.py:414 =====
+--- ru ---
+⏳ Скачиваю…
+--- en ---
+⏳ Downloading…
+--- uk ---
+⏳ Завантажую…
+--- kk ---
+⏳ Жүктеп жатырмын…
+--- uz ---
+⏳ Yuklayapman…
+--- ky ---
+⏳ Жүктөп жатам…
+
+===== 0107 | handlers/inline_handler.py:415 =====
+--- ru ---
+Подожди ~10 сек и поменяй запрос (добавь/убери пробел) — всё будет готово мгновенно
+--- en ---
+Wait ~10 sec and change the query (add/remove a space) — everything will be ready instantly
+--- uk ---
+Зачекай ~10 сек і змін запит (додай/прибери пробіл) — усе буде готово миттєво
+--- kk ---
+~10 сек күтіп, сұранысты өзгертіңіз (бос орын қосыңыз/алыңыз) — бәрі лезде дайын болады
+--- uz ---
+~10 soniya kuting va soʻrovni oʻzgartiring (boʻshliq qoʻshing/olib tashlang) — hammasi bir zumda tayyor boʻladi
+--- ky ---
+~10 сек күтүп, сурамды өзгөртүңүз (боштук кошуңуз/алыңыз) — баары заматта даяр болот
+
+===== 0108 | handlers/inline_handler.py:417 =====
+--- ru ---
+⏳ Ещё скачивается. Повтори запрос через несколько секунд — результат уже будет в кэше и отправится мгновенно. Или пришли ссылку боту в чат.
+--- en ---
+⏳ Still downloading. Repeat the request in a few seconds — the result will already be cached and will be sent instantly. Or send the link to the bot in chat.
+--- uk ---
+⏳ Ще завантажується. Повтори запит за кілька секунд — результат уже буде в кеші й надійде миттєво. Або надішли посилання боту в чат.
+--- kk ---
+⏳ Әлі жүктелуде. Бірнеше секундтан соң сұранысты қайталаңыз — нәтиже кэште болады да, лезде жіберіледі. Немесе сілтемені ботқа чатта жіберіңіз.
+--- uz ---
+⏳ Hali yuklanmoqda. Bir necha soniyadan keyin soʻrovni takrorlang — natija keshda boʻladi va bir zumda yuboriladi. Yoki havolani botga chatda yuboring.
+--- ky ---
+⏳ Дагы жүктөлүүдө. Бир нече секундадан кийин сурамды кайталаңыз — жыйынтык кэште болуп, заматта жөнөтүлөт. Же шилтемени ботко чатта жөнөтүңүз.
+
+===== 0109 | handlers/inline_handler.py:423 =====
+--- ru ---
+Не удалось скачать (приватный или недоступный пост?)
+--- en ---
+Couldn't download (private or unavailable post?)
+--- uk ---
+Не вдалося завантажити (приватний або недоступний пост?)
+--- kk ---
+Жүктеу мүмкін болмады (жабық немесе қолжетімсіз пост?)
+--- uz ---
+Yuklab boʻlmadi (yopiq yoki mavjud boʻlmagan post?)
+--- ky ---
+Жүктөө мүмкүн болбоду (жабык же жеткиликсиз пост?)
+
+===== 0110 | handlers/inline_handler.py:426 =====
+--- ru ---
+❌ Не получилось скачать
+--- en ---
+❌ Download failed
+--- uk ---
+❌ Не вдалося завантажити
+--- kk ---
+❌ Жүктеу мүмкін болмады
+--- uz ---
+❌ Yuklab boʻlmadi
+--- ky ---
+❌ Жүктөө мүмкүн болбоду
+
+===== 0111 | handlers/inline_handler.py:429 =====
+--- ru ---
+❌ {reason}. Попробуй прислать ссылку боту напрямую в чат.
+--- en ---
+❌ {reason}. Try sending the link to the bot directly in chat.
+--- uk ---
+❌ {reason}. Спробуй надіслати посилання боту напряму в чат.
+--- kk ---
+❌ {reason}. Сілтемені ботқа тікелей чатта жіберіп көріңіз.
+--- uz ---
+❌ {reason}. Havolani botga bevosita chatda yuborib koʻring.
+--- ky ---
+❌ {reason}. Шилтемени ботко түздөн-түз чатка жөнөтүп көрүңүз.
+
+===== 0112 | handlers/inline_handler.py:445 =====
+--- ru ---
+Видео слишком тяжёлое для инлайна
+--- en ---
+The video is too heavy for inline mode
+--- uk ---
+Відео надто важке для inline
+--- kk ---
+Бейне inline үшін тым ауыр
+--- uz ---
+Video inline uchun juda ogʻir
+--- ky ---
+Видео inline үчүн өтө оор
+
+===== 0113 | handlers/inline_handler.py:447 =====
+--- ru ---
+Не удалось скачать фото
+--- en ---
+Couldn't download the photos
+--- uk ---
+Не вдалося завантажити фото
+--- kk ---
+Фотоны жүктеу мүмкін болмады
+--- uz ---
+Rasmlarni yuklab boʻlmadi
+--- ky ---
+Сүрөттөрдү жүктөө мүмкүн болбоду
+
+===== 0114 | handlers/inline_handler.py:451 =====
+--- ru ---
+Открой бота @tiksavesbot и нажми /start, затем повтори
+--- en ---
+Open the bot @tiksavesbot and press /start, then try again
+--- uk ---
+Відкрий бота @tiksavesbot і натисни /start, потім повтори
+--- kk ---
+@tiksavesbot ботын ашып, /start басыңыз, содан кейін қайталаңыз
+--- uz ---
+@tiksavesbot botini oching va /start bosing, soʻng qayta urining
+--- ky ---
+@tiksavesbot ботун ачып, /start басыңыз, анан кайра аракет кылыңыз
+
+===== 0115 | handlers/main_handler.py:202 =====
+--- ru ---
+🎬 Это ссылка на профиль или раздел TikTok, а не на видео. Пришли ссылку на конкретное видео или фото.
+--- en ---
+🎬 That's a TikTok profile or section link, not a video. Send a link to a specific video or photo.
+--- uk ---
+🎬 Це посилання на профіль або розділ TikTok, а не на відео. Надішли посилання на конкретне відео чи фото.
+--- kk ---
+🎬 Бұл TikTok профиліне немесе бөліміне сілтеме, бейнеге емес. Нақты бейне немесе фото сілтемесін жіберіңіз.
+--- uz ---
+🎬 Bu TikTok profili yoki boʻlimiga havola, video emas. Aniq video yoki foto havolasini yuboring.
+--- ky ---
+🎬 Бул TikTok профилине же бөлүмүнө шилтеме, видео эмес. Так видео же фото шилтемесин жөнөтүңүз.
+
+===== 0116 | handlers/main_handler.py:207 =====
+--- ru ---
+📎 Пришли ссылку на TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube или Reddit.
+--- en ---
+📎 Send a link to TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube or Reddit.
+--- uk ---
+📎 Надішли посилання на TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube або Reddit.
+--- kk ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube немесе Reddit сілтемесін жіберіңіз.
+--- uz ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube yoki Reddit havolasini yuboring.
+--- ky ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube же Reddit шилтемесин жөнөтүңүз.
+
+===== 0117 | handlers/main_handler.py:283 =====
+--- ru ---
+
+
+🎞 Live-фото в посте: {n} (в выборе помечены 🎞)
+--- en ---
+
+
+🎞 Live photos in the post: {n} (marked 🎞 in the picker)
+--- uk ---
+
+
+🎞 Live-фото в пості: {n} (у виборі позначені 🎞)
+--- kk ---
+
+
+🎞 Постта live-фото: {n} (таңдауда 🎞 белгісімен)
+--- uz ---
+
+
+🎞 Postda live-foto: {n} (tanlovda 🎞 bilan belgilangan)
+--- ky ---
+
+
+🎞 Постто live-сүрөт: {n} (тандоодо 🎞 менен белгиленген)
+
+===== 0118 | handlers/main_handler.py:330 =====
+--- ru ---
+❌ Проблема с сетью/сервисом. Попробуй позже.
+--- en ---
+❌ Network/service problem. Try again later.
+--- uk ---
+❌ Проблема з мережею/сервісом. Спробуй пізніше.
+--- kk ---
+❌ Желі/қызмет мәселесі. Кейінірек қайталаңыз.
+--- uz ---
+❌ Tarmoq/xizmat muammosi. Keyinroq urinib koʻring.
+--- ky ---
+❌ Тармак/кызмат көйгөйү. Кийинчерээк кайра аракет кылыңыз.
+
+===== 0119 | handlers/main_handler.py:352 =====
+--- ru ---
+❌ Файл больше лимита ({mb} МБ). Telegram не даёт боту отправлять файлы тяжелее.
+--- en ---
+❌ The file is over the limit ({mb} MB). Telegram doesn't let bots send heavier files.
+--- uk ---
+❌ Файл більший за ліміт ({mb} МБ). Telegram не дозволяє ботам надсилати важчі файли.
+--- kk ---
+❌ Файл шектен асып кетті ({mb} МБ). Telegram боттарға бұдан ауыр файл жіберуге рұқсат бермейді.
+--- uz ---
+❌ Fayl chegaradan oshib ketdi ({mb} MB). Telegram botlarga bundan ogʻir fayl yuborishga ruxsat bermaydi.
+--- ky ---
+❌ Файл чектен ашып кетти ({mb} МБ). Telegram ботторго мындан оор файл жөнөтүүгө уруксат бербейт.
+
+===== 0120 | handlers/main_handler.py:72 =====
+--- ru ---
+⏳ Основной способ сейчас недоступен, пробую запасной…
+--- en ---
+⏳ The main method is unavailable, trying a backup…
+--- uk ---
+⏳ Основний спосіб недоступний, пробую запасний…
+--- kk ---
+⏳ Негізгі тәсіл қолжетімсіз, қосымшасын байқап көремін…
+--- uz ---
+⏳ Asosiy usul mavjud emas, zaxirasini sinab koʻraman…
+--- ky ---
+⏳ Негизги ыкма жеткиликсиз, камдыгын аракет кылам…
+
+===== 0121 | handlers/main_handler.py:80 =====
+--- ru ---
+📤 Отправляю…
+--- en ---
+📤 Sending…
+--- uk ---
+📤 Надсилаю…
+--- kk ---
+📤 Жіберілуде…
+--- uz ---
+📤 Yuborilmoqda…
+--- ky ---
+📤 Жөнөтүлүүдө…
+
+===== 0122 | handlers/other_sources_handler.py:145 =====
+--- ru ---
+⏳ Смотрю {p}…
+--- en ---
+⏳ Checking {p}…
+--- uk ---
+⏳ Дивлюся {p}…
+--- kk ---
+⏳ {p} қарап жатырмын…
+--- uz ---
+⏳ {p} koʻrib chiqyapman…
+--- ky ---
+⏳ {p} карап жатам…
+
+===== 0123 | handlers/other_sources_handler.py:168 =====
+--- ru ---
+❌ Видео слишком длинное ({m} мин). Лимит: {l} мин.
+--- en ---
+❌ The video is too long ({m} min). Limit: {l} min.
+--- uk ---
+❌ Відео занадто довге ({m} хв). Ліміт: {l} хв.
+--- kk ---
+❌ Бейне тым ұзақ ({m} мин). Шегі: {l} мин.
+--- uz ---
+❌ Video juda uzun ({m} daq). Chegara: {l} daq.
+--- ky ---
+❌ Видео өтө узун ({m} мүн). Чеги: {l} мүн.
+
+===== 0124 | handlers/other_sources_handler.py:192 =====
+--- ru ---
+
+
+⚠️ На сервере не найден ffmpeg — реально скачается максимум ~720p, даже если выбрать качество выше.
+--- en ---
+
+
+⚠️ ffmpeg wasn't found on the server — at most ~720p will actually download, even if you pick higher.
+--- uk ---
+
+
+⚠️ На сервері не знайдено ffmpeg — реально завантажиться максимум ~720p, навіть якщо обрати вище.
+--- kk ---
+
+
+⚠️ Серверде ffmpeg табылмады — жоғары сапа таңдасаңыз да, шамамен 720p-ға дейін ғана жүктеледі.
+--- uz ---
+
+
+⚠️ Serverda ffmpeg topilmadi — yuqoriroq sifat tanlasangiz ham, taxminan 720p gacha yuklanadi.
+--- ky ---
+
+
+⚠️ Серверден ffmpeg табылган жок — жогорураак сапат тандасаңыз да, болжол менен 720p чейин гана жүктөлөт.
+
+===== 0125 | handlers/owner_gift_callbacks.py:140 =====
+--- ru ---
+❌ Не получилось открыть оплату. Попробуй позже.
+--- en ---
+❌ Couldn't open the payment. Try again later.
+--- uk ---
+❌ Не вдалося відкрити оплату. Спробуй пізніше.
+--- kk ---
+❌ Төлемді ашу мүмкін болмады. Кейінірек қайталаңыз.
+--- uz ---
+❌ To‘lovni ochib bo‘lmadi. Keyinroq urinib ko‘ring.
+--- ky ---
+❌ Төлөмдү ачуу мүмкүн болгон жок. Кийинчерээк аракет кылыңыз.
+
+===== 0126 | handlers/picker_callbacks.py:100 =====
+--- ru ---
+❌ Не получилось собрать видео из фото. Попробуй ещё раз позже.
+--- en ---
+❌ Couldn't build a video from the photos. Try again later.
+--- uk ---
+❌ Не вдалося зібрати відео з фото. Спробуй ще раз пізніше.
+--- kk ---
+❌ Фотолардан бейне жинау мүмкін болмады. Кейінірек қайталаңыз.
+--- uz ---
+❌ Rasmlardan video yigʻib boʻlmadi. Keyinroq urinib koʻring.
+--- ky ---
+❌ Сүрөттөрдөн видео чогултуу мүмкүн болгон жок. Кийинчерээк кайра аракет кылыңыз.
+
+===== 0127 | handlers/picker_callbacks.py:158 =====
+--- ru ---
+🖼️ Выбери фото по номерам или выдели страницу 👇
+--- en ---
+🖼️ Pick photos by number or select a page 👇
+--- uk ---
+🖼️ Обери фото за номерами або виділи сторінку 👇
+--- kk ---
+🖼️ Фотоларды нөмірі бойынша таңдаңыз немесе бетті белгілеңіз 👇
+--- uz ---
+🖼️ Rasmlarni raqami boʻyicha tanlang yoki sahifani belgilang 👇
+--- ky ---
+🖼️ Сүрөттөрдү номери боюнча тандаңыз же бетти белгилеңиз 👇
+
+===== 0128 | handlers/picker_callbacks.py:171 =====
+--- ru ---
+Собираю видео…
+--- en ---
+Building the video…
+--- uk ---
+Збираю відео…
+--- kk ---
+Бейне жиналуда…
+--- uz ---
+Video yigʻilmoqda…
+--- ky ---
+Видео чогултулууда…
+
+===== 0129 | handlers/picker_callbacks.py:182 =====
+--- ru ---
+⏱️ Выбор устарел. Скинь ссылку ещё раз.
+--- en ---
+⏱️ The selection expired. Send the link again.
+--- uk ---
+⏱️ Вибір застарів. Надішли посилання ще раз.
+--- kk ---
+⏱️ Таңдау ескірді. Сілтемені қайта жіберіңіз.
+--- uz ---
+⏱️ Tanlov eskirdi. Havolani qayta yuboring.
+--- ky ---
+⏱️ Тандоо эскирди. Шилтемени кайра жөнөтүңүз.
+
+===== 0130 | handlers/picker_callbacks.py:189 =====
+--- ru ---
+Это не твой выбор фото.
+--- en ---
+This isn't your photo selection.
+--- uk ---
+Це не твій вибір фото.
+--- kk ---
+Бұл сіздің фото таңдауыңыз емес.
+--- uz ---
+Bu sizning rasm tanlovingiz emas.
+--- ky ---
+Бул сиздин сүрөт тандооңуз эмес.
+
+===== 0131 | handlers/picker_callbacks.py:231 =====
+--- ru ---
+Ок.
+--- en ---
+OK.
+--- uk ---
+Ок.
+--- kk ---
+Жақсы.
+--- uz ---
+Xop.
+--- ky ---
+Макул.
+
+===== 0132 | handlers/picker_callbacks.py:263 =====
+--- ru ---
+📐 Оригинал
+--- en ---
+📐 Original
+--- uk ---
+📐 Оригінал
+--- kk ---
+📐 Түпнұсқа
+--- uz ---
+📐 Asl
+--- ky ---
+📐 Оригинал
+
+===== 0133 | handlers/picker_callbacks.py:263 =====
+--- ru ---
+📐 Формат: {r}
+--- en ---
+📐 Format: {r}
+--- uk ---
+📐 Формат: {r}
+--- kk ---
+📐 Формат: {r}
+--- uz ---
+📐 Format: {r}
+--- ky ---
+📐 Формат: {r}
+
+===== 0134 | handlers/picker_callbacks.py:271 =====
+--- ru ---
+🧹 Очищено
+--- en ---
+🧹 Cleared
+--- uk ---
+🧹 Очищено
+--- kk ---
+🧹 Тазаланды
+--- uz ---
+🧹 Tozalandi
+--- ky ---
+🧹 Тазаланды
+
+===== 0135 | handlers/picker_callbacks.py:283 =====
+--- ru ---
+✅ Страница выбрана!
+--- en ---
+✅ Page selected!
+--- uk ---
+✅ Сторінку обрано!
+--- kk ---
+✅ Бет таңдалды!
+--- uz ---
+✅ Sahifa tanlandi!
+--- ky ---
+✅ Бет тандалды!
+
+===== 0136 | handlers/picker_callbacks.py:290 =====
+--- ru ---
+🎵 Музыка добавлена
+--- en ---
+🎵 Music added
+--- uk ---
+🎵 Музику додано
+--- kk ---
+🎵 Музыка қосылды
+--- uz ---
+🎵 Musiqa qoʻshildi
+--- ky ---
+🎵 Музыка кошулду
+
+===== 0137 | handlers/picker_callbacks.py:290 =====
+--- ru ---
+🎵 Музыка убрана
+--- en ---
+🎵 Music removed
+--- uk ---
+🎵 Музику прибрано
+--- kk ---
+🎵 Музыка алынды
+--- uz ---
+🎵 Musiqa olib tashlandi
+--- ky ---
+🎵 Музыка алынды
+
+===== 0138 | handlers/picker_callbacks.py:297 =====
+--- ru ---
+📝 Описание добавлено
+--- en ---
+📝 Description added
+--- uk ---
+📝 Опис додано
+--- kk ---
+📝 Сипаттама қосылды
+--- uz ---
+📝 Tavsif qoʻshildi
+--- ky ---
+📝 Сүрөттөмө кошулду
+
+===== 0139 | handlers/picker_callbacks.py:297 =====
+--- ru ---
+📝 Описание убрано
+--- en ---
+📝 Description removed
+--- uk ---
+📝 Опис прибрано
+--- kk ---
+📝 Сипаттама алынды
+--- uz ---
+📝 Tavsif olib tashlandi
+--- ky ---
+📝 Сүрөттөмө алынды
+
+===== 0140 | handlers/picker_callbacks.py:318 =====
+--- ru ---
+Отправляю всё…
+--- en ---
+Sending everything…
+--- uk ---
+Надсилаю все…
+--- kk ---
+Барлығы жіберілуде…
+--- uz ---
+Hammasi yuborilmoqda…
+--- ky ---
+Баары жөнөтүлүүдө…
+
+===== 0141 | handlers/picker_callbacks.py:351 =====
+--- ru ---
+Выбери хотя бы одно фото (или галочку музыки/описания).
+--- en ---
+Pick at least one photo (or the music/description checkbox).
+--- uk ---
+Обери хоча б одне фото (або галочку музики/опису).
+--- kk ---
+Кемінде бір фотоны таңдаңыз (немесе музыка/сипаттама белгісін).
+--- uz ---
+Kamida bitta rasmni tanlang (yoki musiqa/tavsif belgisini).
+--- ky ---
+Жок дегенде бир сүрөттү тандаңыз (же музыка/сүрөттөмө белгисин).
+
+===== 0142 | handlers/picker_callbacks.py:368 =====
+--- ru ---
+Отправляю…
+--- en ---
+Sending…
+--- uk ---
+Надсилаю…
+--- kk ---
+Жіберілуде…
+--- uz ---
+Yuborilmoqda…
+--- ky ---
+Жөнөтүлүүдө…
+
+===== 0143 | handlers/picker_callbacks.py:45 =====
+--- ru ---
+❌ Не получилось собрать видео — попробуй ещё раз.
+--- en ---
+❌ Couldn't build the video — try again.
+--- uk ---
+❌ Не вдалося зібрати відео — спробуй ще раз.
+--- kk ---
+❌ Бейнені жинау мүмкін болмады — қайталап көріңіз.
+--- uz ---
+❌ Videoni yigʻib boʻlmadi — qayta urinib koʻring.
+--- ky ---
+❌ Видеону чогултуу мүмкүн болгон жок — кайра аракет кылыңыз.
+
+===== 0144 | handlers/picker_callbacks.py:50 =====
+--- ru ---
+🎬 Собираю видео из фото, подожди немного…
+--- en ---
+🎬 Building a video from the photos, wait a bit…
+--- uk ---
+🎬 Збираю відео з фото, зачекай трохи…
+--- kk ---
+🎬 Фотолардан бейне жинап жатырмын, сәл күтіңіз…
+--- uz ---
+🎬 Rasmlardan video yigʻyapman, biroz kuting…
+--- ky ---
+🎬 Сүрөттөрдөн видео чогултуп жатам, бир аз күтүңүз…
+
+===== 0145 | handlers/premium.py:25 =====
+--- ru ---
+💳 <b>Вопросы по оплате</b>
+Если платёж не прошёл или нужен возврат — напиши в /support и укажи сумму и время платежа.
+--- en ---
+💳 <b>Payment questions</b>
+If a payment failed or you need a refund — write to /support and include the amount and time of the payment.
+--- uk ---
+💳 <b>Питання щодо оплати</b>
+Якщо платіж не пройшов або потрібне повернення — напиши в /support і вкажи суму та час платежу.
+--- kk ---
+💳 <b>Төлем бойынша сұрақтар</b>
+Төлем өтпесе немесе қайтару керек болса — /support-қа жазып, соманы және төлем уақытын көрсетіңіз.
+--- uz ---
+💳 <b>Toʻlov boʻyicha savollar</b>
+Toʻlov oʻtmagan yoki qaytarish kerak boʻlsa — /support ga yozing va summa hamda toʻlov vaqtini koʻrsating.
+--- ky ---
+💳 <b>Төлөм боюнча суроолор</b>
+Төлөм өтпөсө же кайтарып берүү керек болсо — /support'ка жазып, сумманы жана төлөм убактысын көрсөтүңүз.
+
+===== 0146 | handlers/premium.py:73 =====
+--- ru ---
+💎 TikSaves Premium
+--- en ---
+💎 TikSaves Premium
+--- uk ---
+💎 TikSaves Premium
+--- kk ---
+💎 TikSaves Premium
+--- uz ---
+💎 TikSaves Premium
+--- ky ---
+💎 TikSaves Premium
+
+===== 0147 | handlers/premium.py:74 =====
+--- ru ---
+Premium на {days} дн.: лимиты ×{m}, без напоминаний о донате, значок 💎
+--- en ---
+Premium for {days} days: limits ×{m}, no donation reminders, 💎 badge
+--- uk ---
+Premium на {days} дн.: ліміти ×{m}, без нагадувань про донат, значок 💎
+--- kk ---
+{days} күнге Premium: лимиттер ×{m}, донат туралы еске салусыз, 💎 белгісі
+--- uz ---
+{days} kunlik Premium: limitlar ×{m}, xayriya eslatmalarisiz, 💎 belgisi
+--- ky ---
+{days} күнгө Premium: лимиттер ×{m}, донат эскертмесиз, 💎 белгиси
+
+===== 0148 | handlers/quality_callbacks.py:101 =====
+--- ru ---
+⬇️ Скачиваю звук…
+--- en ---
+⬇️ Downloading audio…
+--- uk ---
+⬇️ Завантажую звук…
+--- kk ---
+⬇️ Дыбыс жүктелуде…
+--- uz ---
+⬇️ Audio yuklanmoqda…
+--- ky ---
+⬇️ Үн жүктөлүүдө…
+
+===== 0149 | handlers/quality_callbacks.py:107 =====
+--- ru ---
+❌ Не получилось скачать звук с {p}.
+--- en ---
+❌ Couldn't download audio from {p}.
+--- uk ---
+❌ Не вдалося завантажити звук з {p}.
+--- kk ---
+❌ {p} сайтынан дыбысты жүктеу мүмкін болмады.
+--- uz ---
+❌ {p} dan audioni yuklab boʻlmadi.
+--- ky ---
+❌ {p} сайтынан үндү жүктөө мүмкүн болгон жок.
+
+===== 0150 | handlers/quality_callbacks.py:123 =====
+--- ru ---
+❌ Не удалось отправить звук.
+--- en ---
+❌ Couldn't send the audio.
+--- uk ---
+❌ Не вдалося надіслати звук.
+--- kk ---
+❌ Дыбысты жіберу мүмкін болмады.
+--- uz ---
+❌ Audioni yuborib boʻlmadi.
+--- ky ---
+❌ Үндү жөнөтүү мүмкүн болгон жок.
+
+===== 0151 | handlers/quality_callbacks.py:134 =====
+--- ru ---
+лучшем доступном
+--- en ---
+the best available
+--- uk ---
+найкращій доступній
+--- kk ---
+ең жақсы қолжетімді
+--- uz ---
+mavjud eng yaxshi
+--- ky ---
+эң жакшы жеткиликтүү
+
+===== 0152 | handlers/quality_callbacks.py:137 =====
+--- ru ---
+⬇️ Скачиваю в {q} качестве…
+--- en ---
+⬇️ Downloading in {q} quality…
+--- uk ---
+⬇️ Завантажую в {q} якості…
+--- kk ---
+⬇️ {q} сапада жүктелуде…
+--- uz ---
+⬇️ {q} sifatda yuklanmoqda…
+--- ky ---
+⬇️ {q} сапатта жүктөлүүдө…
+
+===== 0153 | handlers/quality_callbacks.py:147 =====
+--- ru ---
+❌ Не получилось скачать в этом качестве с {p}. Попробуй другое качество или другую ссылку.
+--- en ---
+❌ Couldn't download in this quality from {p}. Try another quality or link.
+--- uk ---
+❌ Не вдалося завантажити в цій якості з {p}. Спробуй іншу якість або посилання.
+--- kk ---
+❌ {p} сайтынан осы сапада жүктеу мүмкін болмады. Басқа сапаны немесе сілтемені көріңіз.
+--- uz ---
+❌ {p} dan bu sifatda yuklab boʻlmadi. Boshqa sifat yoki havolani sinab koʻring.
+--- ky ---
+❌ {p} сайтынан ушул сапатта жүктөө мүмкүн болгон жок. Башка сапатты же шилтемени аракет кылыңыз.
+
+===== 0154 | handlers/quality_callbacks.py:156 =====
+--- ru ---
+❌ Скачанный файл пустой. Попробуй ещё раз.
+--- en ---
+❌ The downloaded file is empty. Try again.
+--- uk ---
+❌ Завантажений файл порожній. Спробуй ще раз.
+--- kk ---
+❌ Жүктелген файл бос. Қайталап көріңіз.
+--- uz ---
+❌ Yuklangan fayl boʻsh. Qayta urinib koʻring.
+--- ky ---
+❌ Жүктөлгөн файл бош. Кайра аракет кылыңыз.
+
+===== 0155 | handlers/quality_callbacks.py:161 =====
+--- ru ---
+🗜 Видео тяжёлое — сжимаю, чтобы влезло в Telegram…
+--- en ---
+🗜 The video is heavy — compressing to fit Telegram…
+--- uk ---
+🗜 Відео важке — стискаю, щоб влізло в Telegram…
+--- kk ---
+🗜 Бейне ауыр — Telegram-ға сыю үшін сығып жатырмын…
+--- uz ---
+🗜 Video ogʻir — Telegram’ga sigʻishi uchun siqyapman…
+--- ky ---
+🗜 Видео оор — Telegram’га батышы үчүн кысып жатам…
+
+===== 0156 | handlers/quality_callbacks.py:167 =====
+--- ru ---
+❌ Файл в этом качестве больше лимита ({mb} МБ), а сжать его не получилось. Попробуй качество пониже.
+--- en ---
+❌ The file in this quality is over the limit ({mb} MB) and couldn't be compressed. Try a lower quality.
+--- uk ---
+❌ Файл у цій якості більший за ліміт ({mb} МБ), а стиснути не вдалося. Спробуй нижчу якість.
+--- kk ---
+❌ Осы сападағы файл шектен асады ({mb} МБ), оны сығу мүмкін болмады. Төменірек сапаны көріңіз.
+--- uz ---
+❌ Bu sifatdagi fayl chegaradan oshadi ({mb} MB), uni siqib boʻlmadi. Pastroq sifatni sinab koʻring.
+--- ky ---
+❌ Ушул сапаттагы файл чектен ашат ({mb} МБ), аны кысуу мүмкүн болгон жок. Төмөнүрөөк сапатты аракет кылыңыз.
+
+===== 0157 | handlers/quality_callbacks.py:185 =====
+--- ru ---
+❌ Telegram отклонил файл — скорее всего, он слишком большой для отправки ботом (лимит: {mb} МБ на файл).
+--- en ---
+❌ Telegram rejected the file — most likely it's too big for the bot to send (limit: {mb} MB per file).
+--- uk ---
+❌ Telegram відхилив файл — найімовірніше, він завеликий для надсилання ботом (ліміт: {mb} МБ на файл).
+--- kk ---
+❌ Telegram файлды қабылдамады — көбіне ол бот жібере алатын өлшемнен үлкен (шегі: бір файлға {mb} МБ).
+--- uz ---
+❌ Telegram faylni rad etdi — ehtimol, u bot yubora oladigan hajmdan katta (chegara: bitta faylga {mb} MB).
+--- ky ---
+❌ Telegram файлды четке какты — көбүнчө ал бот жөнөтө турган өлчөмдөн чоң (чеги: бир файлга {mb} МБ).
+
+===== 0158 | handlers/quality_callbacks.py:65 =====
+--- ru ---
+Что-то пошло не так.
+--- en ---
+Something went wrong.
+--- uk ---
+Щось пішло не так.
+--- kk ---
+Бірдеңе дұрыс болмады.
+--- uz ---
+Nimadir notoʻgʻri ketdi.
+--- ky ---
+Бир нерсе туура эмес кетти.
+
+===== 0159 | handlers/quality_callbacks.py:74 =====
+--- ru ---
+⌛ Время выбора качества истекло. Пришли ссылку ещё раз.
+--- en ---
+⌛ Quality selection expired. Send the link again.
+--- uk ---
+⌛ Час вибору якості минув. Надішли посилання ще раз.
+--- kk ---
+⌛ Сапаны таңдау уақыты өтті. Сілтемені қайта жіберіңіз.
+--- uz ---
+⌛ Sifatni tanlash vaqti tugadi. Havolani qayta yuboring.
+--- ky ---
+⌛ Сапатты тандоо убактысы бүттү. Шилтемени кайра жөнөтүңүз.
+
+===== 0160 | handlers/quality_callbacks.py:78 =====
+--- ru ---
+Это не твой запрос.
+--- en ---
+This isn't your request.
+--- uk ---
+Це не твій запит.
+--- kk ---
+Бұл сіздің сұранысыңыз емес.
+--- uz ---
+Bu sizning soʻrovingiz emas.
+--- ky ---
+Бул сиздин суроо эмес.
+
+===== 0161 | handlers/quality_callbacks.py:91 =====
+--- ru ---
+❌ Скачивание отменено.
+--- en ---
+❌ Download cancelled.
+--- uk ---
+❌ Завантаження скасовано.
+--- kk ---
+❌ Жүктеу тоқтатылды.
+--- uz ---
+❌ Yuklash bekor qilindi.
+--- ky ---
+❌ Жүктөө токтотулду.
+
+===== 0162 | handlers/settings_handler.py:47 =====
+--- ru ---
+❌ Закрыть
+--- en ---
+❌ Close
+--- uk ---
+❌ Закрити
+--- kk ---
+❌ Жабу
+--- uz ---
+❌ Yopish
+--- ky ---
+❌ Жабуу
+
+===== 0163 | handlers/support_handler.py:69 =====
+--- ru ---
+✖️ Обращение отменено. Если понадобится помощь — /support.
+--- en ---
+✖️ Request cancelled. If you need help — /support.
+--- uk ---
+✖️ Звернення скасовано. Якщо потрібна допомога — /support.
+--- kk ---
+✖️ Өтініш болдырылмады. Көмек керек болса — /support.
+--- uz ---
+✖️ Murojaat bekor qilindi. Yordam kerak boʻlsa — /support.
+--- ky ---
+✖️ Кайрылуу жокко чыгарылды. Жардам керек болсо — /support.
+
+===== 0164 | handlers/video_choice_callbacks.py:61 =====
+--- ru ---
+Отправляю музыку…
+--- en ---
+Sending music…
+--- uk ---
+Надсилаю музику…
+--- kk ---
+Музыка жіберілуде…
+--- uz ---
+Musiqa yuborilmoqda…
+--- ky ---
+Музыка жөнөтүлүүдө…
+
+===== 0165 | handlers/video_choice_callbacks.py:70 =====
+--- ru ---
+Отправляю видео…
+--- en ---
+Sending video…
+--- uk ---
+Надсилаю відео…
+--- kk ---
+Бейне жіберілуде…
+--- uz ---
+Video yuborilmoqda…
+--- ky ---
+Видео жөнөтүлүүдө…
+
+===== 0166 | handlers/youtube_handler.py:82 =====
+--- ru ---
+⏳ Смотрю видео на YouTube…
+--- en ---
+⏳ Checking the YouTube video…
+--- uk ---
+⏳ Дивлюся відео на YouTube…
+--- kk ---
+⏳ YouTube бейнесін қарап жатырмын…
+--- uz ---
+⏳ YouTube videosini koʻrib chiqyapman…
+--- ky ---
+⏳ YouTube видеосун карап жатам…
+
+===== 0167 | handlers/youtube_handler.py:95 =====
+--- ru ---
+❌ Не удалось получить это видео. Проверь ссылку — может, оно приватное/удалено.
+--- en ---
+❌ Couldn't get this video. Check the link — it may be private/deleted.
+--- uk ---
+❌ Не вдалося отримати це відео. Перевір посилання — можливо, воно приватне/видалене.
+--- kk ---
+❌ Бұл бейнені алу мүмкін болмады. Сілтемені тексеріңіз — жеке/жойылған болуы мүмкін.
+--- uz ---
+❌ Bu videoni olib boʻlmadi. Havolani tekshiring — maxfiy/oʻchirilgan boʻlishi mumkin.
+--- ky ---
+❌ Бул видеону алуу мүмкүн болгон жок. Шилтемени текшериңиз — жеке/өчүрүлгөн болушу мүмкүн.
+
+===== 0168 | ui/keyboards.py:113 =====
+--- ru ---
+⭐ Донат звёздами
+--- en ---
+⭐ Donate with Stars
+--- uk ---
+⭐ Донат зірками
+--- kk ---
+⭐ Жұлдызбен донат
+--- uz ---
+⭐ Yulduzlar bilan xayriya
+--- ky ---
+⭐ Жылдыз менен донат
+
+===== 0169 | ui/keyboards.py:116 =====
+--- ru ---
+🇷🇺 Донат рублями (для РФ)
+--- en ---
+🇷🇺 Donate in rubles (Russia only)
+--- uk ---
+🇷🇺 Донат у рублях (лише для РФ)
+--- kk ---
+🇷🇺 Рубльмен донат (тек РФ үшін)
+--- uz ---
+🇷🇺 Rubldagi xayriya (faqat RF uchun)
+--- ky ---
+🇷🇺 Рубль менен донат (РФ үчүн гана)
+
+===== 0170 | ui/keyboards.py:118 =====
+--- ru ---
+🆘 Поддержка
+--- en ---
+🆘 Support
+--- uk ---
+🆘 Підтримка
+--- kk ---
+🆘 Қолдау
+--- uz ---
+🆘 Yordam
+--- ky ---
+🆘 Колдоо
+
+===== 0171 | ui/keyboards.py:127 =====
+--- ru ---
+🏦 Любой банк (СБП)
+--- en ---
+🏦 Any bank (SBP)
+--- uk ---
+🏦 Будь-який банк (СБП)
+--- kk ---
+🏦 Кез келген банк (СБП)
+--- uz ---
+🏦 Istalgan bank (SBP)
+--- ky ---
+🏦 Каалаган банк (СБП)
+
+===== 0172 | ui/keyboards.py:134 =====
+--- ru ---
+💎 {days} дн. — {stars} ⭐
+--- en ---
+💎 {days} days — {stars} ⭐
+--- uk ---
+💎 {days} дн. — {stars} ⭐
+--- kk ---
+💎 {days} күн — {stars} ⭐
+--- uz ---
+💎 {days} kun — {stars} ⭐
+--- ky ---
+💎 {days} күн — {stars} ⭐
+
+===== 0173 | ui/keyboards.py:170 =====
+--- ru ---
+✍️ Другая сумма
+--- en ---
+✍️ Other amount
+--- uk ---
+✍️ Інша сума
+--- kk ---
+✍️ Басқа сома
+--- uz ---
+✍️ Boshqa miqdor
+--- ky ---
+✍️ Башка сумма
+
+===== 0174 | ui/keyboards.py:175 =====
+--- ru ---
+🔥 Нашёл топового бота для скачивания видео и фото из TikTok — без водяных знаков и подписок. Залетай ☝️
+--- en ---
+🔥 Found a top bot for downloading videos and photos from TikTok — no watermarks, no subscriptions. Check it out ☝️
+--- uk ---
+🔥 Знайшов топового бота для завантаження відео та фото з TikTok — без водяних знаків і підписок. Заходь ☝️
+--- kk ---
+🔥 TikTok-тан бейне мен фото жүктейтін тамаша бот таптым — су белгісіз, жазылымсыз. Кіріп көріңіз ☝️
+--- uz ---
+🔥 TikTok’dan video va rasm yuklab oladigan zoʻr bot topdim — suv belgisiz, obunasiz. Kiring ☝️
+--- ky ---
+🔥 TikTok’тон видео жана сүрөт жүктөөчү сонун бот таптым — суу белгисиз, жазылуусуз. Кирип көрүңүз ☝️
+
+===== 0175 | ui/keyboards.py:210 =====
+--- ru ---
+⬇️ Скачать аудио
+--- en ---
+⬇️ Download audio
+--- uk ---
+⬇️ Завантажити аудіо
+--- kk ---
+⬇️ Аудионы жүктеу
+--- uz ---
+⬇️ Audioni yuklash
+--- ky ---
+⬇️ Аудионы жүктөө
+
+===== 0176 | ui/keyboards.py:220 =====
+--- ru ---
+🎵 Музыка
+--- en ---
+🎵 Music
+--- uk ---
+🎵 Музика
+--- kk ---
+🎵 Музыка
+--- uz ---
+🎵 Musiqa
+--- ky ---
+🎵 Музыка
+
+===== 0177 | ui/keyboards.py:222 =====
+--- ru ---
+🔎 Найти песню
+--- en ---
+🔎 Find the song
+--- uk ---
+🔎 Знайти пісню
+--- kk ---
+🔎 Әнді табу
+--- uz ---
+🔎 Qoʻshiqni topish
+--- ky ---
+🔎 Ырды табуу
+
+===== 0178 | ui/keyboards.py:226 =====
+--- ru ---
+📝 Описание
+--- en ---
+📝 Description
+--- uk ---
+📝 Опис
+--- kk ---
+📝 Сипаттама
+--- uz ---
+📝 Tavsif
+--- ky ---
+📝 Сүрөттөмө
+
+===== 0179 | ui/keyboards.py:228 =====
+--- ru ---
+💛 Донат
+--- en ---
+💛 Donate
+--- uk ---
+💛 Донат
+--- kk ---
+💛 Донат
+--- uz ---
+💛 Xayriya
+--- ky ---
+💛 Донат
+
+===== 0180 | ui/keyboards.py:230 =====
+--- ru ---
+🔗 Поделиться
+--- en ---
+🔗 Share
+--- uk ---
+🔗 Поділитися
+--- kk ---
+🔗 Бөлісу
+--- uz ---
+🔗 Ulashish
+--- ky ---
+🔗 Бөлүшүү
+
+===== 0181 | ui/keyboards.py:254 =====
+--- ru ---
+ГБ
+--- en ---
+GB
+--- uk ---
+ГБ
+--- kk ---
+ГБ
+--- uz ---
+GB
+--- ky ---
+ГБ
+
+===== 0182 | ui/keyboards.py:263 =====
+--- ru ---
+✨ Лучшее качество
+--- en ---
+✨ Best quality
+--- uk ---
+✨ Найкраща якість
+--- kk ---
+✨ Ең жақсы сапа
+--- uz ---
+✨ Eng yaxshi sifat
+--- ky ---
+✨ Эң жакшы сапат
+
+===== 0183 | ui/keyboards.py:264 =====
+--- ru ---
+🎵 Только звук (MP3)
+--- en ---
+🎵 Audio only (MP3)
+--- uk ---
+🎵 Лише звук (MP3)
+--- kk ---
+🎵 Тек дыбыс (MP3)
+--- uz ---
+🎵 Faqat audio (MP3)
+--- ky ---
+🎵 Үн гана (MP3)
+
+===== 0184 | ui/keyboards.py:273 =====
+--- ru ---
+🎬 Скачать видео
+--- en ---
+🎬 Download video
+--- uk ---
+🎬 Завантажити відео
+--- kk ---
+🎬 Бейне жүктеу
+--- uz ---
+🎬 Video yuklash
+--- ky ---
+🎬 Видео жүктөө
+
+===== 0185 | ui/keyboards.py:317 =====
+--- ru ---
+💬 Ответить
+--- en ---
+💬 Reply
+--- uk ---
+💬 Відповісти
+--- kk ---
+💬 Жауап беру
+--- uz ---
+💬 Javob berish
+--- ky ---
+💬 Жооп берүү
+
+===== 0186 | ui/keyboards.py:38 =====
+--- ru ---
+🎬 Видео
+--- en ---
+🎬 Video
+--- uk ---
+🎬 Відео
+--- kk ---
+🎬 Бейне
+--- uz ---
+🎬 Video
+--- ky ---
+🎬 Видео
+
+===== 0187 | ui/keyboards.py:39 =====
+--- ru ---
+🖼 Фото
+--- en ---
+🖼 Photos
+--- uk ---
+🖼 Фото
+--- kk ---
+🖼 Фото
+--- uz ---
+🖼 Rasm
+--- ky ---
+🖼 Сүрөт
+
+===== 0188 | ui/keyboards.py:42 =====
+--- ru ---
+👥 Группы
+--- en ---
+👥 Groups
+--- uk ---
+👥 Групи
+--- kk ---
+👥 Топтар
+--- uz ---
+👥 Guruhlar
+--- ky ---
+👥 Топтор
+
+===== 0189 | ui/keyboards.py:43 =====
+--- ru ---
+📳 Inline
+--- en ---
+📳 Inline
+--- uk ---
+📳 Inline
+--- kk ---
+📳 Inline
+--- uz ---
+📳 Inline
+--- ky ---
+📳 Inline
+
+===== 0190 | ui/keyboards.py:46 =====
+--- ru ---
+⏱ Лимиты
+--- en ---
+⏱ Limits
+--- uk ---
+⏱ Ліміти
+--- kk ---
+⏱ Лимиттер
+--- uz ---
+⏱ Limitlar
+--- ky ---
+⏱ Лимиттер
+
+===== 0191 | ui/picker_state.py:123 =====
+--- ru ---
+🧹 Очистить
+--- en ---
+🧹 Clear
+--- uk ---
+🧹 Очистити
+--- kk ---
+🧹 Тазалау
+--- uz ---
+🧹 Tozalash
+--- ky ---
+🧹 Тазалоо
+
+===== 0192 | ui/picker_state.py:136 =====
+--- ru ---
+➡️ Продолжить ({n})
+--- en ---
+➡️ Continue ({n})
+--- uk ---
+➡️ Продовжити ({n})
+--- kk ---
+➡️ Жалғастыру ({n})
+--- uz ---
+➡️ Davom etish ({n})
+--- ky ---
+➡️ Улантуу ({n})
+
+===== 0193 | ui/picker_state.py:41 =====
+--- ru ---
+🖼️ Как фото
+--- en ---
+🖼️ As photos
+--- uk ---
+🖼️ Як фото
+--- kk ---
+🖼️ Фото ретінде
+--- uz ---
+🖼️ Rasm sifatida
+--- ky ---
+🖼️ Сүрөт катары
+
+===== 0194 | ui/picker_state.py:42 =====
+--- ru ---
+🎬 Как видео
+--- en ---
+🎬 As video
+--- uk ---
+🎬 Як відео
+--- kk ---
+🎬 Бейне ретінде
+--- uz ---
+🎬 Video sifatida
+--- ky ---
+🎬 Видео катары
+
+===== 0195 | ui/picker_state.py:98 =====
+--- ru ---
+✅ Выбрать страницу
+--- en ---
+✅ Select page
+--- uk ---
+✅ Обрати сторінку
+--- kk ---
+✅ Бетті таңдау
+--- uz ---
+✅ Sahifani tanlash
+--- ky ---
+✅ Бетти тандоо
+
+===== 0196 | ui/picker_state.py:99 =====
+--- ru ---
+🔽 Скачать всё
+--- en ---
+🔽 Download all
+--- uk ---
+🔽 Завантажити все
+--- kk ---
+🔽 Барлығын жүктеу
+--- uz ---
+🔽 Hammasini yuklash
+--- ky ---
+🔽 Баарын жүктөө
+
+===== 0197 | ui/screens_text.py:43 =====
+--- ru ---
+⌛ Время вышло. Если нужна помощь — напиши /support ещё раз.
+--- en ---
+⌛ Time's up. If you still need help, send /support again.
+--- uk ---
+⌛ Час вийшов. Якщо потрібна допомога — напиши /support ще раз.
+--- kk ---
+⌛ Уақыт бітті. Көмек керек болса, /support қайта жазыңыз.
+--- uz ---
+⌛ Vaqt tugadi. Yordam kerak boʻlsa, /support ni yana yuboring.
+--- ky ---
+⌛ Убакыт бүттү. Жардам керек болсо, /support'ту кайра жазыңыз.
+
+===== 0198 | ui/send_helpers.py:191 =====
+--- ru ---
+🎞 Live-фото (пришли короткими видео): №{n}
+--- en ---
+🎞 Live photos (sent as short videos): #{n}
+--- uk ---
+🎞 Live-фото (надіслано короткими відео): №{n}
+--- kk ---
+🎞 Live-фото (қысқа бейне ретінде жіберілді): №{n}
+--- uz ---
+🎞 Live-foto (qisqa video sifatida yuborildi): №{n}
+--- ky ---
+🎞 Live-сүрөт (кыска видео катары жөнөтүлдү): №{n}
+
+===== 0199 | ui/send_helpers.py:273 =====
+--- ru ---
+⏳ <b>Скачиваю… понадобится немного больше времени...</b>
+--- en ---
+⏳ <b>Downloading… this will take a bit longer...</b>
+--- uk ---
+⏳ <b>Завантажую… знадобиться трохи більше часу...</b>
+--- kk ---
+⏳ <b>Жүктелуде… сәл көбірек уақыт кетеді...</b>
+--- uz ---
+⏳ <b>Yuklanmoqda… biroz koʻproq vaqt ketadi...</b>
+--- ky ---
+⏳ <b>Жүктөлүүдө… бир аз көбүрөөк убакыт кетет...</b>
+
+===== 0200 | ui/send_helpers.py:292 =====
+--- ru ---
+🗜 <b>Видео тяжёлое — сжимаю, чтобы влезло в Telegram…</b>
+--- en ---
+🗜 <b>The video is heavy — compressing to fit Telegram…</b>
+--- uk ---
+🗜 <b>Відео важке — стискаю, щоб влізло в Telegram…</b>
+--- kk ---
+🗜 <b>Бейне ауыр — Telegram-ға сыю үшін сығып жатырмын…</b>
+--- uz ---
+🗜 <b>Video ogʻir — Telegram’ga sigʻishi uchun siqyapman…</b>
+--- ky ---
+🗜 <b>Видео оор — Telegram’га батышы үчүн кысып жатам…</b>
+
+===== 0201 | ui/send_helpers.py:431 =====
+--- ru ---
+❌ Не удалось отправить описание. Попробуй ещё раз.
+--- en ---
+❌ Couldn't send the description. Try again.
+--- uk ---
+❌ Не вдалося надіслати опис. Спробуй ще раз.
+--- kk ---
+❌ Сипаттаманы жіберу мүмкін болмады. Қайталап көріңіз.
+--- uz ---
+❌ Tavsifni yuborib boʻlmadi. Qayta urinib koʻring.
+--- ky ---
+❌ Сүрөттөмөнү жөнөтүү мүмкүн болгон жок. Кайра аракет кылыңыз.
+
+===== 0202 | ui/send_helpers.py:483 =====
+--- ru ---
+❌ Не получилось скачать звук с этого видео.
+--- en ---
+❌ Couldn't download the audio from this video.
+--- uk ---
+❌ Не вдалося завантажити звук з цього відео.
+--- kk ---
+❌ Бұл бейнеден дыбысты жүктеу мүмкін болмады.
+--- uz ---
+❌ Bu videodan audioni yuklab boʻlmadi.
+--- ky ---
+❌ Бул видеодон үндү жүктөө мүмкүн болгон жок.
+
+===== 0203 | экран/клавиатура =====
+--- ru ---
+<b>⏱ Лимиты</b>
+Лимиты мягкие: можно присылать несколько ссылок подряд.
+
+<b>Если запросов слишком много</b>
+Бот попросит подождать пару секунд. При постоянном флуде возможна временная блокировка.
+
+<b>📦 Размер файла</b>
+Видео тяжелее лимита Telegram бот сожмёт сам. Многочасовые ролики скачать нельзя.
+
+<b>🖼 Фото</b>
+Большие альбомы бот отправляет пачками по 10 кадров с короткой паузой — это защита от лимитов Telegram.
+--- en ---
+<b>⏱ Limits</b>
+The limits are soft: you can send several links in a row.
+
+<b>If there are too many requests</b>
+The bot will ask you to wait a few seconds. Constant flooding may lead to a temporary block.
+
+<b>📦 File size</b>
+Videos above Telegram's limit are compressed by the bot. Multi-hour videos can't be downloaded.
+
+<b>🖼 Photos</b>
+Large albums are sent in batches of 10 frames with a short pause — this protects against Telegram limits.
+--- uk ---
+<b>⏱ Ліміти</b>
+Ліміти м’які: можна надсилати кілька посилань поспіль.
+
+<b>Якщо запитів забагато</b>
+Бот попросить зачекати кілька секунд. За постійного флуду можливе тимчасове блокування.
+
+<b>📦 Розмір файлу</b>
+Відео, важчі за ліміт Telegram, бот стисне сам. Багатогодинні ролики завантажити не можна.
+
+<b>🖼 Фото</b>
+Великі альбоми бот надсилає пачками по 10 кадрів із короткою паузою — це захист від лімітів Telegram.
+--- kk ---
+<b>⏱ Лимиттер</b>
+Лимиттер жұмсақ: бірнеше сілтемені қатарынан жіберуге болады.
+
+<b>Сұраныс тым көп болса</b>
+Бот бірнеше секунд күтуді сұрайды. Үнемі флуд болса, уақытша бұғатталуы мүмкін.
+
+<b>📦 Файл өлшемі</b>
+Telegram лимитінен ауыр бейнені бот өзі сығады. Көп сағаттық роликтерді жүктеуге болмайды.
+
+<b>🖼 Фото</b>
+Үлкен альбомдарды бот 10 кадрдан тұратын топтамалармен қысқа үзіліспен жібереді — бұл Telegram лимиттерінен қорғау.
+--- uz ---
+<b>⏱ Limitlar</b>
+Limitlar yumshoq: bir nechta havolani ketma-ket yuborish mumkin.
+
+<b>Soʻrovlar juda koʻp boʻlsa</b>
+Bot bir necha soniya kutishni soʻraydi. Doimiy flud boʻlsa, vaqtincha bloklanishi mumkin.
+
+<b>📦 Fayl hajmi</b>
+Telegram limitidan ogʻir videoni bot oʻzi siqadi. Koʻp soatlik roliklarni yuklab boʻlmaydi.
+
+<b>🖼 Rasmlar</b>
+Katta albomlarni bot 10 ta kadrlik paketlarda qisqa tanaffus bilan yuboradi — bu Telegram limitlaridan himoya.
+--- ky ---
+<b>⏱ Лимиттер</b>
+Лимиттер жумшак: бир нече шилтемени удаа жөнөтсө болот.
+
+<b>Суроо өтө көп болсо</b>
+Бот бир нече секунд күтүүнү суранат. Дайыма флуд болсо, убактылуу бөгөттөлүшү мүмкүн.
+
+<b>📦 Файлдын өлчөмү</b>
+Telegram лимитинен оор видеону бот өзү кысат. Көп сааттык роликтерди жүктөөгө болбойт.
+
+<b>🖼 Сүрөттөр</b>
+Чоң альбомдорду бот 10 кадрдан топтомдор менен кыска тыныгуу коюп жөнөтөт — бул Telegram лимиттеринен коргонуу.
+
+===== 0204 | экран/клавиатура =====
+--- ru ---
+<b>✅ Premium активирован!</b>
+Действует до {date}. Спасибо за поддержку 💎
+--- en ---
+<b>✅ Premium activated!</b>
+Valid until {date}. Thank you for your support 💎
+--- uk ---
+<b>✅ Premium активовано!</b>
+Діє до {date}. Дякуємо за підтримку 💎
+--- kk ---
+<b>✅ Premium қосылды!</b>
+{date} дейін жарамды. Қолдағаныңыз үшін рахмет 💎
+--- uz ---
+<b>✅ Premium faollashtirildi!</b>
+{date} gacha amal qiladi. Qoʻllab-quvvatlaganingiz uchun rahmat 💎
+--- ky ---
+<b>✅ Premium иштетилди!</b>
+{date} чейин иштейт. Колдогонуңуз үчүн рахмат 💎
+
+===== 0205 | экран/клавиатура =====
+--- ru ---
+<b>✅ Отправлено</b>
+Администратор получил сообщение и ответит прямо в этом чате.
+--- en ---
+<b>✅ Sent</b>
+The admin got your message and will reply right here in this chat.
+--- uk ---
+<b>✅ Надіслано</b>
+Адміністратор отримав повідомлення й відповість прямо в цьому чаті.
+--- kk ---
+<b>✅ Жіберілді</b>
+Әкімші хабарламаны алды және осы чатта жауап береді.
+--- uz ---
+<b>✅ Yuborildi</b>
+Administrator xabarni oldi va shu chatda javob beradi.
+--- ky ---
+<b>✅ Жөнөтүлдү</b>
+Администратор билдирүүнү алды жана ушул чатта жооп берет.
+
+===== 0206 | экран/клавиатура =====
+--- ru ---
+<b>⭐ Telegram Stars</b>
+Самый быстрый способ — оплата прямо в Telegram, без карт и ссылок.
+
+<b>Как это работает</b>
+<b>1</b>  Выбери сумму или «Другая сумма».
+<b>2</b>  Подтверди оплату в окне Telegram.
+<b>3</b>  Готово — спасибо за поддержку 💛
+
+<blockquote>Сумма: {a}–{b} ⭐ или своя</blockquote>
+--- en ---
+<b>⭐ Telegram Stars</b>
+The fastest way — pay right inside Telegram, no cards or links.
+
+<b>How it works</b>
+<b>1</b>  Pick an amount or “Other amount”.
+<b>2</b>  Confirm the payment in the Telegram window.
+<b>3</b>  Done — thank you for your support 💛
+
+<blockquote>Amount: {a}–{b} ⭐ or your own</blockquote>
+--- uk ---
+<b>⭐ Telegram Stars</b>
+Найшвидший спосіб — оплата прямо в Telegram, без карток і посилань.
+
+<b>Як це працює</b>
+<b>1</b>  Обери суму або «Інша сума».
+<b>2</b>  Підтверди оплату у вікні Telegram.
+<b>3</b>  Готово — дякуємо за підтримку 💛
+
+<blockquote>Сума: {a}–{b} ⭐ або своя</blockquote>
+--- kk ---
+<b>⭐ Telegram Stars</b>
+Ең жылдам жол — төлем тікелей Telegram-да, карта мен сілтемесіз.
+
+<b>Қалай жұмыс істейді</b>
+<b>1</b>  Соманы немесе «Басқа сома» таңдаңыз.
+<b>2</b>  Төлемді Telegram терезесінде растаңыз.
+<b>3</b>  Дайын — қолдағаныңыз үшін рахмет 💛
+
+<blockquote>Сома: {a}–{b} ⭐ немесе өзіңіз қалаған</blockquote>
+--- uz ---
+<b>⭐ Telegram Stars</b>
+Eng tez yoʻl — toʻlov toʻgʻridan-toʻgʻri Telegramda, kartasiz va havolasiz.
+
+<b>Qanday ishlaydi</b>
+<b>1</b>  Miqdorni yoki «Boshqa miqdor»ni tanlang.
+<b>2</b>  Toʻlovni Telegram oynasida tasdiqlang.
+<b>3</b>  Tayyor — qoʻllab-quvvatlaganingiz uchun rahmat 💛
+
+<blockquote>Miqdor: {a}–{b} ⭐ yoki oʻzingiz xohlagancha</blockquote>
+--- ky ---
+<b>⭐ Telegram Stars</b>
+Эң тез жол — төлөм түз Telegram'да, картасыз жана шилтемесиз.
+
+<b>Кантип иштейт</b>
+<b>1</b>  Сумманы же «Башка сумма» тандаңыз.
+<b>2</b>  Төлөмдү Telegram терезесинде ырастаңыз.
+<b>3</b>  Даяр — колдогонуңуз үчүн рахмат 💛
+
+<blockquote>Сумма: {a}–{b} ⭐ же өзүңүз каалаган</blockquote>
+
+===== 0207 | экран/клавиатура =====
+--- ru ---
+<b>🆘 Поддержка</b>
+Нашёл ошибку, ссылка не скачивается или есть идея? Напиши одним сообщением — оно уйдёт администратору.
+
+<b>Что написать</b>
+• ссылку на пост, который не скачался
+• что пошло не так: ошибка, не то качество, нет звука
+• с какой площадки ссылка
+
+<blockquote>Просто отправь следующее сообщение — оно и станет обращением. Ответ придёт прямо в этот чат.</blockquote>
+--- en ---
+<b>🆘 Support</b>
+Found a bug, a link won't download or have an idea? Write in one message — it goes to the admin.
+
+<b>What to write</b>
+• the link to the post that failed
+• what went wrong: an error, wrong quality, no sound
+• which platform the link is from
+
+<blockquote>Just send your next message — it becomes the request. The reply will come right to this chat.</blockquote>
+--- uk ---
+<b>🆘 Підтримка</b>
+Знайшов помилку, посилання не завантажується або є ідея? Напиши одним повідомленням — воно піде адміністратору.
+
+<b>Що написати</b>
+• посилання на пост, який не завантажився
+• що пішло не так: помилка, не та якість, немає звуку
+• з якої платформи посилання
+
+<blockquote>Просто надішли наступне повідомлення — воно й стане зверненням. Відповідь прийде прямо в цей чат.</blockquote>
+--- kk ---
+<b>🆘 Қолдау</b>
+Қате таптыңыз ба, сілтеме жүктелмей ме немесе идеяңыз бар ма? Бір хабарламамен жазыңыз — ол әкімшіге жетеді.
+
+<b>Не жазу керек</b>
+• жүктелмеген постқа сілтеме
+• не болмады: қате, сапасы басқа, дыбыс жоқ
+• сілтеме қай платформадан
+
+<blockquote>Келесі хабарламаңызды жіберіңіз — ол өтініш болады. Жауап осы чатқа келеді.</blockquote>
+--- uz ---
+<b>🆘 Yordam xizmati</b>
+Xato topdingizmi, havola yuklanmayaptimi yoki gʻoyangiz bormi? Bitta xabarda yozing — u administratorga yetadi.
+
+<b>Nima yozish kerak</b>
+• yuklanmagan postga havola
+• nima xato ketdi: xato, sifat boshqa, ovoz yoʻq
+• havola qaysi platformadan
+
+<blockquote>Keyingi xabaringizni yuboring — u murojaatga aylanadi. Javob shu chatga keladi.</blockquote>
+--- ky ---
+<b>🆘 Колдоо</b>
+Ката таптыңызбы, шилтеме жүктөлбөй жатабы же идеяңыз барбы? Бир билдирүүдө жазыңыз — ал администраторго барат.
+
+<b>Эмне жазуу керек</b>
+• жүктөлбөй калган постко шилтеме
+• эмне болбой калды: ката, сапаты башка, үнү жок
+• шилтеме кайсы платформадан
+
+<blockquote>Кийинки билдирүүңүздү жөнөтүңүз — ал кайрылуу болот. Жооп ушул чатка келет.</blockquote>
+
+===== 0208 | экран/клавиатура =====
+--- ru ---
+<b>🇷🇺 Донат рублями</b>
+Только для пользователей из РФ: перевод в рублях с карты или кошелька любого банка (СБП).
+
+<b>Как это работает</b>
+<b>1</b>  Нажми «🏦 Любой банк (СБП)».
+<b>2</b>  Выбери на странице оплаты свой банк или кошелёк.
+<b>3</b>  Подтверди перевод — сумма любая.
+
+Спасибо, что поддерживаешь бота 💛
+--- en ---
+<b>🇷🇺 Donate in rubles</b>
+For users from Russia only: a ruble transfer from a card or wallet of any bank (SBP).
+
+<b>How it works</b>
+<b>1</b>  Tap “🏦 Any bank (SBP)”.
+<b>2</b>  Choose your bank or wallet on the payment page.
+<b>3</b>  Confirm the transfer — any amount.
+
+Thank you for supporting the bot 💛
+--- uk ---
+<b>🇷🇺 Донат у рублях</b>
+Лише для користувачів із РФ: переказ у рублях з картки або гаманця будь-якого банку (СБП).
+
+<b>Як це працює</b>
+<b>1</b>  Натисни «🏦 Будь-який банк (СБП)».
+<b>2</b>  Обери на сторінці оплати свій банк або гаманець.
+<b>3</b>  Підтверди переказ — сума будь-яка.
+
+Дякуємо, що підтримуєш бота 💛
+--- kk ---
+<b>🇷🇺 Рубльмен донат</b>
+Тек РФ пайдаланушылары үшін: кез келген банктің картасынан немесе әмиянынан рубльмен аударым (СБП).
+
+<b>Қалай жұмыс істейді</b>
+<b>1</b>  «🏦 Кез келген банк (СБП)» басыңыз.
+<b>2</b>  Төлем бетінде өз банкіңізді немесе әмияныңызды таңдаңыз.
+<b>3</b>  Аударымды растаңыз — сома кез келген.
+
+Ботты қолдағаныңыз үшін рахмет 💛
+--- uz ---
+<b>🇷🇺 Rubldagi xayriya</b>
+Faqat RF foydalanuvchilari uchun: istalgan bankning kartasi yoki hamyonidan rublda oʻtkazma (SBP).
+
+<b>Qanday ishlaydi</b>
+<b>1</b>  «🏦 Istalgan bank (SBP)» tugmasini bosing.
+<b>2</b>  Toʻlov sahifasida oʻz bankingiz yoki hamyoningizni tanlang.
+<b>3</b>  Oʻtkazmani tasdiqlang — miqdor ixtiyoriy.
+
+Botni qoʻllab-quvvatlaganingiz uchun rahmat 💛
+--- ky ---
+<b>🇷🇺 Рубль менен донат</b>
+РФ колдонуучулары үчүн гана: каалаган банктын картасынан же капчыгынан рубль менен которуу (СБП).
+
+<b>Кантип иштейт</b>
+<b>1</b>  «🏦 Каалаган банк (СБП)» баскычын басыңыз.
+<b>2</b>  Төлөм бетинде өз банкыңызды же капчыгыңызды тандаңыз.
+<b>3</b>  Которууну ырастаңыз — сумма каалагандай.
+
+Ботту колдогонуңуз үчүн рахмат 💛
+
+===== 0209 | экран/клавиатура =====
+--- ru ---
+<b>🎞 Качество видео</b>
+Выбери качество — или «Только звук (MP3)», если нужна лишь музыка.
+
+<blockquote>Чем выше качество, тем дольше загрузка и больше файл. Если файл тяжелее лимита Telegram, бот сожмёт его сам.</blockquote>
+--- en ---
+<b>🎞 Video quality</b>
+Choose a quality — or “Audio only (MP3)” if you just need the music.
+
+<blockquote>The higher the quality, the longer the download and the bigger the file. If the file is above Telegram's limit, the bot compresses it.</blockquote>
+--- uk ---
+<b>🎞 Якість відео</b>
+Обери якість — або «Лише звук (MP3)», якщо потрібна тільки музика.
+
+<blockquote>Чим вища якість, тим довше завантаження й більший файл. Якщо файл важчий за ліміт Telegram, бот стисне його сам.</blockquote>
+--- kk ---
+<b>🎞 Бейне сапасы</b>
+Сапаны таңдаңыз — немесе тек музыка керек болса, «Тек дыбыс (MP3)».
+
+<blockquote>Сапа жоғары болған сайын жүктеу ұзағырақ, файл үлкенірек. Файл Telegram лимитінен ауыр болса, бот оны өзі сығады.</blockquote>
+--- uz ---
+<b>🎞 Video sifati</b>
+Sifatni tanlang — yoki faqat musiqa kerak boʻlsa, «Faqat audio (MP3)».
+
+<blockquote>Sifat qanchalik yuqori boʻlsa, yuklash shunchalik uzoq va fayl shunchalik katta. Fayl Telegram limitidan ogʻir boʻlsa, bot uni oʻzi siqadi.</blockquote>
+--- ky ---
+<b>🎞 Видеонун сапаты</b>
+Сапатты тандаңыз — же музыка гана керек болсо, «Үн гана (MP3)».
+
+<blockquote>Сапат канчалык жогору болсо, жүктөө ошончолук узак жана файл чоңураак. Файл Telegram лимитинен оор болсо, бот аны өзү кысат.</blockquote>
+
+===== 0210 | экран/клавиатура =====
+--- ru ---
+<b>🎬 Как скачать видео</b>
+
+<b>1</b>  Пришли ссылку: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube или Reddit.
+<b>2</b>  TikTok приходит сразу. Для остальных площадок выбери качество или «Только звук (MP3)».
+<b>3</b>  Подожди несколько секунд — видео придёт без водяных знаков.
+<b>4</b>  Под видео есть кнопки: «🎵 Музыка» — звук отдельным файлом, «🔎 Найти песню» — название трека и поиск в Spotify, YouTube Music, Apple Music и Яндекс Музыке, «📝 Описание» — текст поста.
+
+<b>Что учесть</b>
+• Видео тяжелее лимита Telegram бот сожмёт сам.
+• Закрытые аккаунты и посты «не для всех» скачать нельзя.
+• Очень длинные ролики не поддерживаются.
+
+<blockquote>Не получилось? Повтори ссылку, а если снова ошибка — напиши в /support.</blockquote>
+--- en ---
+<b>🎬 How to download a video</b>
+
+<b>1</b>  Send a link: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube or Reddit.
+<b>2</b>  TikTok arrives right away. For other platforms choose a quality or “Audio only (MP3)”.
+<b>3</b>  Wait a few seconds — the video arrives without a watermark.
+<b>4</b>  Under the video there are buttons: “🎵 Music” — the sound as a separate file, “🔎 Find the song” — the track name and a search in Spotify, YouTube Music, Apple Music and Yandex Music, “📝 Description” — the post text.
+
+<b>Good to know</b>
+• Videos above Telegram's limit are compressed by the bot.
+• Private accounts and “not for everyone” posts can't be downloaded.
+• Very long videos aren't supported.
+
+<blockquote>Didn't work? Send the link again, and if it fails again, write to /support.</blockquote>
+--- uk ---
+<b>🎬 Як завантажити відео</b>
+
+<b>1</b>  Надішли посилання: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube або Reddit.
+<b>2</b>  TikTok приходить одразу. Для інших платформ обери якість або «Лише звук (MP3)».
+<b>3</b>  Зачекай кілька секунд — відео прийде без водяних знаків.
+<b>4</b>  Під відео є кнопки: «🎵 Музика» — звук окремим файлом, «🔎 Знайти пісню» — назва треку й пошук у Spotify, YouTube Music, Apple Music та Яндекс Музиці, «📝 Опис» — текст посту.
+
+<b>Що врахувати</b>
+• Відео, важчі за ліміт Telegram, бот стисне сам.
+• Закриті акаунти та пости «не для всіх» завантажити не можна.
+• Дуже довгі ролики не підтримуються.
+
+<blockquote>Не вийшло? Повтори посилання, а якщо знову помилка — напиши в /support.</blockquote>
+--- kk ---
+<b>🎬 Бейнені қалай жүктеуге болады</b>
+
+<b>1</b>  Сілтеме жіберіңіз: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube немесе Reddit.
+<b>2</b>  TikTok бірден келеді. Басқа платформалар үшін сапаны немесе «Тек дыбыс (MP3)» таңдаңыз.
+<b>3</b>  Бірнеше секунд күтіңіз — бейне су белгісінсіз келеді.
+<b>4</b>  Бейненің астында түймелер бар: «🎵 Музыка» — дыбыс жеке файл ретінде, «🔎 Әнді табу» — трек атауы және Spotify, YouTube Music, Apple Music мен Яндекс Музыкадан іздеу, «📝 Сипаттама» — пост мәтіні.
+
+<b>Ескеріңіз</b>
+• Telegram лимитінен ауыр бейнені бот өзі сығады.
+• Жабық аккаунттар мен «бәріне емес» посттарды жүктеуге болмайды.
+• Өте ұзын ролик қолдау таппайды.
+
+<blockquote>Болмады ма? Сілтемені қайта жіберіңіз, қайталанса — /support-қа жазыңыз.</blockquote>
+--- uz ---
+<b>🎬 Videoni qanday yuklash</b>
+
+<b>1</b>  Havola yuboring: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube yoki Reddit.
+<b>2</b>  TikTok darhol keladi. Boshqa platformalar uchun sifatni yoki «Faqat audio (MP3)»ni tanlang.
+<b>3</b>  Bir necha soniya kuting — video suv belgisisiz keladi.
+<b>4</b>  Video ostida tugmalar bor: «🎵 Musiqa» — ovoz alohida fayl, «🔎 Qoʻshiqni topish» — trek nomi va Spotify, YouTube Music, Apple Music hamda Yandex Musicdan qidirish, «📝 Tavsif» — post matni.
+
+<b>Eslab qoling</b>
+• Telegram limitidan ogʻir videoni bot oʻzi siqadi.
+• Yopiq akkauntlar va «hamma uchun emas» postlarni yuklab boʻlmaydi.
+• Juda uzun roliklar qoʻllab-quvvatlanmaydi.
+
+<blockquote>Chiqmadimi? Havolani qayta yuboring, yana xato boʻlsa — /support ga yozing.</blockquote>
+--- ky ---
+<b>🎬 Видеону кантип жүктөө</b>
+
+<b>1</b>  Шилтеме жөнөтүңүз: TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube же Reddit.
+<b>2</b>  TikTok дароо келет. Башка платформалар үчүн сапатты же «Үн гана (MP3)» тандаңыз.
+<b>3</b>  Бир нече секунд күтүңүз — видео суу белгисиз келет.
+<b>4</b>  Видеонун астында баскычтар бар: «🎵 Музыка» — үн өзүнчө файл, «🔎 Ырды табуу» — трек аталышы жана Spotify, YouTube Music, Apple Music жана Яндекс Музыкадан издөө, «📝 Сүрөттөмө» — пост тексти.
+
+<b>Эске алыңыз</b>
+• Telegram лимитинен оор видеону бот өзү кысат.
+• Жабык аккаунттар жана «баарына эмес» посттарды жүктөөгө болбойт.
+• Өтө узун ролик колдоого алынбайт.
+
+<blockquote>Болбой калдыбы? Шилтемени кайра жөнөтүңүз, кайталанса — /support'ка жазыңыз.</blockquote>
+
+===== 0211 | экран/клавиатура =====
+--- ru ---
+<b>🎵 TikSaves</b>
+Скачиваю видео, фото и музыку без водяных знаков.
+
+<b>Как это работает</b>
+<b>1</b>  Пришли ссылку на пост.
+<b>2</b>  Выбери качество или формат — если бот предложит.
+<b>3</b>  Получи файл прямо в чате.
+
+<b>Что умею</b>
+• 🎬 Видео в нужном качестве или только звук (MP3)
+• 🖼 Фото и слайдшоу: выбор кадров, live-фото 🎞, форматы 1:1, 4:3, 3:4, 16:9, 9:16
+• 🎵 Музыка и описание поста — отдельными кнопками
+• 👥 Группы и inline-режим: @tiksavesbot в любом чате
+
+<b>Площадки</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<blockquote>/help — подробная справка
+/me — моя статистика
+/settings — язык и настройки
+/donate — поддержать проект
+/support — написать администратору</blockquote>
+--- en ---
+<b>🎵 TikSaves</b>
+I download videos, photos and music without watermarks.
+
+<b>How it works</b>
+<b>1</b>  Send a link to a post.
+<b>2</b>  Choose a quality or format — if the bot offers it.
+<b>3</b>  Get the file right in the chat.
+
+<b>What I can do</b>
+• 🎬 Video in the quality you need, or audio only (MP3)
+• 🖼 Photos and slideshows: pick frames, live photos 🎞, formats 1:1, 4:3, 3:4, 16:9, 9:16
+• 🎵 Music and the post description — as separate buttons
+• 👥 Groups and inline mode: @tiksavesbot in any chat
+
+<b>Platforms</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<blockquote>/help — full guide
+/me — my stats
+/settings — language and settings
+/donate — support the project
+/support — contact the admin</blockquote>
+--- uk ---
+<b>🎵 TikSaves</b>
+Завантажую відео, фото та музику без водяних знаків.
+
+<b>Як це працює</b>
+<b>1</b>  Надішли посилання на пост.
+<b>2</b>  Обери якість або формат — якщо бот запропонує.
+<b>3</b>  Отримай файл просто в чаті.
+
+<b>Що вмію</b>
+• 🎬 Відео в потрібній якості або лише звук (MP3)
+• 🖼 Фото та слайдшоу: вибір кадрів, live-фото 🎞, формати 1:1, 4:3, 3:4, 16:9, 9:16
+• 🎵 Музика й опис посту — окремими кнопками
+• 👥 Групи та inline-режим: @tiksavesbot у будь-якому чаті
+
+<b>Платформи</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<blockquote>/help — докладна довідка
+/me — моя статистика
+/settings — мова та налаштування
+/donate — підтримати проєкт
+/support — написати адміністратору</blockquote>
+--- kk ---
+<b>🎵 TikSaves</b>
+Бейне, фото және музыканы су белгісінсіз жүктеймін.
+
+<b>Қалай жұмыс істейді</b>
+<b>1</b>  Постқа сілтеме жіберіңіз.
+<b>2</b>  Сапаны немесе форматты таңдаңыз — бот ұсынса.
+<b>3</b>  Файлды тікелей чатта алыңыз.
+
+<b>Не істей аламын</b>
+• 🎬 Қажетті сападағы бейне немесе тек дыбыс (MP3)
+• 🖼 Фото және слайдшоу: кадр таңдау, live-фото 🎞, 1:1, 4:3, 3:4, 16:9, 9:16 форматтары
+• 🎵 Музыка мен пост сипаттамасы — жеке түймелермен
+• 👥 Топтар және inline-режим: кез келген чатта @tiksavesbot
+
+<b>Платформалар</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<blockquote>/help — толық анықтама
+/me — менің статистикам
+/settings — тіл және баптаулар
+/donate — жобаны қолдау
+/support — әкімшіге жазу</blockquote>
+--- uz ---
+<b>🎵 TikSaves</b>
+Video, rasm va musiqani suv belgisisiz yuklayman.
+
+<b>Qanday ishlaydi</b>
+<b>1</b>  Postga havola yuboring.
+<b>2</b>  Sifat yoki formatni tanlang — bot taklif qilsa.
+<b>3</b>  Faylni toʻgʻridan-toʻgʻri chatda oling.
+
+<b>Nimalarga qodirman</b>
+• 🎬 Kerakli sifatdagi video yoki faqat audio (MP3)
+• 🖼 Rasm va slayd-shou: kadr tanlash, live-foto 🎞, 1:1, 4:3, 3:4, 16:9, 9:16 formatlari
+• 🎵 Musiqa va post tavsifi — alohida tugmalar bilan
+• 👥 Guruhlar va inline-rejim: istalgan chatda @tiksavesbot
+
+<b>Platformalar</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<blockquote>/help — batafsil yordam
+/me — mening statistikam
+/settings — til va sozlamalar
+/donate — loyihani qoʻllab-quvvatlash
+/support — administratorga yozish</blockquote>
+--- ky ---
+<b>🎵 TikSaves</b>
+Видео, сүрөт жана музыканы суу белгисиз жүктөйм.
+
+<b>Кантип иштейт</b>
+<b>1</b>  Постко шилтеме жөнөтүңүз.
+<b>2</b>  Сапатты же форматты тандаңыз — бот сунуштаса.
+<b>3</b>  Файлды түз чатта алыңыз.
+
+<b>Эмне кыла алам</b>
+• 🎬 Керектүү сапаттагы видео же үн гана (MP3)
+• 🖼 Сүрөт жана слайдшоу: кадр тандоо, live-сүрөт 🎞, 1:1, 4:3, 3:4, 16:9, 9:16 форматтары
+• 🎵 Музыка жана пост сүрөттөмөсү — өзүнчө баскычтар менен
+• 👥 Топтор жана inline-режим: каалаган чатта @tiksavesbot
+
+<b>Платформалар</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<blockquote>/help — толук маалымат
+/me — менин статистикам
+/settings — тил жана жөндөөлөр
+/donate — долбоорду колдоо
+/support — администраторго жазуу</blockquote>
+
+===== 0212 | экран/клавиатура =====
+--- ru ---
+<b>👥 Группы</b>
+Добавь бота в группу — он сам скачает любую ссылку, которую пришлют в чат.
+
+<b>Что подхватывает</b>
+• ссылку в тексте сообщения
+• ссылку в подписи к фото или видео
+• ссылку, спрятанную в слове-гиперссылке
+• до 3 ссылок в одном сообщении — каждую отдельно
+
+На обычные сообщения бот не отвечает, поэтому чат не засоряется.
+
+<blockquote>Чтобы бот видел все сообщения группы, сделай его администратором.</blockquote>
+--- en ---
+<b>👥 Groups</b>
+Add the bot to a group — it downloads any link posted in the chat on its own.
+
+<b>What it picks up</b>
+• a link in the message text
+• a link in a photo or video caption
+• a link hidden behind a hyperlinked word
+• up to 3 links in one message — each one separately
+
+The bot doesn't reply to ordinary messages, so the chat stays clean.
+
+<blockquote>To let the bot see all group messages, make it an admin.</blockquote>
+--- uk ---
+<b>👥 Групи</b>
+Додай бота до групи — він сам завантажить будь-яке посилання, яке надішлють у чат.
+
+<b>Що підхоплює</b>
+• посилання в тексті повідомлення
+• посилання в підписі до фото або відео
+• посилання, сховане в слові-гіперпосиланні
+• до 3 посилань в одному повідомленні — кожне окремо
+
+На звичайні повідомлення бот не відповідає, тому чат не засмічується.
+
+<blockquote>Щоб бот бачив усі повідомлення групи, зроби його адміністратором.</blockquote>
+--- kk ---
+<b>👥 Топтар</b>
+Ботты топқа қосыңыз — ол чатқа жіберілген кез келген сілтемені өзі жүктейді.
+
+<b>Нені іліп алады</b>
+• хабарлама мәтініндегі сілтемені
+• фото немесе бейне тақырыбындағы сілтемені
+• гиперсілтеме сөздің артына жасырылған сілтемені
+• бір хабарламадағы 3-ке дейінгі сілтемені — әрқайсысын бөлек
+
+Қарапайым хабарламаларға бот жауап бермейді, сондықтан чат былғанбайды.
+
+<blockquote>Бот топтың барлық хабарламасын көруі үшін оны әкімші етіңіз.</blockquote>
+--- uz ---
+<b>👥 Guruhlar</b>
+Botni guruhga qoʻshing — u chatga yuborilgan har qanday havolani oʻzi yuklaydi.
+
+<b>Nimalarni ilib oladi</b>
+• xabar matnidagi havolani
+• rasm yoki video izohidagi havolani
+• giperhavola soʻz ortiga yashirilgan havolani
+• bitta xabardagi 3 tagacha havolani — har birini alohida
+
+Oddiy xabarlarga bot javob bermaydi, shuning uchun chat tiqilib qolmaydi.
+
+<blockquote>Bot guruhdagi barcha xabarlarni koʻrishi uchun uni administrator qiling.</blockquote>
+--- ky ---
+<b>👥 Топтор</b>
+Ботту топко кошуңуз — ал чатка жиберилген ар бир шилтемени өзү жүктөйт.
+
+<b>Эмнени илип алат</b>
+• билдирүү текстиндеги шилтемени
+• сүрөт же видеонун жазуусундагы шилтемени
+• гиперсилтеме сөздүн артына жашырылган шилтемени
+• бир билдирүүдөгү 3кө чейинки шилтемени — ар бирин өзүнчө
+
+Кадимки билдирүүлөргө бот жооп бербейт, ошондуктан чат булганбайт.
+
+<blockquote>Бот топтун бардык билдирүүлөрүн көрүшү үчүн аны администратор кылыңыз.</blockquote>
+
+===== 0213 | экран/клавиатура =====
+--- ru ---
+<b>💎 TikSaves Premium</b>
+Больше свободы и никаких напоминаний. Оплата Telegram Stars — прямо в боте.
+
+<b>Что даёт</b>
+• ⚡ Лимиты ×{m}: больше ссылок и фото подряд
+• 🛡 Антифлуд мягче — реже «подожди пару секунд»
+• 🔕 Никаких напоминаний о донате
+• 💎 Значок Premium в /me
+
+<blockquote>Если Premium уже активен, срок добавится к оставшемуся. Выбери тариф 👇</blockquote>
+--- en ---
+<b>💎 TikSaves Premium</b>
+More freedom and no reminders. Pay with Telegram Stars right in the bot.
+
+<b>What you get</b>
+• ⚡ Limits ×{m}: more links and photos in a row
+• 🛡 Softer anti-flood — fewer “wait a couple of seconds”
+• 🔕 No donation reminders
+• 💎 A Premium badge in /me
+
+<blockquote>If Premium is already active, the new period is added to the remaining time. Choose a plan 👇</blockquote>
+--- uk ---
+<b>💎 TikSaves Premium</b>
+Більше свободи й жодних нагадувань. Оплата Telegram Stars — прямо в боті.
+
+<b>Що дає</b>
+• ⚡ Ліміти ×{m}: більше посилань і фото поспіль
+• 🛡 М’якший антифлуд — рідше «зачекай пару секунд»
+• 🔕 Жодних нагадувань про донат
+• 💎 Значок Premium у /me
+
+<blockquote>Якщо Premium уже активний, термін додається до залишку. Обери тариф 👇</blockquote>
+--- kk ---
+<b>💎 TikSaves Premium</b>
+Көбірек еркіндік және ешқандай еске салусыз. Төлем — Telegram Stars, тікелей ботта.
+
+<b>Не береді</b>
+• ⚡ Лимиттер ×{m}: қатарынан көбірек сілтеме мен фото
+• 🛡 Флудқа қарсы жүйе жұмсағырақ — «бірнеше секунд күтіңіз» сирек
+• 🔕 Донат туралы еске салулар жоқ
+• 💎 /me ішінде Premium белгісі
+
+<blockquote>Premium белсенді болса, жаңа мерзім қалғанына қосылады. Тарифті таңдаңыз 👇</blockquote>
+--- uz ---
+<b>💎 TikSaves Premium</b>
+Koʻproq erkinlik va hech qanday eslatmasiz. Toʻlov — Telegram Stars, bevosita botda.
+
+<b>Nima beradi</b>
+• ⚡ Limitlar ×{m}: ketma-ket koʻproq havola va rasm
+• 🛡 Antiflud yumshoqroq — «bir necha soniya kuting» kamroq
+• 🔕 Xayriya haqida eslatmalar yoʻq
+• 💎 /me da Premium belgisi
+
+<blockquote>Premium faol boʻlsa, yangi muddat qolganiga qoʻshiladi. Tarifni tanlang 👇</blockquote>
+--- ky ---
+<b>💎 TikSaves Premium</b>
+Көбүрөөк эркиндик жана эч кандай эскертмесиз. Төлөм — Telegram Stars, түз ботто.
+
+<b>Эмне берет</b>
+• ⚡ Лимиттер ×{m}: удаа көбүрөөк шилтеме жана сүрөт
+• 🛡 Антифлуд жумшагыраак — «бир нече секунд күтүңүз» сейрек
+• 🔕 Донат жөнүндө эскертмелер жок
+• 💎 /me ичинде Premium белгиси
+
+<blockquote>Premium иштеп турса, жаңы мөөнөт калганына кошулат. Тарифти тандаңыз 👇</blockquote>
+
+===== 0214 | экран/клавиатура =====
+--- ru ---
+<b>💛 Поддержать TikSaves</b>
+Донаты оплачивают серверы, хостинг и разработку новых функций.
+
+<b>Способы</b>
+• ⭐ Telegram Stars — быстро, прямо в Telegram
+• 🎁 Подарок — Telegram-подарки и оплата расходов проекта
+• 💳 Donation Alerts — карты и кошельки
+• 🇷🇺 Рубли — с любого банка по СБП, для пользователей из РФ
+
+Выбери способ 👇
+--- en ---
+<b>💛 Support TikSaves</b>
+Donations pay for servers, hosting and development of new features.
+
+<b>Ways to donate</b>
+• ⭐ Telegram Stars — fast, right inside Telegram
+• 🎁 Gift — Telegram gifts and paying the project's expenses
+• 💳 Donation Alerts — cards and wallets
+• 🇷🇺 Rubles — from any bank via SBP, for users from Russia
+
+Choose a method 👇
+--- uk ---
+<b>💛 Підтримати TikSaves</b>
+Донати оплачують сервери, хостинг і розробку нових функцій.
+
+<b>Способи</b>
+• ⭐ Telegram Stars — швидко, прямо в Telegram
+• 🎁 Подарунок — Telegram-подарунки й оплата витрат проєкту
+• 💳 Donation Alerts — картки та гаманці
+• 🇷🇺 Рублі — з будь-якого банку через СБП, для користувачів із РФ
+
+Обери спосіб 👇
+--- kk ---
+<b>💛 TikSaves-ті қолдау</b>
+Донаттар серверлерге, хостингке және жаңа функцияларды әзірлеуге жұмсалады.
+
+<b>Тәсілдер</b>
+• ⭐ Telegram Stars — жылдам, тікелей Telegram-да
+• 🎁 Сыйлық — Telegram-сыйлықтар және жоба шығындарын төлеу
+• 💳 Donation Alerts — карталар мен әмияндар
+• 🇷🇺 Рубль — кез келген банктен СБП арқылы, РФ пайдаланушылары үшін
+
+Тәсілді таңдаңыз 👇
+--- uz ---
+<b>💛 TikSaves-ni qoʻllab-quvvatlash</b>
+Xayriyalar serverlar, hosting va yangi funksiyalarni ishlab chiqish uchun sarflanadi.
+
+<b>Usullar</b>
+• ⭐ Telegram Stars — tez, toʻgʻridan-toʻgʻri Telegramda
+• 🎁 Sovgʻa — Telegram sovgʻalari va loyiha xarajatlarini toʻlash
+• 💳 Donation Alerts — kartalar va hamyonlar
+• 🇷🇺 Rubl — istalgan bankdan SBP orqali, RF foydalanuvchilari uchun
+
+Usulni tanlang 👇
+--- ky ---
+<b>💛 TikSaves'ти колдоо</b>
+Донаттар серверлерге, хостингге жана жаңы функцияларды иштеп чыгууга кетет.
+
+<b>Ыкмалар</b>
+• ⭐ Telegram Stars — тез, түз Telegram'да
+• 🎁 Белек — Telegram белектери жана долбоордун чыгымдарын төлөө
+• 💳 Donation Alerts — карталар жана капчыктар
+• 🇷🇺 Рубль — каалаган банктан СБП аркылуу, РФ колдонуучулары үчүн
+
+Ыкманы тандаңыз 👇
+
+===== 0215 | экран/клавиатура =====
+--- ru ---
+<b>📳 Inline-режим</b>
+Скачивай видео и фото в любом чате, не заходя в бота.
+
+<b>🎬 Видео</b>
+<b>1</b>  Введи <code>@tiksavesbot</code> и вставь ссылку.
+<b>2</b>  Выбери результат и подожди, пока видео загрузится.
+
+<b>🖼 Фото</b>
+<b>1</b>  Введи <code>@tiksavesbot</code>, ссылку и (по желанию) формат: 1:1, 4:3, 3:4, 16:9 или 9:16.
+<b>2</b>  Выбери кадр из списка (до 10) — каждый отправляется отдельным сообщением.
+
+<blockquote>Не получилось? Повтори запрос — второй раз файл уже в кэше. Если снова ошибка — /support.</blockquote>
+--- en ---
+<b>📳 Inline mode</b>
+Download videos and photos in any chat without opening the bot.
+
+<b>🎬 Video</b>
+<b>1</b>  Type <code>@tiksavesbot</code> and paste a link.
+<b>2</b>  Pick the result and wait until the video uploads.
+
+<b>🖼 Photos</b>
+<b>1</b>  Type <code>@tiksavesbot</code>, the link and (optionally) a format: 1:1, 4:3, 3:4, 16:9 or 9:16.
+<b>2</b>  Pick a frame from the list (up to 10) — each one is sent as a separate message.
+
+<blockquote>Didn't work? Repeat the request — the second time the file is already cached. If it fails again — /support.</blockquote>
+--- uk ---
+<b>📳 Inline-режим</b>
+Завантажуй відео та фото в будь-якому чаті, не заходячи в бота.
+
+<b>🎬 Відео</b>
+<b>1</b>  Введи <code>@tiksavesbot</code> і встав посилання.
+<b>2</b>  Обери результат і зачекай, поки відео завантажиться.
+
+<b>🖼 Фото</b>
+<b>1</b>  Введи <code>@tiksavesbot</code>, посилання та (за бажанням) формат: 1:1, 4:3, 3:4, 16:9 або 9:16.
+<b>2</b>  Обери кадр зі списку (до 10) — кожен надсилається окремим повідомленням.
+
+<blockquote>Не вийшло? Повтори запит — вдруге файл уже в кеші. Якщо знову помилка — /support.</blockquote>
+--- kk ---
+<b>📳 Inline-режим</b>
+Ботқа кірмей-ақ кез келген чатта бейне мен фото жүктеңіз.
+
+<b>🎬 Бейне</b>
+<b>1</b>  <code>@tiksavesbot</code> енгізіп, сілтемені қойыңыз.
+<b>2</b>  Нәтижені таңдап, бейне жүктелгенше күтіңіз.
+
+<b>🖼 Фото</b>
+<b>1</b>  <code>@tiksavesbot</code>, сілтеме және (қалауыңызша) формат енгізіңіз: 1:1, 4:3, 3:4, 16:9 немесе 9:16.
+<b>2</b>  Тізімнен кадрды таңдаңыз (10-ға дейін) — әрқайсысы бөлек хабарлама болып жіберіледі.
+
+<blockquote>Болмады ма? Сұранысты қайталаңыз — екінші рет файл кэште болады. Қайталанса — /support.</blockquote>
+--- uz ---
+<b>📳 Inline-rejim</b>
+Botga kirmasdan istalgan chatda video va rasm yuklang.
+
+<b>🎬 Video</b>
+<b>1</b>  <code>@tiksavesbot</code> yozib, havolani qoʻying.
+<b>2</b>  Natijani tanlang va video yuklanguncha kuting.
+
+<b>🖼 Rasm</b>
+<b>1</b>  <code>@tiksavesbot</code>, havola va (xohlasangiz) format yozing: 1:1, 4:3, 3:4, 16:9 yoki 9:16.
+<b>2</b>  Roʻyxatdan kadrni tanlang (10 tagacha) — har biri alohida xabar sifatida yuboriladi.
+
+<blockquote>Chiqmadimi? Soʻrovni takrorlang — ikkinchi safar fayl keshda boʻladi. Yana xato boʻlsa — /support.</blockquote>
+--- ky ---
+<b>📳 Inline-режим</b>
+Ботко кирбей эле каалаган чатта видео жана сүрөт жүктөңүз.
+
+<b>🎬 Видео</b>
+<b>1</b>  <code>@tiksavesbot</code> жазып, шилтемени коюңуз.
+<b>2</b>  Натыйжаны тандап, видео жүктөлгөнчө күтүңүз.
+
+<b>🖼 Сүрөт</b>
+<b>1</b>  <code>@tiksavesbot</code>, шилтеме жана (каалооңузча) формат жазыңыз: 1:1, 4:3, 3:4, 16:9 же 9:16.
+<b>2</b>  Тизмеден кадрды тандаңыз (10го чейин) — ар бири өзүнчө билдирүү болуп жөнөтүлөт.
+
+<blockquote>Болбой калдыбы? Сурамды кайталаңыз — экинчи жолу файл кэште болот. Кайталанса — /support.</blockquote>
+
+===== 0216 | экран/клавиатура =====
+--- ru ---
+<b>🖼 В посте несколько фото</b>
+Выбери, как их получить:
+
+• «Как фото» — выберешь нужные кадры и формат: 1:1, 4:3, 3:4, 16:9 или 9:16
+• «Как видео» — слайдшоу со звуком одним роликом
+--- en ---
+<b>🖼 This post has several photos</b>
+Choose how to get them:
+
+• “As photos” — pick the frames and a format: 1:1, 4:3, 3:4, 16:9 or 9:16
+• “As video” — a slideshow with sound as a single clip
+--- uk ---
+<b>🖼 У пості кілька фото</b>
+Обери, як їх отримати:
+
+• «Як фото» — обереш потрібні кадри та формат: 1:1, 4:3, 3:4, 16:9 або 9:16
+• «Як відео» — слайдшоу зі звуком одним роликом
+--- kk ---
+<b>🖼 Постта бірнеше фото бар</b>
+Қалай алуды таңдаңыз:
+
+• «Фото ретінде» — қажет кадрларды және форматты таңдайсыз: 1:1, 4:3, 3:4, 16:9 немесе 9:16
+• «Бейне ретінде» — дыбысы бар слайдшоу бір ролик болып
+--- uz ---
+<b>🖼 Postda bir nechta rasm bor</b>
+Qanday olishni tanlang:
+
+• «Rasm sifatida» — kerakli kadrlar va formatni tanlaysiz: 1:1, 4:3, 3:4, 16:9 yoki 9:16
+• «Video sifatida» — ovozli slayd-shou bitta rolik koʻrinishida
+--- ky ---
+<b>🖼 Постто бир нече сүрөт бар</b>
+Кантип алууну тандаңыз:
+
+• «Сүрөт катары» — керектүү кадрларды жана форматты тандайсыз: 1:1, 4:3, 3:4, 16:9 же 9:16
+• «Видео катары» — үнү бар слайдшоу бир ролик болуп
+
+===== 0217 | экран/клавиатура =====
+--- ru ---
+<b>🖼 Как скачать фото</b>
+
+<b>1</b>  Пришли ссылку на TikTok-пост с фото или слайдшоу.
+<b>2</b>  Выбери, как скачать: «Как фото» — отбор кадров, «Как видео» — слайдшоу со звуком одним роликом.
+<b>3</b>  В режиме «Как фото» отмечай номера кадров. 🎞 рядом с номером — live-фото. «Выбрать страницу» берёт сразу 10 кадров, «Скачать всё» — все кадры, музыку и описание.
+<b>4</b>  Выбери формат кадра: «Оригинал», 1:1, 4:3, 3:4, 16:9 или 9:16 — фото обрежутся по центру. Live-клипы приходят без обрезки.
+<b>5</b>  «🎵 Музыка» и «📝 Описание» — переключатели: отметь нужное и нажми «Продолжить». «Очистить» сбрасывает выбор.
+
+<blockquote>Не получилось? Повтори ссылку, а если снова ошибка — напиши в /support.</blockquote>
+--- en ---
+<b>🖼 How to download photos</b>
+
+<b>1</b>  Send a link to a TikTok post with photos or a slideshow.
+<b>2</b>  Choose how to download: “As photos” — pick frames, “As video” — a slideshow with sound as a single clip.
+<b>3</b>  In “As photos” mode, tick frame numbers. 🎞 next to a number means a live photo. “Select page” takes 10 frames at once, “Download all” takes all frames, music and description.
+<b>4</b>  Choose the frame format: “Original”, 1:1, 4:3, 3:4, 16:9 or 9:16 — photos are cropped from the center. Live clips arrive uncropped.
+<b>5</b>  “🎵 Music” and “📝 Description” are toggles: tick what you need and press “Continue”. “Clear” resets the selection.
+
+<blockquote>Didn't work? Send the link again, and if it fails again, write to /support.</blockquote>
+--- uk ---
+<b>🖼 Як завантажити фото</b>
+
+<b>1</b>  Надішли посилання на TikTok-пост із фото або слайдшоу.
+<b>2</b>  Обери, як завантажити: «Як фото» — добір кадрів, «Як відео» — слайдшоу зі звуком одним роликом.
+<b>3</b>  У режимі «Як фото» познач номери кадрів. 🎞 біля номера — live-фото. «Обрати сторінку» бере одразу 10 кадрів, «Завантажити все» — усі кадри, музику й опис.
+<b>4</b>  Обери формат кадру: «Оригінал», 1:1, 4:3, 3:4, 16:9 або 9:16 — фото обріжуться по центру. Live-кліпи приходять без обрізання.
+<b>5</b>  «🎵 Музика» і «📝 Опис» — перемикачі: познач потрібне й натисни «Продовжити». «Очистити» скидає вибір.
+
+<blockquote>Не вийшло? Повтори посилання, а якщо знову помилка — напиши в /support.</blockquote>
+--- kk ---
+<b>🖼 Фотоны қалай жүктеуге болады</b>
+
+<b>1</b>  Фотолары немесе слайдшоуы бар TikTok-постқа сілтеме жіберіңіз.
+<b>2</b>  Қалай жүктеуді таңдаңыз: «Фото ретінде» — кадр таңдау, «Бейне ретінде» — дыбысы бар слайдшоу бір ролик болып.
+<b>3</b>  «Фото ретінде» режимінде кадр нөмірлерін белгілеңіз. Нөмірдің жанындағы 🎞 — live-фото. «Бетті таңдау» бірден 10 кадр алады, «Барлығын жүктеу» — барлық кадр, музыка және сипаттама.
+<b>4</b>  Кадр форматын таңдаңыз: «Түпнұсқа», 1:1, 4:3, 3:4, 16:9 немесе 9:16 — фото ортасынан қиылады. Live-клиптер қиылмай келеді.
+<b>5</b>  «🎵 Музыка» және «📝 Сипаттама» — қосқыштар: керегін белгілеп, «Жалғастыру» басыңыз. «Тазалау» таңдауды тастайды.
+
+<blockquote>Болмады ма? Сілтемені қайта жіберіңіз, қайталанса — /support-қа жазыңыз.</blockquote>
+--- uz ---
+<b>🖼 Rasmni qanday yuklash</b>
+
+<b>1</b>  Rasmli yoki slayd-shouli TikTok postiga havola yuboring.
+<b>2</b>  Qanday yuklashni tanlang: «Rasm sifatida» — kadr tanlash, «Video sifatida» — ovozli slayd-shou bitta rolik koʻrinishida.
+<b>3</b>  «Rasm sifatida» rejimida kadr raqamlarini belgilang. Raqam yonidagi 🎞 — live-foto. «Sahifani tanlash» bir yoʻla 10 ta kadrni oladi, «Hammasini yuklash» — barcha kadrlar, musiqa va tavsif.
+<b>4</b>  Kadr formatini tanlang: «Asl», 1:1, 4:3, 3:4, 16:9 yoki 9:16 — rasmlar markazdan kesiladi. Live-kliplar kesilmasdan keladi.
+<b>5</b>  «🎵 Musiqa» va «📝 Tavsif» — ulagichlar: kerakligini belgilab, «Davom etish»ni bosing. «Tozalash» tanlovni bekor qiladi.
+
+<blockquote>Chiqmadimi? Havolani qayta yuboring, yana xato boʻlsa — /support ga yozing.</blockquote>
+--- ky ---
+<b>🖼 Сүрөттү кантип жүктөө</b>
+
+<b>1</b>  Сүрөттөрү же слайдшоусу бар TikTok-постко шилтеме жөнөтүңүз.
+<b>2</b>  Кантип жүктөөнү тандаңыз: «Сүрөт катары» — кадр тандоо, «Видео катары» — үнү бар слайдшоу бир ролик болуп.
+<b>3</b>  «Сүрөт катары» режиминде кадр номерлерин белгилеңиз. Номердин жанындагы 🎞 — live-сүрөт. «Бетти тандоо» бирден 10 кадрды алат, «Баарын жүктөө» — бардык кадр, музыка жана сүрөттөмө.
+<b>4</b>  Кадрдын форматын тандаңыз: «Оригинал», 1:1, 4:3, 3:4, 16:9 же 9:16 — сүрөттөр ортосунан кесилет. Live-клиптер кесилбей келет.
+<b>5</b>  «🎵 Музыка» жана «📝 Сүрөттөмө» — которгучтар: керектүүсүн белгилеп, «Улантуу» басыңыз. «Тазалоо» тандоону өчүрөт.
+
+<blockquote>Болбой калдыбы? Шилтемени кайра жөнөтүңүз, кайталанса — /support'ка жазыңыз.</blockquote>
+
+===== 0218 | экран/клавиатура =====
+--- ru ---
+<b>🧾 Помощь</b>
+Бот скачивает видео, фото и музыку по ссылке — без водяных знаков.
+
+<b>Площадки</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<b>Быстрый старт</b>
+Просто пришли ссылку — бот сам предложит варианты. Работает и в группах, и в inline-режиме (@tiksavesbot).
+
+Выбери тему 👇
+--- en ---
+<b>🧾 Help</b>
+The bot downloads videos, photos and music from a link — without watermarks.
+
+<b>Platforms</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<b>Quick start</b>
+Just send a link — the bot will offer the options. It works in groups and in inline mode (@tiksavesbot) too.
+
+Choose a topic 👇
+--- uk ---
+<b>🧾 Допомога</b>
+Бот завантажує відео, фото та музику за посиланням — без водяних знаків.
+
+<b>Платформи</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<b>Швидкий старт</b>
+Просто надішли посилання — бот сам запропонує варіанти. Працює і в групах, і в inline-режимі (@tiksavesbot).
+
+Обери тему 👇
+--- kk ---
+<b>🧾 Көмек</b>
+Бот бейне, фото және музыканы сілтеме бойынша су белгісінсіз жүктейді.
+
+<b>Платформалар</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<b>Жылдам бастау</b>
+Жай ғана сілтеме жіберіңіз — бот өзі нұсқаларды ұсынады. Топтарда да, inline-режимде де (@tiksavesbot) жұмыс істейді.
+
+Тақырыпты таңдаңыз 👇
+--- uz ---
+<b>🧾 Yordam</b>
+Bot video, rasm va musiqani havola orqali suv belgisisiz yuklaydi.
+
+<b>Platformalar</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<b>Tez boshlash</b>
+Shunchaki havola yuboring — bot variantlarni oʻzi taklif qiladi. Guruhlarda va inline-rejimda (@tiksavesbot) ham ishlaydi.
+
+Mavzuni tanlang 👇
+--- ky ---
+<b>🧾 Жардам</b>
+Бот видео, сүрөт жана музыканы шилтеме боюнча суу белгисиз жүктөйт.
+
+<b>Платформалар</b>
+TikTok · YouTube · Instagram · VK · Pinterest · X · Rutube · Reddit
+
+<b>Тез баштоо</b>
+Жөн гана шилтеме жөнөтүңүз — бот өзү варианттарды сунуштайт. Топторда да, inline-режимде да (@tiksavesbot) иштейт.
+
+Теманы тандаңыз 👇
+
+===== 0219 | экран/клавиатура =====
+--- ru ---
+Вставь ссылку на TikTok / YouTube / Instagram / VK / Pinterest / X / Rutube / Reddit
+--- en ---
+Paste a link to TikTok / YouTube / Instagram / VK / Pinterest / X / Rutube / Reddit
+--- uk ---
+Встав посилання на TikTok / YouTube / Instagram / VK / Pinterest / X / Rutube / Reddit
+--- kk ---
+TikTok / YouTube / Instagram / VK / Pinterest / X / Rutube / Reddit сілтемесін қойыңыз
+--- uz ---
+TikTok / YouTube / Instagram / VK / Pinterest / X / Rutube / Reddit havolasini qoʻying
+--- ky ---
+TikTok / YouTube / Instagram / VK / Pinterest / X / Rutube / Reddit шилтемесин коюңуз
+
+===== 0220 | экран/клавиатура =====
+--- ru ---
+Начни печатать — бот покажет результат прямо тут
+--- en ---
+Start typing — the bot will show the result right here
+--- uk ---
+Почни друкувати — бот покаже результат прямо тут
+--- kk ---
+Теруді бастаңыз — бот нәтижені осы жерде көрсетеді
+--- uz ---
+Yozishni boshlang — bot natijani shu yerda koʻrsatadi
+--- ky ---
+Тере баштаңыз — бот натыйжаны ушул жерден көрсөтөт
+
+===== 0221 | экран/клавиатура =====
+--- ru ---
+Не удалось скачать (приватное/недоступное видео?)
+--- en ---
+Couldn't download (private/unavailable video?)
+--- uk ---
+Не вдалося завантажити (приватне/недоступне відео?)
+--- kk ---
+Жүктеу мүмкін болмады (жеке/қолжетімсіз бейне ме?)
+--- uz ---
+Yuklab boʻlmadi (maxfiy/mavjud boʻlmagan video?)
+--- ky ---
+Жүктөө мүмкүн болгон жок (жеке/жеткиликсиз видео?)
+
+===== 0222 | экран/клавиатура =====
+--- ru ---
+Подожди ~10 сек и поменяй запрос (добавь/убери пробел) — видео будет готово мгновенно
+--- en ---
+Wait ~10 sec and change the query (add/remove a space) — the video will be ready instantly
+--- uk ---
+Зачекай ~10 сек і зміни запит (додай/прибери пробіл) — відео буде готове миттєво
+--- kk ---
+~10 сек күтіп, сұранысты өзгертіңіз (бос орын қосыңыз/алыңыз) — бейне бірден дайын болады
+--- uz ---
+~10 soniya kuting va soʻrovni oʻzgartiring (probel qoʻshing/oʻchiring) — video darhol tayyor boʻladi
+--- ky ---
+~10 сек күтүп, сурооңузду өзгөртүңүз (боштук кошуңуз/алыңыз) — видео ошол замат даяр болот
+
+===== 0223 | экран/клавиатура =====
+--- ru ---
+Это фото-слайдшоу — в инлайне только видео
+--- en ---
+This is a photo slideshow — inline supports video only
+--- uk ---
+Це фото-слайдшоу — в inline лише відео
+--- kk ---
+Бұл фото-слайдшоу — inline-да тек бейне
+--- uz ---
+Bu foto-slayd — inline’da faqat video
+--- ky ---
+Бул фото-слайдшоу — inline’да видео гана
+
+===== 0224 | экран/клавиатура =====
+--- ru ---
+⏳ Видео ещё скачивается. Повтори запрос через несколько секунд — оно уже будет в кэше и отправится мгновенно. Или пришли ссылку боту в чат.
+--- en ---
+⏳ The video is still downloading. Repeat the query in a few seconds — it will already be cached and sent instantly. Or send the link to the bot in chat.
+--- uk ---
+⏳ Відео ще завантажується. Повтори запит через кілька секунд — воно вже буде в кеші й надішлеться миттєво. Або надішли посилання боту в чат.
+--- kk ---
+⏳ Бейне әлі жүктелуде. Бірнеше секундтан кейін сұранысты қайталаңыз — ол кэште болады да, бірден жіберіледі. Немесе сілтемені ботқа чатта жіберіңіз.
+--- uz ---
+⏳ Video hali yuklanmoqda. Bir necha soniyadan keyin soʻrovni takrorlang — u keshda boʻladi va darhol yuboriladi. Yoki havolani botga chatda yuboring.
+--- ky ---
+⏳ Видео дагы жүктөлүп жатат. Бир нече секунддан кийин сурооңузду кайталаңыз — ал кэште болуп, ошол замат жөнөтүлөт. Же шилтемени ботко чатка жөнөтүңүз.
+
+===== 0225 | экран/клавиатура =====
+--- ru ---
+⏳ Видео скачивается…
+--- en ---
+⏳ The video is downloading…
+--- uk ---
+⏳ Відео завантажується…
+--- kk ---
+⏳ Бейне жүктелуде…
+--- uz ---
+⏳ Video yuklanmoqda…
+--- ky ---
+⏳ Видео жүктөлүүдө…
+
+===== 0226 | экран/клавиатура =====
+--- ru ---
+⚠️ Лимиты
+--- en ---
+⚠️ Limits
+--- uk ---
+⚠️ Ліміти
+--- kk ---
+⚠️ Шектеулер
+--- uz ---
+⚠️ Cheklovlar
+--- ky ---
+⚠️ Чектөөлөр
+
+===== 0227 | экран/клавиатура =====
+--- ru ---
+❌ Видео приватное или недоступно.
+--- en ---
+❌ The video is private or unavailable.
+--- uk ---
+❌ Відео приватне або недоступне.
+--- kk ---
+❌ Бейне жеке немесе қолжетімсіз.
+--- uz ---
+❌ Video maxfiy yoki mavjud emas.
+--- ky ---
+❌ Видео жеке же жеткиликсиз.
+
+===== 0228 | экран/клавиатура =====
+--- ru ---
+❌ Видео удалено или не найдено.
+--- en ---
+❌ The video was deleted or not found.
+--- uk ---
+❌ Відео видалено або не знайдено.
+--- kk ---
+❌ Бейне жойылған немесе табылмады.
+--- uz ---
+❌ Video oʻchirilgan yoki topilmadi.
+--- ky ---
+❌ Видео өчүрүлгөн же табылган жок.
+
+===== 0229 | экран/клавиатура =====
+--- ru ---
+❌ Не получилось скачать это видео
+--- en ---
+❌ Couldn't download this video
+--- uk ---
+❌ Не вдалося завантажити це відео
+--- kk ---
+❌ Бұл бейнені жүктеу мүмкін болмады
+--- uz ---
+❌ Bu videoni yuklab boʻlmadi
+--- ky ---
+❌ Бул видеону жүктөө мүмкүн болгон жок
+
+===== 0230 | экран/клавиатура =====
+--- ru ---
+❌ Не удалось получить видео с {p}.
+Возможно, пост закрытый/приватный или требует входа в аккаунт — такое, увы, не скачать.
+--- en ---
+❌ Couldn't get the video from {p}.
+The post may be closed/private or require login — those can't be downloaded, sorry.
+--- uk ---
+❌ Не вдалося отримати відео з {p}.
+Можливо, пост закритий/приватний або потребує входу в акаунт — таке, на жаль, не завантажити.
+--- kk ---
+❌ {p} сайтынан бейнені алу мүмкін болмады.
+Жазба жабық/жеке немесе аккаунтқа кіруді талап етуі мүмкін — оларды жүктеу мүмкін емес, кешіріңіз.
+--- uz ---
+❌ {p} dan videoni olib boʻlmadi.
+Post yopiq/maxfiy boʻlishi yoki akkauntga kirishni talab qilishi mumkin — bunday videolarni yuklab boʻlmaydi, kechirasiz.
+--- ky ---
+❌ {p} сайтынан видеону алуу мүмкүн болгон жок.
+Пост жабык/жеке болушу же аккаунтка кирүүнү талап кылышы мүмкүн — аларды жүктөө мүмкүн эмес, кечиресиз.
+
+===== 0231 | экран/клавиатура =====
+--- ru ---
+❌ Не удалось разобрать ссылку. Проверь ссылку и попробуй ещё раз.
+--- en ---
+❌ Couldn't parse the link. Check it and try again.
+--- uk ---
+❌ Не вдалося розібрати посилання. Перевір його й спробуй ще раз.
+--- kk ---
+❌ Сілтемені талдау мүмкін болмады. Сілтемені тексеріп, қайталап көріңіз.
+--- uz ---
+❌ Havolani tahlil qilib boʻlmadi. Havolani tekshirib, qayta urinib koʻring.
+--- ky ---
+❌ Шилтемени талдоо мүмкүн болгон жок. Шилтемени текшерип, кайра аракет кылыңыз.
+
+===== 0232 | экран/клавиатура =====
+--- ru ---
+❌ Не удалось скачать. Попробуй позже.
+--- en ---
+❌ Couldn't download. Try again later.
+--- uk ---
+❌ Не вдалося завантажити. Спробуй пізніше.
+--- kk ---
+❌ Жүктеу мүмкін болмады. Кейінірек қайталаңыз.
+--- uz ---
+❌ Yuklab boʻlmadi. Keyinroq urinib koʻring.
+--- ky ---
+❌ Жүктөө мүмкүн болгон жок. Кийинчерээк кайра аракет кылыңыз.
+
+===== 0233 | экран/клавиатура =====
+--- ru ---
+🏦 Ozon Банк (СБП)
+--- en ---
+🏦 Ozon Bank (SBP)
+--- uk ---
+🏦 Ozon Банк (СБП)
+--- kk ---
+🏦 Ozon Банк (СБП)
+--- uz ---
+🏦 Ozon Bank (SBP)
+--- ky ---
+🏦 Ozon Банк (СБП)
+
+===== 0234 | экран/клавиатура =====
+--- ru ---
+💎 <b>ВСТРЕЧАЙТЕ: TIKSAVES PREMIUM!</b> 💎
+
+🔕 Никаких напоминаний о донате
+⚡ Лимиты ×3
+🛡 Мягкий антифлуд
+💎 Значок в /me
+
+Оплата Telegram Stars прямо в боте: <b>/donate</b> → <b>💎 Premium</b>. 🚀
+--- en ---
+💎 <b>MEET TIKSAVES PREMIUM!</b> 💎
+
+🔕 No donation reminders
+⚡ Limits ×3
+🛡 Softer anti-flood
+💎 A badge in /me
+
+Pay with Telegram Stars right in the bot: <b>/donate</b> → <b>💎 Premium</b>. 🚀
+--- uk ---
+💎 <b>ЗУСТРІЧАЙТЕ: TIKSAVES PREMIUM!</b> 💎
+
+🔕 Жодних нагадувань про донат
+⚡ Ліміти ×3
+🛡 М’який антифлуд
+💎 Значок у /me
+
+Оплата Telegram Stars прямо в боті: <b>/donate</b> → <b>💎 Premium</b>. 🚀
+--- kk ---
+💎 <b>КЕЗДЕСІҢІЗ: TIKSAVES PREMIUM!</b> 💎
+
+🔕 Донат туралы еске салулар жоқ
+⚡ Лимиттер ×3
+🛡 Жұмсақ флудқа қарсы жүйе
+💎 /me ішінде белгі
+
+Төлем Telegram Stars арқылы тікелей ботта: <b>/donate</b> → <b>💎 Premium</b>. 🚀
+--- uz ---
+💎 <b>TANISHING: TIKSAVES PREMIUM!</b> 💎
+
+🔕 Xayriya haqida eslatmalarsiz
+⚡ Limitlar ×3
+🛡 Yumshoq antiflud
+💎 /me da belgi
+
+Toʻlov Telegram Stars orqali bevosita botda: <b>/donate</b> → <b>💎 Premium</b>. 🚀
+--- ky ---
+💎 <b>ТАНЫШЫҢЫЗ: TIKSAVES PREMIUM!</b> 💎
+
+🔕 Донат жөнүндө эскертмелерсиз
+⚡ Лимиттер ×3
+🛡 Жумшак антифлуд
+💎 /me ичинде белги
+
+Төлөм Telegram Stars аркылуу түз ботто: <b>/donate</b> → <b>💎 Premium</b>. 🚀
+
+===== 0235 | экран/клавиатура =====
+--- ru ---
+📎 Пришли мне ссылку на TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube или Reddit — скачаю видео.
+--- en ---
+📎 Send me a link to TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube or Reddit — I'll download the video.
+--- uk ---
+📎 Надішли мені посилання на TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube або Reddit — завантажу відео.
+--- kk ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube немесе Reddit сілтемесін жіберіңіз — бейнені жүктеп беремін.
+--- uz ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube yoki Reddit havolasini yuboring — videoni yuklab beraman.
+--- ky ---
+📎 TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube же Reddit шилтемесин жөнөтүңүз — видеону жүктөп берем.
+
+===== 0236 | экран/клавиатура =====
+--- ru ---
+📳 Inline-режим
+--- en ---
+📳 Inline mode
+--- uk ---
+📳 Inline-режим
+--- kk ---
+📳 Inline-режим
+--- uz ---
+📳 Inline-rejim
+--- ky ---
+📳 Inline-режим
+
+===== 0237 | экран/клавиатура =====
+--- ru ---
+🖼️ Скачать фото
+--- en ---
+🖼️ Download photos
+--- uk ---
+🖼️ Завантажити фото
+--- kk ---
+🖼️ Фото жүктеу
+--- uz ---
+🖼️ Rasm yuklash
+--- ky ---
+🖼️ Сүрөт жүктөө
+

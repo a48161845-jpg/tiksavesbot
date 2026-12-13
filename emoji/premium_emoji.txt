@@ -1,0 +1,282 @@
+# ПРЕМИУМ-ЭМОДЗИ БОТА
+# Как заполнить:
+#  1. Отправь боту (от админа) команду /emojiid вместе с нужным премиум-эмодзи, например:  /emojiid 🔥 (премиум-огонёк)
+#  2. Бот пришлёт строку вида «🔥 = 5368324170671202286» — впиши число справа от «=» у нужного эмодзи ниже.
+#  3. Перезапусти бота. Пустые строки (без числа) остаются обычными эмодзи.
+# Работает в личках, группах и супергруппах, если у владельца бота есть Telegram Premium (в каналах — нет).
+# Кнопки: buttons = on — тогда эмодзи в начале текста inline-кнопки станет иконкой кнопки (нужен тот же Premium).
+
+buttons = off
+
+# 256× · тексты бота (texts/bot_texts.txt) · «❌ Проблема с сетью/сервисом. Попробуй позже.»
+❌ = 
+# 117× · тексты бота (texts/bot_texts.txt) · «💎 TikSaves Premium Больше свободы и никаких напоминаний. Оплата Telegr»
+💎 = 
+# 108× · тексты бота (texts/bot_texts.txt) · «⭐ Донат звёздами:»
+⭐ = 
+# 77× · тексты бота (texts/bot_texts.txt) · «🎵 Музыка добавлена»
+🎵 = 
+# 75× · тексты бота (texts/bot_texts.txt) · «🚫 Вы заблокированы. 👤 User/id: {u} ⏳ Бан до: {until} МСК 📌 Причина: {r»
+👤 = 
+# 64× · тексты бота (texts/bot_texts.txt) · «🖼️ Выбери фото по номерам или выдели страницу 👇»
+🖼 = 
+# 62× · тексты бота (texts/bot_texts.txt) · «⏳ Лимит скачиваний Подожди ~{n} сек. — и продолжим.»
+⏳ = 
+# 61× · тексты бота (texts/bot_texts.txt) · «🎬 Собираю видео из фото, подожди немного…»
+🎬 = 
+# 59× · тексты бота (texts/bot_texts.txt) · «🖼️ Выбери фото по номерам или выдели страницу 👇»
+👇 = 
+# 49× · тексты бота (texts/bot_texts.txt) · «✅ Страница выбрана!»
+✅ = 
+# 46× · тексты бота (texts/bot_texts.txt) · «⚠️ На сервере не найден ffmpeg — реально скачается максимум ~720p, даж»
+⚠ = 
+# 37× · тексты бота (texts/bot_texts.txt) · «🔗 Поделиться»
+🔗 = 
+# 36× · тексты бота (texts/bot_texts.txt) · «📝 Описание добавлено»
+📝 = 
+# 30× · тексты бота (texts/bot_texts.txt) · «💛 Донаты:»
+💛 = 
+# 30× · тексты бота (texts/bot_texts.txt) · «🎁 Подарить подарок»
+🎁 = 
+# 30× · тексты бота (texts/bot_texts.txt) · «💎 TikSaves Premium Больше свободы и никаких напоминаний. Оплата Telegr»
+🛡 = 
+# 26× · тексты бота (texts/bot_texts.txt) · «🎵 TikSaves Скачиваю видео, фото и музыку без водяных знаков. Как это р»
+👥 = 
+# 25× · тексты бота (texts/bot_texts.txt) · «🎞 Live-фото (пришли короткими видео): №{n}»
+🎞 = 
+# 24× · тексты бота (texts/bot_texts.txt) · «🏦 Ozon Банк (СБП)»
+🏦 = 
+# 24× · тексты бота (texts/bot_texts.txt) · «💛 Поддержать TikSaves Донаты оплачивают серверы, хостинг и разработку »
+💳 = 
+# 23× · тексты бота (texts/bot_texts.txt) · «🚫 Вы заблокированы. 👤 User/id: {u} ⏳ Бан до: {until} МСК 📌 Причина: {r»
+🚫 = 
+# 22× · тексты бота (texts/bot_texts.txt) · «⬇️ Скачиваю звук…»
+⬇ = 
+# 22× · тексты бота (texts/bot_texts.txt) · «🚫 Вы заблокированы. 👤 User/id: {u} ⏳ Бан до: {until} МСК 📌 Причина: {r»
+📌 = 
+# 21× · тексты бота (texts/bot_texts.txt) · «💎 TikSaves Premium Больше свободы и никаких напоминаний. Оплата Telegr»
+⚡ = 
+# 21× · тексты бота (texts/bot_texts.txt) · «💎 TikSaves Premium Больше свободы и никаких напоминаний. Оплата Telegr»
+🔕 = 
+# 19× · тексты бота (texts/bot_texts.txt) · «⏱️ Выбор устарел. Скинь ссылку ещё раз.»
+⏱ = 
+# 19× · тексты бота (texts/bot_texts.txt) · «🧾 История скачиваний: {n} шт. (хранятся последние {cap}).»
+🧾 = 
+# 18× · bot.py · «🧩 JS-движок (deno/node): найден — YouTube отдаёт видео»
+🧩 = 
+# 18× · core/broadcast.py · «📣 Категория: Рассылка»
+📣 = 
+# 17× · тексты бота (texts/bot_texts.txt) · «📐 Оригинал»
+📐 = 
+# 16× · тексты бота (texts/bot_texts.txt) · «📊 Твоя статистика (диапазон)»
+📊 = 
+# 15× · тексты бота (texts/bot_texts.txt) · «📎 Пришли ссылку на TikTok, YouTube, Instagram, VK, Pinterest, X, Rutub»
+📎 = 
+# 15× · тексты бота (texts/bot_texts.txt) · «⬅️ Назад»
+⬅ = 
+# 15× · тексты бота (texts/bot_texts.txt) · «🎬 Как скачать видео 1 Пришли ссылку: TikTok, YouTube, Instagram, VK, P»
+🔎 = 
+# 14× · тексты бота (texts/bot_texts.txt) · «⌛ Время выбора качества истекло. Пришли ссылку ещё раз.»
+⌛ = 
+# 14× · тексты бота (texts/bot_texts.txt) · «📳 Inline-режим»
+📳 = 
+# 14× · downloaders/providers.py · «🧨 Основной не смог:»
+🧨 = 
+# 13× · тексты бота (texts/bot_texts.txt) · «💎 ВСТРЕЧАЙТЕ: TIKSAVES PREMIUM! 💎 🔕 Никаких напоминаний о донате ⚡ Лим»
+🚀 = 
+# 12× · тексты бота (texts/bot_texts.txt) · «🛠 Технические работы»
+🛠 = 
+# 12× · тексты бота (texts/bot_texts.txt) · «🇷🇺 Донат рублями (для РФ)»
+🇷🇺 = 
+# 12× · downloaders/providers.py · «🧬 Тип:»
+🧬 = 
+# 11× · тексты бота (texts/bot_texts.txt) · «💬 Ответить»
+💬 = 
+# 11× · bot.py · «🌐 Bot API: локальный сервер (до 2 ГБ)»
+🌐 = 
+# 11× · bot.py · «👑 Администраторов:»
+👑 = 
+# 11× · core/config.py · «🏆»
+🏆 = 
+# 10× · тексты бота (texts/bot_texts.txt) · «🧹 Очищено»
+🧹 = 
+# 10× · тексты бота (texts/bot_texts.txt) · «🚫 Вы заблокированы. 👤 User/id: {u} ⏳ Бан до: {until} МСК 📌 Причина: {r»
+🆘 = 
+# 10× · тексты бота (texts/bot_texts.txt) · «🪙 Донат в рублях (крипто/DonationAlerts):»
+🪙 = 
+# 10× · тексты бота (texts/bot_texts.txt) · «🎁 Подарок владельцу бота ━━━━━━━━━━━━━━━━━━━━ Хочешь порадовать автора»
+ℹ = 
+# 10× · тексты бота (texts/bot_texts.txt) · «✖️ Обращение отменено. Если понадобится помощь — /support.»
+✖ = 
+# 10× · bot.py · «💥 Аварийная остановка:»
+💥 = 
+# 9× · тексты бота (texts/bot_texts.txt) · «✍️ Другая сумма»
+✍ = 
+# 9× · тексты бота (texts/bot_texts.txt) · «✅ Оплата прошла! Получено: {stars} ⭐ Спасибо за поддержку 🙌»
+🙌 = 
+# 9× · тексты бота (texts/bot_texts.txt) · «{emoji} {name} — {price} ⭐ Как отправить подарок? 🕶 Анонимно — имя не »
+🕶 = 
+# 8× · тексты бота (texts/bot_texts.txt) · «📤 Отправляю…»
+📤 = 
+# 8× · тексты бота (texts/bot_texts.txt) · «➡️ Продолжить ({n})»
+➡ = 
+# 8× · тексты бота (texts/bot_texts.txt) · «📩 Сообщение от администрации»
+📩 = 
+# 8× · тексты бота (texts/bot_texts.txt) · «🎤 Оригинальный звук Автор: {author} Это звук самого автора видео — в м»
+🎤 = 
+# 7× · тексты бота (texts/bot_texts.txt) · «📸 Лимит по фото Подожди ~{n} сек. — и продолжим.»
+📸 = 
+# 7× · тексты бота (texts/bot_texts.txt) · «🗜 Видео тяжёлое — сжимаю, чтобы влезло в Telegram…»
+🗜 = 
+# 7× · тексты бота (texts/bot_texts.txt) · «🕒 Первое появление в боте:»
+🕒 = 
+# 7× · тексты бота (texts/bot_texts.txt) · «⚠️ Перед скачиванием Скачивай только свой контент или тот, на который »
+🙏 = 
+# 7× · bot.py · «⚙️ Параллельных скачиваний:»
+⚙ = 
+# 7× · handlers/admin_callbacks.py · «✉️ Написать пользователю Пришли ID или @username получателя. Быстрее: »
+✉ = 
+# 6× · тексты бота (texts/bot_texts.txt) · «💌 Добавить сообщение к подарку?»
+💌 = 
+# 6× · тексты бота (texts/bot_texts.txt) · «⏱ Лимиты Лимиты мягкие: можно присылать несколько ссылок подряд. Если »
+📦 = 
+# 5× · тексты бота (texts/bot_texts.txt) · «🔽 Скачать всё»
+🔽 = 
+# 5× · тексты бота (texts/bot_texts.txt) · «✨ Лучшее качество»
+✨ = 
+# 5× · core/stats.py · «├ 📅 Неделя: +»
+📅 = 
+# 5× · core/stats.py · «└ 🗓️ Месяц: +»
+🗓 = 
+# 4× · тексты бота (texts/bot_texts.txt) · «📭 История скачиваний пока пуста. Пришли ссылку — и она появится здесь.»
+📭 = 
+# 4× · core/broadcast.py · «⛔ Рассылка остановлена»
+⛔ = 
+# 4× · core/db_report.py · «🗄 Дамп базы данных»
+🗄 = 
+# 4× · core/stats.py · «• 🔧 Тех. режим:»
+🔧 = 
+# 3× · тексты бота (texts/bot_texts.txt) · «🔥 Нашёл топового бота для скачивания видео и фото из TikTok — без водя»
+🔥 = 
+# 3× · тексты бота (texts/bot_texts.txt) · «🗃️ Другие скачивания:»
+🗃 = 
+# 3× · bot.py · «📡 Провайдер(ы):»
+📡 = 
+# 3× · core/broadcast.py · «📬 Доставлено:»
+📬 = 
+# 3× · core/config.py · «🔒»
+🔒 = 
+# 3× · core/stats.py · «▶️ YouTube»
+▶ = 
+# 3× · core/stats.py · «🔵 VK»
+🔵 = 
+# 3× · core/stats.py · «🐦 X (Twitter)»
+🐦 = 
+# 3× · core/stats.py · «🟣 Rutube»
+🟣 = 
+# 3× · core/stats.py · «👽 Reddit»
+👽 = 
+# 3× · core/stats.py · «📈 Сегодня»
+📈 = 
+# 3× · handlers/admin_callbacks.py · «➕ Дополнительные (»
+➕ = 
+# 3× · handlers/admin_commands.py · «🎯 Кому:»
+🎯 = 
+# 3× · handlers/donate_callbacks.py · «💫 Сумма:»
+💫 = 
+# 2× · тексты бота (texts/bot_texts.txt) · «🔥 Нашёл топового бота для скачивания видео и фото из TikTok — без водя»
+☝ = 
+# 2× · тексты бота (texts/bot_texts.txt) · «💖 Поддержка разработчика»
+💖 = 
+# 2× · bot.py · «⏹️ Штатная остановка»
+⏹ = 
+# 2× · bot.py · «🚀 Бот запущен 🤖 Бот: @»
+🤖 = 
+# 2× · bot.py · «🛑 Бот остановлен»
+🛑 = 
+# 2× · core/broadcast.py · «🏁 Завершена»
+🏁 = 
+# 2× · core/broadcast.py · «🌍 Языки:»
+🌍 = 
+# 2× · core/log_events.py · «👋»
+👋 = 
+# 2× · core/log_events.py · «❓»
+❓ = 
+# 2× · core/log_events.py · «📄»
+📄 = 
+# 2× · core/owner_gifts.py · «🎀 Подарок:»
+🎀 = 
+# 2× · core/stats.py · «👤 Nickname (ссылка на профиль) + 🫆 Username/ID (моно ID) — общий блок »
+🫆 = 
+# 2× · core/stats.py · «📍 По стадиям (где произошла):»
+📍 = 
+# 2× · core/stats.py · «├ 🆕 Сегодня: +»
+🆕 = 
+# 2× · core/ytdlp_updater.py · «🔄 yt-dlp обновлён:»
+🔄 = 
+# 2× · downloaders/providers.py · «🔁 Категория: Переключение провайдера»
+🔁 = 
+# 2× · i18n/error_explain.py · «По строкам dlerr-лога собирает строку «💡 Что это значит: …» (или None)»
+💡 = 
+# 2× · ui/keyboards.py · «📆 Год»
+📆 = 
+# 1× · core/config.py · «💻»
+💻 = 
+# 1× · core/config.py · «💝»
+💝 = 
+# 1× · core/config.py · «🧸»
+🧸 = 
+# 1× · core/config.py · «🌹»
+🌹 = 
+# 1× · core/config.py · «🎂»
+🎂 = 
+# 1× · core/config.py · «💐»
+💐 = 
+# 1× · core/config.py · «💍»
+💍 = 
+# 1× · core/config.py · «🍾»
+🍾 = 
+# 1× · core/gates.py · «📋 Причина:»
+📋 = 
+# 1× · core/log_events.py · «🔀»
+🔀 = 
+# 1× · core/log_events.py · «🔨»
+🔨 = 
+# 1× · core/log_events.py · «🕊»
+🕊 = 
+# 1× · core/log_events.py · «🖥»
+🖥 = 
+# 1× · core/stats.py · «📱 ИСТОЧНИКИ»
+📱 = 
+# 1× · core/strikes.py · «🔢 Нарушений в сессии:»
+🔢 = 
+# 1× · downloaders/quality_diagnostics.py · «🔝 Лучшее доступное:»
+🔝 = 
+# 1× · downloaders/quality_diagnostics.py · «🧰 Окружение:»
+🧰 = 
+# 1× · downloaders/quality_diagnostics.py · «🔬 Что ответил YouTube по наборам клиентов:»
+🔬 = 
+# 1× · downloaders/song_search.py · «🟢 Spotify»
+🟢 = 
+# 1× · downloaders/song_search.py · «🍎 Apple Music»
+🍎 = 
+# 1× · downloaders/song_search.py · «🟡 Яндекс Музыка»
+🟡 = 
+# 1× · handlers/admin_commands.py · «🙅‍♂️ Кого:»
+🙅‍♂ = 
+# 1× · handlers/admin_commands.py · «🙋‍♂️ Кого:»
+🙋‍♂ = 
+# 1× · handlers/admin_commands.py · «🔐 Данные для входа в админ-панель Логин:»
+🔐 = 
+# 1× · handlers/admin_commands.py · «➖ Снят админ:»
+➖ = 
+# 1× · i18n/__init__.py · «🇬🇧 English»
+🇬🇧 = 
+# 1× · i18n/__init__.py · «🇺🇦 Українська»
+🇺🇦 = 
+# 1× · i18n/__init__.py · «🇰🇿 Қазақша»
+🇰🇿 = 
+# 1× · i18n/__init__.py · «🇺🇿 Oʻzbekcha»
+🇺🇿 = 
+# 1× · i18n/__init__.py · «🇰🇬 Кыргызча»
+🇰🇬 = 
