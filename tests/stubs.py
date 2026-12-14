@@ -83,6 +83,10 @@ class _Finder:
         pass
 
 
+import os as _os
+_os.environ.setdefault("TIKSAVES_NO_TEXT_OVERRIDES", "1")  # тесты не зависят от правок текстов пользователя
+
+
 def install() -> None:
     sys.path.insert(0, ROOT)
     if not any(isinstance(f, _Finder) for f in sys.meta_path):

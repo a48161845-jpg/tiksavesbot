@@ -5,7 +5,6 @@ import stubs
 stubs.install()
 from core import broadcast as bc  # noqa: E402
 from core import stats  # noqa: E402
-from handlers import admin_callbacks as ac  # noqa: E402
 from ui import keyboards as K  # noqa: E402
 
 
@@ -89,10 +88,10 @@ class AdminPanel(unittest.TestCase):
         datas = [b.callback_data for r in K.admin_broadcast_menu_kb().inline_keyboard for b in r]
         for pid in BROADCAST_PRESETS:
             self.assertIn(f"ad:bp:{pid}", datas)
-            self.assertTrue(ac._broadcast_raw(f"p_{pid}").strip())
-            self.assertIn(ac._broadcast_kb_kind(f"p_{pid}"), ("donate", "premium"))
+            self.assertTrue(bc.broadcast_raw(f"p_{pid}").strip())
+            self.assertIn(bc.broadcast_kb_kind(f"p_{pid}"), ("donate", "premium"))
         self.assertIn("ad:bp:support", datas)
-        self.assertEqual(ac._broadcast_kb_kind("reminder"), "support")
+        self.assertEqual(bc.broadcast_kb_kind("reminder"), "support")
 
     def test_confirm_callback_fits_telegram_limit(self):
         for kind in ("p_donate", "p_premium", "p_support", "custom"):

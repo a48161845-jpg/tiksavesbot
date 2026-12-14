@@ -126,7 +126,9 @@ async def send_channel_log_reliable(
     bot: Bot, text: str, chat_id: int = 0, attempts: int = 5,
 ) -> bool:
     """Record a runtime notice and reliably send it to the configured log channel."""
-    store.system_event_append("runtime", "bot", "runtime_notice", text[:2000])
+    low = text.lower()
+    kind = "botstop" if "остановлен" in low else ("botstart" if "запущен" in low else "runtime")
+    store.system_event_append(kind, "bot", "runtime_notice" if kind == "runtime" else kind, text[:2000])  # отдельные типы — удобно фильтровать в журнале
     if not chat_id and not CHANNEL_RUNTIME_NOTICES:
         return True  # запуск/остановка — только в журнале на сайте
     target_chat = chat_id or LOG_CHANNEL_ID

@@ -169,6 +169,8 @@ async def main():
                 else "🧩 JS-движок (deno/node): <b>НЕ найден</b> ⚠️ — YouTube отдаст только звук и превью "
                 "(ошибка «Requested format is not available»). Проверь, что в requirements.txt установился пакет deno."
             )
+            log.info("🚀 Бот запущен: @%s (%s) · пользователей: %s · банов: %s",
+                     me.username, me.id, store.get_users_count(), bans_active)
             # Записываем детали запуска в системный журнал панели до polling.
             await send_channel_log_reliable(
                 bot,
@@ -205,6 +207,7 @@ async def main():
 
             uptime_sec = int(time.time() - start_ts)
             uptime_str = f"{uptime_sec // 3600}ч {(uptime_sec % 3600) // 60}м {uptime_sec % 60}с"
+            log.info("🛑 Бот остановлен: %s · работал %s", str(shutdown_reason).replace("\n", " "), uptime_str)
             try:
                 await asyncio.wait_for(
                     send_channel_log_reliable(

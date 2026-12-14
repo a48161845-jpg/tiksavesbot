@@ -556,3 +556,19 @@ progress.bar-progress::-moz-progress-bar{background:linear-gradient(90deg,var(--
 .rel-list a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;color:var(--text);font-size:13px}
 .rel-list a:hover{background:var(--panel-3);text-decoration:none}
 .rel-list time{font-family:var(--mono);color:var(--text-3);font-size:12px;min-width:90px}
+
+textarea.short{min-height:84px}
+input[type=file]{padding:9px;background:var(--bg-2);border:1px dashed var(--line-2);border-radius:12px;color:var(--text-2);width:100%}
+input[type=file]::file-selector-button{margin-right:12px;padding:7px 14px;border:0;border-radius:9px;background:var(--panel-3);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.bubble img{display:block;max-width:100%;border-radius:10px;margin-bottom:8px}
+.bubble-btn-row{display:flex;gap:6px}.bubble-btn-row span{flex:1}
+
+/* ---------- пользователи ---------- */
+.user-cell{display:flex;gap:10px;align-items:center}
+.avatar.big{width:64px;height:64px;border-radius:20px;font-size:26px}
+.bulk-bar{display:grid;gap:14px}
+.bulk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bulk-card{display:grid;gap:10px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel-3)}
+.bulk-card h4{font-size:14px}
+.table-wrap tr.picked{background:rgba(94,234,212,.08)}
+@media (max-width:900px){.bulk-grid{grid-template-columns:minmax(0,1fr)}}

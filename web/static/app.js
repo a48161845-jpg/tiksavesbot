@@ -347,14 +347,29 @@
   if (bcTxt && $("#bc-preview")) {
     var prev = $("#bc-preview"), btns = $("#bc-preview-btns");
     var kbMap = { donate: ["⭐ Донат звёздами", "🏦 Любой банк (СБП)", "💳 Donation Alerts", "💎 Premium"], premium: ["💎 Premium", "💛 Донат"], support: ["🆘 Поддержка", "💛 Донат"] };
+    var imgData = "";
+    var imgIn = $("#img");
+    on(imgIn, "change", function () {
+      var f = imgIn.files && imgIn.files[0];
+      if (!f) { imgData = ""; render(); return; }
+      if (f.size > 10 * 1024 * 1024) { toast("Картинка больше 10 МБ", "err"); imgIn.value = ""; imgData = ""; render(); return; }
+      var rd = new FileReader(); rd.onload = function () { imgData = String(rd.result); render(); }; rd.readAsDataURL(f);
+    });
     var render = function () {
-      prev.innerHTML = mdToHtml(bcTxt.value);
+      prev.innerHTML = "";
+      if (imgData) { var im = el("img"); im.src = imgData; im.alt = ""; prev.appendChild(im); }
+      var body = el("div"); body.innerHTML = mdToHtml(bcTxt.value); prev.appendChild(body);
       btns.textContent = "";
-      var kb = $("#kb"), bt = $("#bt");
+      var kb = $("#kb"), bl = $("#btns");
       ((kb && kbMap[kb.value]) || []).forEach(function (t) { btns.appendChild(el("span", null, t)); });
-      if (bt && bt.value.trim()) btns.appendChild(el("span", null, "🔗 " + bt.value.trim()));
+      if (bl) bl.value.split("\n").forEach(function (line) {
+        line = line.trim(); if (!line) return;
+        var row = el("div", "bubble-btn-row");
+        line.split("&&").forEach(function (part) { var t = part.split("|")[0].trim(); if (t) row.appendChild(el("span", null, "🔗 " + t)); });
+        if (row.children.length) btns.appendChild(row);
+      });
     };
-    ["input", "change"].forEach(function (ev) { on(bcTxt, ev, render); on($("#kb"), ev, render); on($("#bt"), ev, render); });
+    ["input", "change"].forEach(function (ev) { on(bcTxt, ev, render); on($("#kb"), ev, render); on($("#btns"), ev, render); });
     $$("[data-wrap]").forEach(function (b) {
       on(b, "click", function () {
         var m = b.getAttribute("data-wrap"), s = bcTxt.selectionStart, e2 = bcTxt.selectionEnd, v = bcTxt.value;
@@ -373,11 +388,28 @@
     render();
   }
 
+  /* ---------- массовый выбор пользователей ---------- */
+  function bindBulk(scope) {
+    var boxes = $$("input[data-bulk]", scope), all = $("[data-bulk-all]", scope), cnt = $("[data-bulk-count]", scope);
+    if (!boxes.length || !all || all.dataset.bound) return;
+    all.dataset.bound = "1";
+    var form = $("#bulk-form");
+    var upd = function () {
+      var n = boxes.filter(function (b) { return b.checked; }).length;
+      if (cnt) cnt.textContent = n;
+      boxes.forEach(function (b) { var tr = b.closest("tr"); if (tr) tr.classList.toggle("picked", b.checked); });
+      all.checked = n === boxes.length;
+    };
+    boxes.forEach(function (b) { b.setAttribute("form", "bulk-form"); on(b, "change", upd); });
+    on(all, "change", function () { boxes.forEach(function (b) { b.checked = all.checked; }); upd(); });
+    upd();
+  }
+
   /* ---------- сборка всего на (под)дереве ---------- */
   function hydrate(scope, quiet) {
     scope = scope || doc;
     if (!quiet) animateCounts(scope);
-    relTimes(scope); bindSort(scope); bindFilter(scope); bindCopy(scope); reveal(scope);
+    relTimes(scope); bindSort(scope); bindFilter(scope); bindCopy(scope); bindBulk(scope); reveal(scope);
     $$("details[data-persist]", scope).forEach(function (d) { /* зарезервировано */ });
   }
   hydrate();

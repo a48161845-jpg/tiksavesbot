@@ -12,6 +12,7 @@ handlers/__init__.py), поэтому такие ссылки перехваты
 как фото.
 """
 import contextlib
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -140,6 +141,8 @@ async def other_sources_handler(message: Message):
             await message.answer(tr(message, "🔗 Это ссылка на главную страницу, а не на конкретный пост. "
                                               "Пришли ссылку на видео, фото или пост."))
         return
+    if re.search(r"(?:vk\.cc|pin\.it)/", url, re.I):
+        url = await resolve_generic_redirect(url)  # короткие vk.cc / pin.it -> настоящая ссылка
     if platform == "instagram":
         url = await resolve_instagram_share(url)  # instagram.com/share/… -> настоящая ссылка на рилс/пост
 
@@ -175,6 +178,12 @@ async def other_sources_handler(message: Message):
                         tr(message, "❌ Видео слишком длинное ({m} мин). Лимит: {l} мин.",
                            m=duration // 60, l=YOUTUBE_MAX_DURATION_SEC // 60)
                     )
+                return
+
+            from core.quality_policy import wants_quality_choice
+            if not wants_quality_choice(platform, url, duration):
+                from handlers.quality_callbacks import auto_best_download
+                await auto_best_download(message, status, uid, url, platform, platform_name, emoji, duration)
                 return
 
             qualities = list_qualities(info)

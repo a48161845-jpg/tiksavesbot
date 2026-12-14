@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from aiogram.exceptions import TelegramRetryAfter
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions
+from aiogram.types import BufferedInputFile, InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions
 
 from core.config import BROADCAST_DELAY_SEC, BROADCAST_MAX_USERS, log
 from core.helpers import html_escape, to_html_simple
@@ -52,8 +52,9 @@ class Job:
     text: str
     audience: str
     kb_kind: str = ""
-    btn_text: str = ""
-    btn_url: str = ""
+    buttons: List[List[Tuple[str, str]]] = field(default_factory=list)   # ряды своих кнопок (текст, ссылка)
+    image: Optional[bytes] = None
+    image_name: str = "image.jpg"
     silent: bool = False
     status: str = "queued"          # scheduled | queued | running | done | stopped | failed
     total: int = 0
@@ -68,13 +69,15 @@ class Job:
     langs: Dict[str, int] = field(default_factory=dict)
     errors: List[str] = field(default_factory=list)
     stop: bool = False
+    had_image: bool = False
     task: Optional["asyncio.Task"] = None
 
     def public(self) -> Dict[str, Any]:
         d = {k: getattr(self, k) for k in (
-            "id", "created_by", "text", "audience", "kb_kind", "btn_text", "btn_url", "silent", "status",
+            "id", "created_by", "text", "audience", "kb_kind", "buttons", "silent", "status",
             "total", "done", "ok", "blocked", "fail", "created_ts", "scheduled_ts", "started_ts",
             "finished_ts", "langs", "errors")}
+        d["has_image"] = bool(self.image) or self.had_image
         return d
 
 
@@ -116,47 +119,99 @@ def validate_url(url: str) -> bool:
     return url.startswith(("https://", "http://", "tg://")) and len(url) <= 512 and " " not in url
 
 
-def build_markup(lang: str, kb_kind: str, btn_text: str, btn_url: str) -> Optional[InlineKeyboardMarkup]:
+MAX_BUTTON_ROWS, MAX_BUTTONS_PER_ROW = 8, 3
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+
+
+def parse_buttons(raw: str) -> Tuple[List[List[Tuple[str, str]]], str]:
+    """Строки вида «Текст | https://ссылка»; несколько кнопок в одном ряду — через « && ».
+    -> (ряды, текст ошибки)."""
+    rows: List[List[Tuple[str, str]]] = []
+    for line in (raw or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        row: List[Tuple[str, str]] = []
+        for part in line.split("&&"):
+            if "|" not in part:
+                return [], f"Кнопка «{part.strip()[:40]}»: нужен формат «Текст | https://ссылка»."
+            text, url = (x.strip() for x in part.rsplit("|", 1))
+            if not text or len(text) > 60:
+                return [], "Текст кнопки — от 1 до 60 символов."
+            if not validate_url(url):
+                return [], f"Кнопка «{text[:30]}»: ссылка должна начинаться с https:// и не содержать пробелов."
+            row.append((text, url))
+        if len(row) > MAX_BUTTONS_PER_ROW:
+            return [], f"В одном ряду — не больше {MAX_BUTTONS_PER_ROW} кнопок."
+        rows.append(row)
+    if len(rows) > MAX_BUTTON_ROWS:
+        return [], f"Не больше {MAX_BUTTON_ROWS} рядов кнопок."
+    return rows, ""
+
+
+def sniff_image(data: bytes) -> str:
+    """Тип картинки по сигнатуре (расширению и content-type не верим). '' — не подходит."""
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return ""
+
+
+def build_markup(lang: str, kb_kind: str, buttons: List[List[Tuple[str, str]]]) -> Optional[InlineKeyboardMarkup]:
     rows: List[List[InlineKeyboardButton]] = []
     if kb_kind:
         from ui.keyboards import nudge_kb
         rows.extend(nudge_kb(lang, kb_kind).inline_keyboard)
-    if btn_text and btn_url:
-        rows.append([InlineKeyboardButton(text=btn_text[:60], url=btn_url)])
+    for row in buttons or []:
+        rows.append([InlineKeyboardButton(text=t, url=u) for t, u in row])
     return InlineKeyboardMarkup(inline_keyboard=rows) if rows else None
 
 
-async def _send(bot, uid: int, text: str, markup, silent: bool) -> Tuple[str, str]:
-    """-> ('ok'|'blocked'|'fail', причина). FloodWait пережидаем."""
+async def _send(bot, uid: int, text: str, markup, silent: bool, photo: Any = None) -> Tuple[str, str, str]:
+    """-> ('ok'|'blocked'|'fail', причина, file_id_картинки). FloodWait пережидаем.
+    Картинка уходит один раз файлом, дальше — по file_id (быстро и без лишней нагрузки на Telegram)."""
     last = ""
     for _ in range(3):
         try:
-            await bot.send_message(uid, text, parse_mode="HTML", reply_markup=markup,
-                                   disable_notification=silent,
+            if photo is not None:
+                caption_ok = len(text) <= 1024
+                msg = await bot.send_photo(uid, photo, caption=text if caption_ok else None, parse_mode="HTML",
+                                           reply_markup=markup if caption_ok else None, disable_notification=silent)
+                fid = msg.photo[-1].file_id if getattr(msg, "photo", None) else ""
+                if not caption_ok:  # длинный текст не влезает в подпись — отдельным сообщением
+                    await bot.send_message(uid, text, parse_mode="HTML", reply_markup=markup, disable_notification=silent,
+                                           link_preview_options=LinkPreviewOptions(is_disabled=True))
+                return "ok", "", fid
+            await bot.send_message(uid, text, parse_mode="HTML", reply_markup=markup, disable_notification=silent,
                                    link_preview_options=LinkPreviewOptions(is_disabled=True))
-            return "ok", ""
+            return "ok", "", ""
         except TelegramRetryAfter as exc:
             await asyncio.sleep(int(getattr(exc, "retry_after", 3)) + 1)
         except Exception as exc:  # noqa: BLE001
             last = str(exc)
             low = last.lower()
-            return ("blocked" if any(h in low for h in _BLOCKED_HINTS) else "fail"), last[:160]
-    return "fail", last or "flood-wait"
+            return ("blocked" if any(h in low for h in _BLOCKED_HINTS) else "fail"), last[:160], ""
+    return "fail", last or "flood-wait", ""
 
 
-async def send_test(bot, admin_tg_id: int, text: str, kb_kind: str, btn_text: str, btn_url: str, silent: bool) -> Tuple[bool, str]:
+async def send_test(bot, admin_tg_id: int, text: str, kb_kind: str, buttons, silent: bool,
+                    image: Optional[bytes] = None, image_name: str = "image.jpg") -> Tuple[bool, str]:
     from i18n import get_lang
     html = to_html_simple(text)
-    status, why = await _send(bot, admin_tg_id, "🧪 <b>Тест рассылки</b>\n\n" + html,
-                              build_markup(get_lang(admin_tg_id), kb_kind, btn_text, btn_url), silent)
+    photo = BufferedInputFile(image, filename=image_name) if image else None
+    status, why, _fid = await _send(bot, admin_tg_id, "🧪 <b>Тест рассылки</b>\n\n" + html,
+                                    build_markup(get_lang(admin_tg_id), kb_kind, buttons), silent, photo)
     return status == "ok", why
 
 
-def create_job(created_by: str, text: str, audience: str, kb_kind: str, btn_text: str, btn_url: str,
-               silent: bool, scheduled_ts: int = 0) -> Job:
+def create_job(created_by: str, text: str, audience: str, kb_kind: str, buttons, silent: bool,
+               scheduled_ts: int = 0, image: Optional[bytes] = None, image_name: str = "image.jpg") -> Job:
     job = Job(id=secrets.token_hex(4), created_by=created_by, text=text, audience=audience, kb_kind=kb_kind,
-              btn_text=btn_text, btn_url=btn_url, silent=silent, scheduled_ts=scheduled_ts,
-              status="scheduled" if scheduled_ts else "queued")
+              buttons=list(buttons or []), image=image, image_name=image_name, silent=silent,
+              scheduled_ts=scheduled_ts, status="scheduled" if scheduled_ts else "queued")
     JOBS[job.id] = job
     return job
 
@@ -225,12 +280,15 @@ async def _execute(bot, job: Job) -> None:
             f"👤 Кто: <b>{html_escape(job.created_by)}</b>",
             f"👥 Аудитория: <b>{html_escape(audience_label(job.audience))}</b> · {len(users)}",
             f"🆔 Рассылка: <code>{job.id}</code>"])
+        photo: Any = BufferedInputFile(job.image, filename=job.image_name) if job.image else None
         for u in users:
             if job.stop:
                 break
             lang = get_lang(u)
-            res, why = await _send(bot, u, variants.get(lang, variants.get(DEFAULT_LANG, html)),
-                                   build_markup(lang, job.kb_kind, job.btn_text, job.btn_url), job.silent)
+            res, why, fid = await _send(bot, u, variants.get(lang, variants.get(DEFAULT_LANG, html)),
+                                        build_markup(lang, job.kb_kind, job.buttons), job.silent, photo)
+            if fid:
+                photo = fid  # дальше шлём по file_id
             job.done += 1
             if res == "ok":
                 job.ok += 1
@@ -250,6 +308,8 @@ async def _execute(bot, job: Job) -> None:
         job.errors.append(f"{type(exc).__name__}: {exc}"[:200])
     finally:
         job.finished_ts = int(time.time())
+        job.had_image = bool(job.image)
+        job.image = None  # память освобождаем: в истории картинка не хранится
         _remember(job)
         with contextlib.suppress(Exception):
             await log_event(bot, "broadcast", [

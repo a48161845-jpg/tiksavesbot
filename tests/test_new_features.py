@@ -315,5 +315,129 @@ class YtDlpAssertion(unittest.TestCase):
         self.assertFalse(opts["continuedl"])
 
 
+class QualityPolicy(unittest.TestCase):
+    def test_short_content_is_auto_and_long_keeps_choice(self):
+        from core.quality_policy import wants_quality_choice as w
+        self.assertFalse(w("youtube", "https://www.youtube.com/shorts/abc", 40))
+        self.assertFalse(w("vk", "https://vk.com/clip-1_2", 0))
+        self.assertFalse(w("vk", "https://vkvideo.ru/clip-1_2", 0))
+        self.assertFalse(w("pinterest", "https://pin.it/x", 600))
+        self.assertFalse(w("instagram", "https://www.instagram.com/reel/x/", 600))
+        self.assertFalse(w("twitter", "https://x.com/a/status/1", 30))
+        self.assertTrue(w("youtube", "https://youtu.be/abc", 600))
+        self.assertTrue(w("vk", "https://vk.com/video-1_2", 1200))
+        self.assertTrue(w("rutube", "https://rutube.ru/video/abc/", 900))
+
+
+class AllLinkFormats(unittest.TestCase):
+    CASES = {
+        "tiktok": ["https://www.tiktok.com/@u/video/7300000000000000000", "https://vm.tiktok.com/ZMabc12/", "https://vt.tiktok.com/ZSabc12/",
+                   "https://www.tiktok.com/t/ZP8tdtCws/", "https://m.tiktok.com/v/7300000000000000000.html", "tiktok.com/@u/photo/7300000000000000000",
+                   "https://www.tiktok.com/embed/v2/7300000000000000000", "https://www.tt.site/t/abc/"],
+        "youtube": ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ", "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
+                    "https://www.youtube.com/shorts/abc123DEF45", "https://music.youtube.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/live/abc123DEF45",
+                    "https://www.youtube.com/embed/dQw4w9WgXcQ", "https://www.youtube.com/clip/UgkxABC", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"],
+        "instagram": ["https://www.instagram.com/reel/DX_6dbWj3z3/", "https://www.instagram.com/reels/DX_6dbWj3z3/", "https://www.instagram.com/p/DX_6dbWj3z3/",
+                      "https://www.instagram.com/tv/abc/", "https://www.instagram.com/share/BAcVkZw-je", "https://www.instagram.com/share/reel/BAcVkZw-je/",
+                      "https://www.instagram.com/user.name/reel/DX_6/", "https://instagr.am/p/abc123", "https://m.instagram.com/reel/abc/"],
+        "vk": ["https://vk.com/video-123_456", "https://vk.com/clip-123_456", "https://vkvideo.ru/video-123_456", "https://vkvideo.ru/clip-123_456",
+               "https://m.vk.com/video123_456", "https://vk.ru/video-1_2", "https://vk.com/videos-77521?z=video-77521_162222515%2Fclub77521",
+               "https://vk.com/clips-74006511?z=clip-74006511_456247211", "https://vk.com/wall-1_2?z=video-1_2", "https://vk.com/video_ext.php?oid=-1&id=2&hash=x",
+               "https://vk.cc/abc123"],
+        "pinterest": ["https://www.pinterest.com/pin/123456789/", "https://ru.pinterest.com/pin/123456789/", "https://pinterest.co.uk/pin/123/", "https://pin.it/4AbCdEf"],
+        "twitter": ["https://x.com/user/status/1234567890", "https://twitter.com/user/status/1234567890", "https://mobile.twitter.com/u/status/1",
+                    "https://x.com/i/status/1234567890", "https://fxtwitter.com/u/status/1", "https://vxtwitter.com/u/status/1"],
+        "rutube": ["https://rutube.ru/video/0123456789abcdef0123456789abcdef/", "https://rutube.ru/shorts/0123456789abcdef0123456789abcdef/",
+                   "https://rutube.ru/play/embed/0123456789abcdef0123456789abcdef", "https://rutube.ru/video/private/0123456789abcdef0123456789abcdef/?p=xyz"],
+        "reddit": ["https://www.reddit.com/r/pics/comments/abc123/title/", "https://old.reddit.com/r/pics/comments/abc123/x/", "https://redd.it/abc123",
+                   "https://v.redd.it/abc123", "https://www.reddit.com/r/pics/s/AbCdEf", "https://www.reddit.com/comments/abc123"],
+    }
+
+    def test_every_known_format_is_recognised(self):
+        from core import helpers
+        for platform, urls in self.CASES.items():
+            for u in urls:
+                if platform == "tiktok":
+                    self.assertTrue(helpers.is_tiktok(u), u)
+                elif platform == "youtube":
+                    self.assertTrue(helpers.is_youtube(u), u)
+                else:
+                    self.assertEqual(helpers.detect_other_platform(u), platform, u)
+
+    def test_plain_site_links_are_not_posts(self):
+        from core import helpers
+        for u in ("https://www.instagram.com/someuser/", "https://vk.com/id1", "https://www.pinterest.com/", "https://x.com/someone", "https://www.youtube.com/@channel"):
+            self.assertIsNone(helpers.detect_other_platform(u), u)
+            self.assertFalse(helpers.is_youtube(u), u)
+
+
+class BroadcastMedia(unittest.TestCase):
+    def test_button_rows_parse_and_validate(self):
+        from core import web_broadcast as wb
+        rows, err = wb.parse_buttons("Сайт | https://example.com\nКанал | https://t.me/c && Чат | https://t.me/chat")
+        self.assertEqual(err, "")
+        self.assertEqual([len(r) for r in rows], [1, 2])
+        self.assertTrue(wb.parse_buttons("без ссылки")[1])
+        self.assertTrue(wb.parse_buttons("x | javascript:alert(1)")[1])
+        self.assertTrue(wb.parse_buttons("\n".join(f"b{i} | https://e.com/{i}" for i in range(9)))[1])
+        self.assertTrue(wb.parse_buttons("a | https://a.com && b | https://b.com && c | https://c.com && d | https://d.com")[1])
+
+    def test_image_sniffing_ignores_filename(self):
+        from core import web_broadcast as wb
+        self.assertEqual(wb.sniff_image(b"\xff\xd8\xff\xe0" + b"0" * 20), "jpg")
+        self.assertEqual(wb.sniff_image(b"\x89PNG\r\n\x1a\n" + b"0" * 20), "png")
+        self.assertEqual(wb.sniff_image(b"RIFF\x00\x00\x00\x00WEBPVP8 "), "webp")
+        self.assertEqual(wb.sniff_image(b"<html><script>alert(1)</script>"), "")
+
+    def test_photo_uploaded_once_then_file_id(self):
+        from core import web_broadcast as wb
+        sent = []
+
+        class Msg:
+            photo = [type("P", (), {"file_id": "FID1"})()]
+
+        class Bot:
+            async def send_photo(self, uid, photo, **kw):
+                sent.append((uid, photo if isinstance(photo, str) else "FILE"))
+                return Msg()
+
+            async def send_message(self, *a, **k):
+                sent.append(("msg", a[0]))
+
+        async def run():
+            b = Bot()
+            r1 = await wb._send(b, 1, "hi", None, False, wb.BufferedInputFile(b"x", filename="a.jpg"))
+            r2 = await wb._send(b, 2, "hi", None, False, r1[2])
+            long = await wb._send(b, 3, "x" * 1500, None, False, "FID1")
+            return r1, r2, long
+
+        r1, r2, long = asyncio.run(run())
+        self.assertEqual(r1[:2], ("ok", ""))
+        self.assertEqual([x[1] for x in sent[:2]], ["FILE", "FID1"])
+        self.assertIn(("msg", 3), sent)   # длинный текст не влез в подпись — ушёл отдельным сообщением
+
+
+class BanPremiumPages(unittest.TestCase):
+    def test_id_parsing_and_time_left(self):
+        from web import pages
+        self.assertEqual(pages._parse_ids("123456789, 987654321\n123456789 abc 12"), [123456789, 987654321])
+        import time as _t
+        self.assertEqual(pages._left(int(_t.time()) - 5), "истёк")
+        self.assertIn("д", pages._left(int(_t.time()) + 3 * 86400 + 3600))
+
+
+class StartStopLogs(unittest.TestCase):
+    def test_start_and_stop_get_their_own_event_types(self):
+        from core import logging_channel as lc
+        seen = []
+        with patch.object(lc.store, "system_event_append", lambda *a, **k: seen.append(a)):
+            asyncio.run(lc.send_channel_log_reliable(None, "🚀 <b>Бот запущен</b>"))
+            asyncio.run(lc.send_channel_log_reliable(None, "🛑 <b>Бот остановлен</b>"))
+        self.assertEqual([x[0] for x in seen], ["botstart", "botstop"])
+        from core.log_events import EVENT_META, CHANNEL_CATEGORIES
+        self.assertIn("botstart", EVENT_META)
+        self.assertNotIn("botstart", CHANNEL_CATEGORIES)  # в Telegram-канал не уходят — только в журнал сайта
+
+
 if __name__ == "__main__":
     unittest.main()

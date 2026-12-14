@@ -8,6 +8,7 @@ HTML-шаблоны сайта и админ-панели. Без Jinja2: всё
 """
 import hashlib
 import html
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Sequence
@@ -108,7 +109,8 @@ def table(headers: Sequence[str], rows: Iterable[Sequence[str]], empty: str = "�
     body_rows = []
     for row in rows:
         cells = [f'<td class="num">{c}</td>' if i in num else f"<td>{c}</td>" for i, c in enumerate(row)]
-        body_rows.append("<tr>" + "".join(cells) + "</tr>")
+        plain_row = html.unescape(re.sub(r"<[^>]+>", " ", " ".join(str(c) for c in row))).lower()
+        body_rows.append(f'<tr data-search="{esc(" ".join(plain_row.split()))}">' + "".join(cells) + "</tr>")
     cls = ' class="wide"' if len(headers) > 2 else ""
     ident_attr = f' id="{esc(ident)}"' if ident else ""
     return (f'<div class="table-wrap"><table{cls}{ident_attr}><thead><tr>{"".join(heads)}</tr></thead>'

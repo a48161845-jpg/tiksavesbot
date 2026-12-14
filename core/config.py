@@ -114,8 +114,10 @@ TIKTOK_SHORT_RE = re.compile(
 )
 
 # ========= YOUTUBE =========
+# watch?v=, /shorts/, /live/, /embed/, /v/, /clip/, /watch/ID, music.youtube.com, m.youtube.com, youtu.be, youtube-nocookie.com
 YOUTUBE_RE = re.compile(
-    r"(https?://)?(www\.|m\.)?(youtube\.com/(watch\?|shorts/|live/)|youtu\.be/)", re.I
+    r"(https?://)?(?:(?:www|m|music)\.)?(?:youtube\.com/(?:watch\?|watch/|shorts/|live/|embed/|v/|clip/)"
+    r"|youtu\.be/|youtube-nocookie\.com/embed/)", re.I
 )
 
 # ========= ДРУГИЕ ИСТОЧНИКИ (через тот же движок yt-dlp, что и YouTube) =========
@@ -131,8 +133,14 @@ INSTAGRAM_RE = re.compile(
 )
 # «Поделиться» из приложения отдаёт ссылку-редирект, которую yt-dlp сам не раскрывает.
 INSTAGRAM_SHARE_RE = re.compile(r"(?:instagram\.com|instagr\.am)/share/", re.I)
-VK_RE = re.compile(r"(https?://)?(www\.|m\.)?(vk\.com|vk\.ru|vkvideo\.ru)/(video|clip)", re.I)
-PINTEREST_RE = re.compile(r"(https?://)?(www\.)?(pinterest\.[a-z.]+/pin/|pin\.it/)", re.I)
+# vk.com/video-1_2, /clip-1_2, /videos-1?z=video-1_2, /clips-1?z=clip-1_2, /wall-1_2?z=video-1_2,
+# /video_ext.php?oid=&id=, /video/@имя, m./new. поддомены; vk.ru и vkvideo.ru; короткие vk.cc/<код>
+VK_RE = re.compile(
+    r"(?:https?://)?(?:(?:www|m|new)\.)?(?:"
+    r"(?:vk\.com|vk\.ru|vkvideo\.ru)/(?:video|clip|[^\s?#]*\?[^\s#]*\bz=(?:video|clip))"
+    r"|vk\.cc/\w+)", re.I)
+# pinterest.com/pin/ID, ru.pinterest.com/pin/ID, pinterest.co.uk/pin/…, pin.it/<код>
+PINTEREST_RE = re.compile(r"(https?://)?(?:[a-z0-9-]+\.)?(?:pinterest\.[a-z.]+/pin/|pin\.it/)", re.I)
 TWITTER_RE = re.compile(
     r"(https?://)?(www\.|mobile\.|m\.)?(twitter\.com|x\.com|fxtwitter\.com|vxtwitter\.com|fixupx\.com)/(?:i/web/|i/)?(?:[A-Za-z0-9_]+/)?status(?:es)?/\d+",
     re.I,

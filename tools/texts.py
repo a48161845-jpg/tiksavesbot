@@ -41,7 +41,41 @@ def find_locations(keys):
     return found
 
 
+def sync() -> bool:
+    """Файл уже есть: ничего не перезаписываем, а дописываем в конец только НОВЫЕ тексты (с новыми номерами)."""
+    import json
+    from i18n import LANGUAGES, TRANSLATIONS, _ensure_loaded
+    index_path, txt_path = ROOT / "texts" / "index.json", ROOT / "texts" / "bot_texts.txt"
+    if not (index_path.exists() and txt_path.exists()):
+        return False
+    _ensure_loaded()
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    known = set(index.values())
+    new = [k for k in TRANSLATIONS["en"] if k not in known]
+    if not new:
+        print("Новых текстов нет — файл актуален.")
+        return True
+    locs = find_locations(new)
+    nxt = max(int(i) for i in index) + 1
+    out = []
+    for key in new:
+        tid = f"{nxt:04d}"; nxt += 1
+        index[tid] = key
+        out.append(f"===== {tid} | {locs.get(key, 'экран/клавиатура')} =====")
+        for lang in LANG_ORDER:
+            if lang in LANGUAGES:
+                out.append(f"--- {lang} ---")
+                out.append(key if lang == "ru" else TRANSLATIONS.get(lang, {}).get(key, ""))
+        out.append("")
+    txt_path.write_text(txt_path.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + "\n".join(out) + "\n", encoding="utf-8")
+    index_path.write_text(json.dumps(index, ensure_ascii=False, indent=0), encoding="utf-8")
+    print(f"Добавлено новых текстов: {len(new)} (твои правки не тронуты)")
+    return True
+
+
 def export() -> None:
+    if sync():
+        return
     from i18n import LANGUAGES, TRANSLATIONS, _ensure_loaded
     _ensure_loaded()
     keys = list(TRANSLATIONS["en"].keys())

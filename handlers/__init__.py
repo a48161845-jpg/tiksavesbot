@@ -15,7 +15,6 @@ from . import commands
 from . import history_command
 from . import admin_commands
 from . import emoji_tools
-from . import admin_callbacks
 from . import donate_callbacks
 from . import premium
 from . import owner_gift_callbacks

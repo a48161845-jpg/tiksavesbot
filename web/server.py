@@ -166,7 +166,7 @@ def build_app(bot: Any = None) -> aioweb.Application:
             raise resp
         return resp
 
-    app = aioweb.Application(middlewares=[guard], client_max_size=1024 ** 2)
+    app = aioweb.Application(middlewares=[guard], client_max_size=12 * 1024 ** 2)
     app["bot"] = bot
     app["started_ts"] = time.time()
     app.router.add_get("/static/{path:.+}", static_handler)

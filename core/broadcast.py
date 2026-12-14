@@ -236,3 +236,19 @@ async def do_broadcast_system(bot: Bot, kind: str, raw_text: str) -> None:
 
 
 
+
+
+def broadcast_kb_kind(kind: str) -> str:
+    """Какие кнопки повесить под рассылку (ui.keyboards.nudge_kb)."""
+    if kind in ("reminder", "p_support"):
+        return "support"
+    return {"donate": "donate", "p_donate": "donate", "p_premium": "premium"}.get(kind, "donate")
+
+
+def broadcast_raw(kind: str) -> str:
+    """Русский HTML-текст рассылки по её типу (он же ключ готовых переводов)."""
+    if kind in ("reminder", "p_support"):
+        return REMINDER_MSG
+    if kind == "donate":
+        return preset_ru_text("donate")
+    return preset_ru_text(kind[2:])

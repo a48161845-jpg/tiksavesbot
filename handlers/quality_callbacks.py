@@ -193,3 +193,21 @@ async def quality_choice_callback(call: CallbackQuery):
         if tmp_path:
             with contextlib.suppress(Exception):
                 tmp_path.unlink(missing_ok=True)
+
+
+async def auto_best_download(message, status, uid: int, url: str, platform: str, platform_name: str,
+                             emoji: str, duration: int) -> None:
+    """Короткое видео: без кнопок выбора — сразу в лучшем качестве (тот же путь, что и кнопка «лучшее»)."""
+    from types import SimpleNamespace
+    from ui.quality_state import save_quality_pending
+    from ui.picker_state import new_req_id
+    req_id = new_req_id()
+    save_quality_pending(req_id, uid=uid, url=url, platform=platform, platform_name=platform_name,
+                         emoji=emoji, duration=duration, qualities=[])
+
+    async def _noop(*a, **k):
+        return None
+
+    fake = SimpleNamespace(from_user=message.from_user, message=status, bot=message.bot,
+                           data=f"q:v:0:{req_id}", answer=_noop)
+    await quality_choice_callback(fake)

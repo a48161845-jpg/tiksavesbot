@@ -319,37 +319,258 @@ async def account_post(request: aioweb.Request) -> aioweb.Response:
 
 
 # ------------------------------------------------------------------ users
+USERS_PER_PAGE = 25
+USER_FILTERS = (("all", "Все"), ("premium", "Premium"), ("banned", "Забанены"), ("today", "Были сегодня"),
+                ("week", "Новые за 7 дней"), ("inactive", "Давно не были"))
+USER_SORTS = (("seen", "По последнему визиту"), ("new", "Сначала новые"), ("dl", "По загрузкам"), ("id", "По ID"))
+
+
+def _dl_total(uid: int) -> int:
+    us = ((store.data.get("user_stats", {}) or {}).get("downloads", {}) or {}).get(str(uid), {}) or {}
+    return int(us.get("video_ops", 0) or 0) + int(us.get("photo_ops", 0) or 0)
+
+
+def _user_username(uid: int) -> str:
+    return str(((store.data.get("users_info", {}) or {}).get(str(uid), {}) or {}).get("username") or "")
+
+
+def _filtered_users(q: str, flt: str, sort: str) -> List[int]:
+    ids = [int(u) for u in store.get_all_user_ids()]
+    last = store.data.get("last_seen", {}) or {}
+    first = store.data.get("first_seen", {}) or {}
+    now = time.time()
+    day0 = msk_now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    prem = set(store.premium_active_ids())
+    banned = {u for u, _t, _r, _b in store.list_bans()}
+    if flt == "premium":
+        ids = [u for u in ids if u in prem]
+    elif flt == "banned":
+        ids = [u for u in ids if u in banned]
+    elif flt == "today":
+        ids = [u for u in ids if float(last.get(str(u), 0) or 0) >= day0]
+    elif flt == "week":
+        ids = [u for u in ids if float(first.get(str(u), 0) or 0) >= now - 7 * 86400]
+    elif flt == "inactive":
+        ids = [u for u in ids if float(last.get(str(u), 0) or 0) < now - 30 * 86400]
+    if q:
+        ql = q.lower().lstrip("@")
+        ids = [u for u in ids if ql in str(u) or ql in store.get_user_label(u).lower() or ql in _user_username(u).lower()]
+    if sort == "new":
+        ids.sort(key=lambda u: float(first.get(str(u), 0) or 0), reverse=True)
+    elif sort == "dl":
+        ids.sort(key=_dl_total, reverse=True)
+    elif sort == "id":
+        ids.sort()
+    else:
+        ids.sort(key=lambda u: float(last.get(str(u), 0) or 0), reverse=True)
+    return ids
+
+
+def _user_cell(uid: int) -> str:
+    label = store.get_user_label(uid) or str(uid)
+    uname = _user_username(uid)
+    ini = (label.lstrip("@")[:1] or "?").upper()
+    sub = f'<span class="dim small">@{tpl.esc(uname)}</span>' if uname and f"@{uname}" != label else ""
+    return (f'<div class="user-cell"><span class="avatar sm" aria-hidden="true">{tpl.esc(ini)}</span>'
+            f'<div><a href="/admin/users/{uid}">{tpl.esc(label)}</a>{(" " + sub) if sub else ""}'
+            f'<div class="dim small mono">{uid}</div></div></div>')
+
+
+def _status_cell(uid: int) -> str:
+    out = []
+    if store.is_premium(uid):
+        out.append(tpl.badge("Premium " + _left(store.premium_until(uid)), "acc"))
+    ban = store.get_ban(uid)
+    if ban:
+        out.append(tpl.badge("Бан " + _left(int(ban.get("until", 0))), "bad"))
+    if is_admin(uid):
+        out.append(tpl.badge("админ", "gold"))
+    return " ".join(out) or '<span class="dim">—</span>'
+
+
 async def users(request: aioweb.Request) -> aioweb.Response:
     auth, err = _guard(request, "users")
     if err:
         return err
     rec, csrf = auth  # type: ignore[misc]
-    q = request.query.get("q", "").strip()
+    q = request.query.get("q", "").strip()[:64]
+    flt = request.query.get("f", "all")
+    flt = flt if flt in dict(USER_FILTERS) else "all"
+    sort = request.query.get("s", "seen")
+    sort = sort if sort in dict(USER_SORTS) else "seen"
     page = _parse_int(request.query.get("page", "1"), 1, 1)
-    ids = store.get_all_user_ids()
-    last_seen = store.data.get("last_seen", {}) or {}
-    ids.sort(key=lambda u: int(last_seen.get(str(u), 0)), reverse=True)
-    rows = _user_rows(ids, q)
-    total = len(rows)
-    start = (page - 1) * PAGE_SIZE
-    rows = rows[start:start + PAGE_SIZE]
-    search = f"""
-    <form method="get" action="/admin/users" class="toolbar">
-      <input type="search" name="q" value="{tpl.esc(q)}" placeholder="ID или имя пользователя" data-hotkey-search>
+    ids = _filtered_users(q, flt, sort)
+    total = len(ids)
+    pages = max(1, (total + USERS_PER_PAGE - 1) // USERS_PER_PAGE)
+    page = min(page, pages)
+    chunk = ids[(page - 1) * USERS_PER_PAGE: page * USERS_PER_PAGE]
+    last = store.data.get("last_seen", {}) or {}
+    first = store.data.get("first_seen", {}) or {}
+
+    def link(**over):
+        args = {"q": q, "f": flt, "s": sort, "page": page}
+        args.update(over)
+        args = {k: v for k, v in args.items() if v not in ("", None, "all", "seen", 1)}
+        return "/admin/users" + (("?" + urlencode(args)) if args else "")
+
+    all_ids = [int(u) for u in store.get_all_user_ids()]
+    day0 = msk_now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    cards = tpl.kpi_grid([
+        tpl.kpi_card("Всего пользователей", len(all_ids), icon_name="users"),
+        tpl.kpi_card("Premium", len(store.premium_active_ids()), tone="gold", icon_name="premium"),
+        tpl.kpi_card("Забанены", len(store.list_bans()), tone="bad", icon_name="bans"),
+        tpl.kpi_card("Были сегодня", sum(1 for u in all_ids if float(last.get(str(u), 0) or 0) >= day0), foot="по МСК"),
+    ])
+    chips = "".join(f'<a class="chip{" active" if k == flt else ""}" href="{tpl.esc(link(f=k, page=1))}">{tpl.esc(l)}</a>'
+                    for k, l in USER_FILTERS)
+    sort_opts = "".join(f'<option value="{k}"{" selected" if k == sort else ""}>{tpl.esc(l)}</option>' for k, l in USER_SORTS)
+    toolbar = f"""
+    <form method="get" action="/admin/users" class="toolbar" role="search">
+      <label class="search-box"><span class="vh">Поиск</span>{tpl.icon("search", "sm")}
+        <input type="search" name="q" value="{tpl.esc(q)}" maxlength="64" data-hotkey-search placeholder="ID, имя или @username… (нажми /)"></label>
+      <select name="s" aria-label="Сортировка">{sort_opts}</select>
+      <input type="hidden" name="f" value="{tpl.esc(flt)}">
       <button class="btn small" type="submit">Найти</button>
-      {f'<a class="btn ghost small" href="/admin/users">Сбросить</a>' if q else ''}
+      <a class="btn ghost small" href="{tpl.esc('/admin/users/export?' + urlencode({k: v for k, v in (('q', q), ('f', flt), ('s', sort)) if v}))}">{tpl.icon("download", "sm")} CSV</a>
+    </form>
+    <div class="chips mb-2">{chips}</div>"""
+    rows = []
+    for uid in chunk:
+        seen = last.get(str(uid), 0)
+        fs = first.get(str(uid), 0)
+        rows.append([
+            f'<input type="checkbox" name="uid" value="{uid}" aria-label="Выбрать {uid}" data-bulk>',
+            _user_cell(uid), _status_cell(uid),
+            f'<span data-v="{_dl_total(uid)}">{tpl.fmt_num(_dl_total(uid))}</span>',
+            tpl.time_tag(fs, "%d.%m.%Y") if fs else "—",
+            f'<span data-v="{int(seen or 0)}">{tpl.time_tag(seen) if seen else "—"}</span>',
+        ])
+    table = tpl.table(["", "Пользователь", "Статус", "Загрузок", "Первый визит", "Последний визит"], rows,
+                      "Никого не нашлось — попробуй другой фильтр или запрос", sortable=True, num=(3,))
+    pager = ""
+    if pages > 1:
+        prev = f'<a class="btn ghost small" href="{tpl.esc(link(page=page - 1))}">← Назад</a>' if page > 1 else "<span></span>"
+        nxt = f'<a class="btn ghost small" href="{tpl.esc(link(page=page + 1))}">Вперёд →</a>' if page < pages else "<span></span>"
+        pager = f'<div class="pager">{prev}<span>Стр. {page} из {pages} · найдено {tpl.fmt_num(total)}</span>{nxt}</div>'
+    else:
+        pager = f'<div class="pager"><span></span><span>Найдено: {tpl.fmt_num(total)}</span><span></span></div>'
+    plan_opts = "".join(f'<option value="{v}">{l}</option>' for v, l in PREMIUM_PLANS_DAYS)
+    dur_opts = "".join(f'<option value="{v}">{l}</option>' for v, l in BAN_DURATIONS)
+    reason_opts = "".join(f'<option>{tpl.esc(r)}</option>' for r in BAN_REASONS)
+    bulk = f"""
+    <form method="post" action="/admin/users/bulk" id="bulk-form" class="bulk-bar" data-confirm="Применить действие к выбранным пользователям?" data-confirm-ok="Применить">
+      {tpl.csrf_input(csrf)}<input type="hidden" name="back" value="{tpl.esc(link())}">
+      <div class="row between"><b><span data-bulk-count>0</span> выбрано</b>
+        <label class="check mb-0"><input type="checkbox" data-bulk-all> выбрать всех на странице</label></div>
+      <div class="bulk-grid">
+        <div class="bulk-card"><h4>💎 Premium</h4><select name="plan">{plan_opts}</select>
+          <div class="row"><button class="btn small" name="action" value="premium" type="submit">Выдать</button>
+          <button class="btn ghost small" name="action" value="unpremium" type="submit">Снять</button></div></div>
+        <div class="bulk-card"><h4>🚫 Бан</h4><select name="hours">{dur_opts}</select><select name="reason_preset">{reason_opts}</select>
+          <div class="row"><button class="btn danger small" name="action" value="ban" type="submit">Забанить</button>
+          <button class="btn ghost small" name="action" value="unban" type="submit">Разбанить</button></div></div>
+        <div class="bulk-card"><h4>✉️ Сообщение</h4><textarea name="text" maxlength="3000" class="short" placeholder="Текст (обычный)…"></textarea>
+          <button class="btn small" name="action" value="message" type="submit">Отправить</button></div>
+      </div>
+      <label class="check"><input type="checkbox" name="notify" value="1" checked> Сообщить пользователям о бане / Premium</label>
     </form>"""
-    prev_link = f'<a class="btn ghost small" href="/admin/users?page={page - 1}&q={tpl.esc(q)}">← Назад</a>' if page > 1 else ""
-    next_link = f'<a class="btn ghost small" href="/admin/users?page={page + 1}&q={tpl.esc(q)}">Вперёд →</a>' if start + PAGE_SIZE < total else ""
-    table = tpl.table(["ID", "Имя", "Статус", "Последний визит"], rows, "Пользователи не найдены")
-    pager = f'<div class="pager">{prev_link}<span>Стр. {page} · всего {tpl.fmt_num(total)}</span>{next_link}</div>'
-    body = tpl.panel("Пользователи", search + table + pager)
-    flash, kind = _flash(request)
-    return aioweb.Response(
-        text=tpl.admin_layout("Пользователи", body, admin=rec, csrf=csrf, active="users",
-                              flash=flash, flash_kind=kind),
-        content_type="text/html",
-    )
+    table_form = f'<div class="bulk-wrap">{table}</div>'
+    body = cards + tpl.panel("Пользователи", toolbar + table_form + pager) + tpl.panel("Действия с выбранными", bulk,
+                                                                                         sub="отметь галочками в таблице")
+    return _respond(request, rec, csrf, "Пользователи", body, "users")
+
+
+async def users_export(request: aioweb.Request) -> aioweb.Response:
+    auth, err = _guard(request, "users")
+    if err:
+        return err
+    ids = _filtered_users(request.query.get("q", "").strip()[:64], request.query.get("f", "all"), request.query.get("s", "seen"))
+    last = store.data.get("last_seen", {}) or {}
+    first = store.data.get("first_seen", {}) or {}
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\r\n")
+    w.writerow(["id", "username", "name", "premium_until", "banned_until", "downloads", "first_seen", "last_seen"])
+    for uid in ids:
+        ban = store.get_ban(uid)
+        w.writerow([uid, _csv_log_cell(_user_username(uid)), _csv_log_cell(store.get_user_label(uid)),
+                    tpl.fmt_ts(store.premium_until(uid)) if store.is_premium(uid) else "",
+                    tpl.fmt_ts(ban.get("until")) if ban else "", _dl_total(uid),
+                    tpl.fmt_ts(first.get(str(uid))) if first.get(str(uid)) else "",
+                    tpl.fmt_ts(last.get(str(uid))) if last.get(str(uid)) else ""])
+    return aioweb.Response(text="\ufeff" + out.getvalue(), content_type="text/csv",
+                           headers={"Content-Disposition": 'attachment; filename="tiksaves-users.csv"'})
+
+
+async def users_bulk(request: aioweb.Request) -> aioweb.Response:
+    auth, err = _guard(request, "users")
+    if err:
+        return err
+    rec, csrf = auth  # type: ignore[misc]
+    form = await request.post()
+    back = str(form.get("back") or "/admin/users")
+    if not back.startswith("/admin/users") or "//" in back:
+        back = "/admin/users"
+    if not _csrf_ok(request, csrf, form):
+        return _redirect(back, "Сессия устарела, повторите.", "err")
+    ids = [_parse_int(v, 0, 0) for v in form.getall("uid", [])][:200]
+    ids = [u for u in ids if u]
+    if not ids:
+        return _redirect(back, "Никого не выбрано — отметь пользователей галочками.", "err")
+    action = str(form.get("action") or "")
+    actor = rec.get("username") or "web"
+    notify = bool(form.get("notify"))
+    done = skipped = notified = 0
+    if action == "premium":
+        days = _parse_int(form.get("plan"), 30, 1, 3650)
+        for uid in ids:
+            until = store.grant_premium(uid, days)
+            done += 1
+            if notify and await _notify_user(request, uid, PREMIUM_NOTICE, until=tpl.fmt_ts(until)):
+                notified += 1
+        store.web_audit_append(actor, "premium_grant", f"{done} чел. на {days} дн. (список пользователей)")
+        msg = f"Premium выдан: {done} чел. на {days} дн." + (f", уведомлено: {notified}" if notified else "")
+    elif action == "unpremium":
+        done = sum(1 for u in ids if store.revoke_premium(u))
+        store.web_audit_append(actor, "premium_revoke", f"{done} чел. (список пользователей)")
+        msg = f"Premium снят: {done} чел."
+    elif action == "ban":
+        hours = _parse_int(form.get("hours"), 24, 1, 87600)
+        reason = str(form.get("reason_preset") or "Нарушение правил")[:200]
+        until = int(time.time()) + hours * 3600
+        for uid in ids:
+            if is_admin(uid):
+                skipped += 1
+                continue
+            store.set_ban(uid, until, reason, 0)
+            done += 1
+            if notify and await _notify_user(request, uid, BAN_NOTICE, until=tpl.fmt_ts(until), reason=html.escape(reason)):
+                notified += 1
+        store.web_audit_append(actor, "ban", f"{done} чел., {hours} ч, причина: {reason} (список пользователей)")
+        msg = f"Забанено: {done}" + (f", администраторов пропущено: {skipped}" if skipped else "") + (f", уведомлено: {notified}" if notified else "")
+    elif action == "unban":
+        done = sum(1 for u in ids if store.unban(u))
+        store.web_audit_append(actor, "unban", f"{done} чел. (список пользователей)")
+        msg = f"Разбанено: {done}"
+    elif action == "message":
+        text = str(form.get("text") or "").strip()[:3000]
+        bot = request.app.get("bot")
+        if not text:
+            return _redirect(back, "Пустое сообщение.", "err")
+        if bot is None:
+            return _redirect(back, "Бот ещё не готов.", "err")
+        failed = 0
+        for uid in ids[:50]:
+            try:
+                await bot.send_message(uid, text, parse_mode=None)
+                done += 1
+            except Exception:  # noqa: BLE001
+                failed += 1
+            await asyncio.sleep(0.05)
+        store.web_audit_append(actor, "message", f"{done} чел. (список пользователей)")
+        msg = f"Отправлено: {done}" + (f", не доставлено: {failed}" if failed else "") + (" (лимит 50 за раз)" if len(ids) > 50 else "")
+    else:
+        return _redirect(back, "Неизвестное действие.", "err")
+    return _redirect(back, msg, "ok" if done else "err")
 
 
 def _find_user(uid: int) -> Optional[int]:
@@ -365,80 +586,78 @@ async def user_detail(request: aioweb.Request) -> aioweb.Response:
     if not _find_user(uid):
         return _redirect("/admin/users", "Пользователь не найден.", "err")
 
-    label = store.get_user_label(uid)
+    label = store.get_user_label(uid) or str(uid)
+    uname = _user_username(uid)
     prem_until = store.premium_until(uid)
     ban = store.get_ban(uid)
-    us = (store.data.get("user_stats", {}) or {}).get("downloads", {}).get(str(uid), {}) or {}
-    info = (store.data.get("users_info", {}) or {}).get(str(uid), {}) or {}
+    us = ((store.data.get("user_stats", {}) or {}).get("downloads", {}) or {}).get(str(uid), {}) or {}
     first_seen = (store.data.get("first_seen", {}) or {}).get(str(uid), 0)
     last_seen = (store.data.get("last_seen", {}) or {}).get(str(uid), 0)
+    from i18n import get_lang
+    ini = (label.lstrip("@")[:1] or "?").upper()
 
-    prof_rows = [
-        ["ID", tpl.esc(uid)],
-        ["Имя", tpl.esc(label)],
-        ["Username", "@" + tpl.esc(info.get("username")) if info.get("username") else "—"],
-        ["Первый визит", tpl.fmt_ts(first_seen)],
-        ["Последний визит", tpl.fmt_ts(last_seen)],
-        ["Premium до", tpl.fmt_ts(prem_until) if prem_until else "—"],
-        ["Бан", (f'{tpl.badge("активен", "bad")} до {tpl.fmt_ts(ban.get("until"))} · {tpl.esc(ban.get("reason"))}'
-                 if ban else tpl.badge("нет", "ok"))],
-        ["Скачано видео", tpl.fmt_num(us.get("video_ops", 0))],
-        ["Скачано фото", tpl.fmt_num(us.get("photo_ops", 0))],
-        ["Отправлено файлов", tpl.fmt_num(int(us.get("video_sent", 0)) + int(us.get("photos_sent", 0)))],
+    hero = (f'<div class="hero-ev"><span class="avatar big" aria-hidden="true">{tpl.esc(ini)}</span><div class="grow">'
+            f'<h2>{tpl.esc(label)}</h2><div class="row">{_status_cell(uid)} <span class="mono dim">{uid}</span>'
+            f'{(" <a href=\"https://t.me/" + tpl.esc(uname) + "\" target=\"_blank\" rel=\"noopener noreferrer\">@" + tpl.esc(uname) + "</a>") if uname else ""}'
+            f' <button class="copy" type="button" data-copy="{uid}" aria-label="Копировать ID">{tpl.icon("copy", "sm")}</button></div></div>'
+            f'<div class="row"><a class="btn ghost small" href="/admin/logs?q={uid}">События в журнале →</a></div></div>')
+    cards = tpl.kpi_grid([
+        tpl.kpi_card("Видео", us.get("video_ops", 0), icon_name="download"),
+        tpl.kpi_card("Фото", us.get("photo_ops", 0)),
+        tpl.kpi_card("Отправлено файлов", int(us.get("video_sent", 0) or 0) + int(us.get("photos_sent", 0) or 0)),
+        tpl.kpi_card("Язык", get_lang(uid)),
+    ])
+    info_rows = [
+        ("Первый визит", tpl.time_tag(first_seen) if first_seen else "—"),
+        ("Последний визит", tpl.time_tag(last_seen) if last_seen else "—"),
+        ("Premium до", f"{tpl.esc(tpl.fmt_ts(prem_until))} <span class='dim'>· осталось {tpl.esc(_left(prem_until))}</span>" if store.is_premium(uid) else "—"),
+        ("Бан", (f'{tpl.badge("активен", "bad")} до {tpl.esc(tpl.fmt_ts(ban.get("until")))} · осталось {tpl.esc(_left(int(ban.get("until", 0))))}'
+                 f' · {tpl.esc(ban.get("reason"))}') if ban else tpl.badge("нет", "ok")),
     ]
-    history = store.get_history(uid)[-30:][::-1]
-    hist_rows = [[tpl.fmt_ts(h.get("ts")), tpl.esc(h.get("s")), tpl.esc(h.get("k")), tpl.esc(h.get("u"))] for h in history]
+    profile = tpl.panel("Профиль", _kv(info_rows))
 
-    ban_form = f"""
-    <form method="post" action="/admin/users/{uid}" class="row end">
-      {tpl.csrf_input(csrf)}<input type="hidden" name="action" value="ban">
-      <div class="field mb-0"><label>Дней бана</label>
-        <input name="days" type="number" min="1" max="3650" value="1" class="w-120"></div>
-      <div class="field mb-0 grow"><label>Причина</label>
-        <input name="reason" type="text" maxlength="200" value="Нарушение правил"></div>
-      <button class="btn danger small" type="submit">Забанить</button>
-    </form>"""
-    unban_form = f"""
-    <form method="post" action="/admin/users/{uid}" class="inline">
-      {tpl.csrf_input(csrf)}<input type="hidden" name="action" value="unban">
-      <button class="btn ghost small" type="submit">Разбанить</button>
-    </form>"""
-    prem_form = f"""
-    <form method="post" action="/admin/users/{uid}" class="row end">
-      {tpl.csrf_input(csrf)}<input type="hidden" name="action" value="grant_premium">
-      <div class="field mb-0"><label>Дней Premium</label>
-        <input name="days" type="number" min="1" max="3650" value="30" class="w-120"></div>
-      <button class="btn small" type="submit">Выдать Premium</button>
-    </form>"""
-    msg_form = f"""
-    <form method="post" action="/admin/users/{uid}">
-      {tpl.csrf_input(csrf)}<input type="hidden" name="action" value="message">
-      <div class="field"><label>Сообщение пользователю (обычный текст)</label>
-        <textarea name="text" maxlength="3000" required placeholder="Текст сообщения…"></textarea></div>
-      <button class="btn small" type="submit">Отправить</button>
-    </form>"""
-    ban_action = (
-        unban_form if ban else
-        '<p class="muted">Администраторов нельзя блокировать через панель.</p>'
-        if is_admin(uid) else ban_form
-    )
-    actions = tpl.panel("Действия", f"""
-      <div class="grid cols-3">
-        <div><h3>Бан</h3>{ban_action}</div>
-        <div><h3>Premium</h3>{prem_form}
-          {f'<form method="post" action="/admin/users/{uid}" class="mt-1">{tpl.csrf_input(csrf)}<input type="hidden" name="action" value="revoke_premium"><button class="btn ghost small" type="submit">Снять Premium</button></form>' if prem_until else ''}
-        </div>
-        <div><h3>Сообщение</h3>{msg_form}</div>
-      </div>""")
-    body = tpl.panel("Профиль", tpl.table(["Поле", "Значение"], prof_rows))
-    body += actions
-    body += tpl.panel("История скачиваний", tpl.table(["Время", "Источник", "Тип", "Ссылка"], hist_rows, "История пуста"))
-    flash, kind = _flash(request)
-    return aioweb.Response(
-        text=tpl.admin_layout(f"Пользователь {uid}", body, admin=rec, csrf=csrf, active="users",
-                              flash=flash, flash_kind=kind),
-        content_type="text/html",
-    )
+    plan_opts = "".join(f'<option value="{v}"{" selected" if v == "30" else ""}>{l}</option>' for v, l in PREMIUM_PLANS_DAYS)
+    dur_opts = "".join(f'<option value="{v}"{" selected" if v == "24" else ""}>{l}</option>' for v, l in BAN_DURATIONS)
+    reason_opts = "".join(f'<option>{tpl.esc(r)}</option>' for r in BAN_REASONS)
+    notify = '<label class="check"><input type="checkbox" name="notify" value="1" checked> Сообщить пользователю</label>'
+    if ban:
+        ext = "".join(f'<button class="btn ghost small" name="extend" value="{h}" type="submit">+{t}</button>' for h, t in (("24", "1д"), ("168", "7д"), ("720", "30д")))
+        ban_block = (f'<form method="post" action="/admin/users/{uid}" class="row">{tpl.csrf_input(csrf)}<input type="hidden" name="action" value="extend_ban">{ext}</form>'
+                     f'<form method="post" action="/admin/users/{uid}" class="mt-1">{tpl.csrf_input(csrf)}<input type="hidden" name="action" value="unban">'
+                     f'<button class="btn small" type="submit">Разбанить</button></form>')
+    elif is_admin(uid):
+        ban_block = '<p class="muted">Администраторов нельзя блокировать через панель.</p>'
+    else:
+        ban_block = (f'<form method="post" action="/admin/users/{uid}" data-confirm="Забанить пользователя?" data-confirm-ok="Забанить">'
+                     f'{tpl.csrf_input(csrf)}<input type="hidden" name="action" value="ban">'
+                     f'<div class="field"><label>Срок</label><select name="hours">{dur_opts}</select></div>'
+                     f'<div class="field"><label>Причина</label><select name="reason_preset">{reason_opts}</select></div>'
+                     f'<div class="field"><label>Своя причина</label><input name="reason" type="text" maxlength="200"></div>{notify}'
+                     f'<button class="btn danger small" type="submit">Забанить</button></form>')
+    ext_p = "".join(f'<button class="btn ghost small" name="days" value="{d}" type="submit">+{d}д</button>' for d in (7, 30, 90))
+    prem_block = (f'<form method="post" action="/admin/users/{uid}">{tpl.csrf_input(csrf)}<input type="hidden" name="action" value="grant_premium">'
+                  f'<div class="field"><label>Срок</label><select name="days">{plan_opts}</select></div>{notify}'
+                  f'<button class="btn small" type="submit">Выдать Premium</button></form>')
+    if store.is_premium(uid):
+        prem_block += (f'<form method="post" action="/admin/users/{uid}" class="row mt-1">{tpl.csrf_input(csrf)}<input type="hidden" name="action" value="grant_premium">{ext_p}</form>'
+                       f'<form method="post" action="/admin/users/{uid}" class="mt-1" data-confirm="Снять Premium?" data-confirm-ok="Снять">{tpl.csrf_input(csrf)}'
+                       f'<input type="hidden" name="action" value="revoke_premium"><button class="btn ghost small" type="submit">Снять Premium</button></form>')
+    msg_block = (f'<form method="post" action="/admin/users/{uid}">{tpl.csrf_input(csrf)}<input type="hidden" name="action" value="message">'
+                 f'<div class="field"><label>Сообщение (обычный текст)</label><textarea name="text" maxlength="3000" required class="short" placeholder="Текст сообщения…"></textarea></div>'
+                 f'<button class="btn small" type="submit">Отправить</button></form>')
+    actions = tpl.panel("Действия", f'<div class="grid g3"><div><h3 class="mb-1">🚫 Бан</h3>{ban_block}</div>'
+                                    f'<div><h3 class="mb-1">💎 Premium</h3>{prem_block}</div><div><h3 class="mb-1">✉️ Сообщение</h3>{msg_block}</div></div>')
+
+    history = store.get_history(uid)[-30:][::-1]
+    hist_rows = [[tpl.esc(tpl.fmt_ts(h.get("ts"))), tpl.esc(h.get("s")), tpl.esc(h.get("k")),
+                  f'<a href="{tpl.esc(h.get("u"))}" target="_blank" rel="noopener noreferrer" class="mono">{tpl.esc(_short_url(str(h.get("u") or "")))}</a>' if h.get("u") else "—"]
+                 for h in history]
+    recs, _fe = _log_records(limit_bot=6000, limit_web=0, with_file=False)
+    mine = [r for r in recs if str(uid) in r.get("detail", "") and r["category"] not in ("userstats",)][:12]
+    body = (tpl.panel("", hero) .replace('<div class="panel-head"><h2></h2></div>', "") + cards
+            + '<div class="grid g-main">' + profile + tpl.panel("Последние события", _feed_html(mine, "В журнале про него ничего нет")) + "</div>"
+            + actions + tpl.panel("История скачиваний", tpl.table(["Время", "Источник", "Тип", "Ссылка"], hist_rows, "История пуста"), flat=True))
+    return _respond(request, rec, csrf, f"Пользователь {uid}", body, "users", subtitle=f"{label}")
 
 
 async def user_action(request: aioweb.Request) -> aioweb.Response:
@@ -448,73 +667,165 @@ async def user_action(request: aioweb.Request) -> aioweb.Response:
     rec, csrf = auth  # type: ignore[misc]
     uid = _parse_int(request.match_info.get("uid"), 0, 0)
     form = await request.post()
+    back = f"/admin/users/{uid}"
     if not _csrf_ok(request, csrf, form):
-        return _redirect(f"/admin/users/{uid}", "Сессия устарела, повторите.", "err")
+        return _redirect(back, "Сессия устарела, повторите.", "err")
     action = str(form.get("action") or "")
     actor = rec.get("username") or "web"
+    notify = bool(form.get("notify"))
 
     if action == "ban":
         if is_admin(uid):
-            return _redirect(f"/admin/users/{uid}", "Нельзя забанить администратора.", "err")
-        days = _parse_int(form.get("days"), 1, 1, 3650)
-        reason = str(form.get("reason") or "Нарушение правил").strip()[:200]
-        store.set_ban(uid, int(time.time()) + days * 86400, reason, 0)
-        store.web_audit_append(actor, "ban", f"uid={uid} days={days} reason={reason}")
-        return _redirect(f"/admin/users/{uid}", f"Пользователь {uid} забанен на {days} дн.")
+            return _redirect(back, "Нельзя забанить администратора.", "err")
+        hours = _parse_int(form.get("hours"), 24, 1, 87600)
+        reason = (str(form.get("reason") or "").strip() or str(form.get("reason_preset") or "Нарушение правил"))[:200]
+        until = int(time.time()) + hours * 3600
+        store.set_ban(uid, until, reason, 0)
+        store.web_audit_append(actor, "ban", f"uid={uid} {hours} ч, причина: {reason}")
+        sent = notify and await _notify_user(request, uid, BAN_NOTICE, until=tpl.fmt_ts(until), reason=html.escape(reason))
+        return _redirect(back, f"Пользователь {uid} забанен на {_left(until)}." + (" Уведомление отправлено." if sent else ""))
+    if action == "extend_ban":
+        cur = store.get_ban(uid)
+        if not cur:
+            return _redirect(back, "Бан не найден.", "err")
+        add = _parse_int(form.get("extend"), 24, 1, 87600)
+        store.set_ban(uid, int(cur.get("until", 0)) + add * 3600, str(cur.get("reason", "")), int(cur.get("by", 0)))
+        store.web_audit_append(actor, "ban", f"uid={uid} продлён на {add} ч")
+        return _redirect(back, "Бан продлён.")
     if action == "unban":
         store.unban(uid)
         store.web_audit_append(actor, "unban", f"uid={uid}")
-        return _redirect(f"/admin/users/{uid}", "Бан снят.")
+        return _redirect(back, "Бан снят.")
     if action == "grant_premium":
         days = _parse_int(form.get("days"), 30, 1, 3650)
-        store.grant_premium(uid, days)
+        until = store.grant_premium(uid, days)
         store.web_audit_append(actor, "premium_grant", f"uid={uid} days={days}")
-        return _redirect(f"/admin/users/{uid}", f"Premium продлён на {days} дн.")
+        sent = notify and await _notify_user(request, uid, PREMIUM_NOTICE, until=tpl.fmt_ts(until))
+        return _redirect(back, f"Premium выдан на {days} дн. (до {tpl.fmt_ts(until)})." + (" Уведомление отправлено." if sent else ""))
     if action == "revoke_premium":
         store.revoke_premium(uid)
         store.web_audit_append(actor, "premium_revoke", f"uid={uid}")
-        return _redirect(f"/admin/users/{uid}", "Premium снят.")
+        return _redirect(back, "Premium снят.")
     if action == "message":
         text = str(form.get("text") or "").strip()[:3000]
         bot = request.app.get("bot")
         if not text:
-            return _redirect(f"/admin/users/{uid}", "Пустое сообщение.", "err")
+            return _redirect(back, "Пустое сообщение.", "err")
         if bot is None:
-            return _redirect(f"/admin/users/{uid}", "Бот ещё не готов.", "err")
+            return _redirect(back, "Бот ещё не готов.", "err")
         try:
             await bot.send_message(uid, text, parse_mode=None)
         except Exception as e:
             log.info("web: message to %s failed: %s", uid, e)
-            return _redirect(f"/admin/users/{uid}", "Не удалось отправить: пользователь мог заблокировать бота.", "err")
+            return _redirect(back, "Не удалось отправить: пользователь мог заблокировать бота.", "err")
         store.web_audit_append(actor, "message", f"uid={uid}")
-        return _redirect(f"/admin/users/{uid}", "Сообщение отправлено.")
-    return _redirect(f"/admin/users/{uid}", "Неизвестное действие.", "err")
+        return _redirect(back, "Сообщение отправлено.")
+    return _redirect(back, "Неизвестное действие.", "err")
 
 
 # ------------------------------------------------------------------ bans
+def _left(ts: int) -> str:
+    """Сколько осталось до момента ts: «3 д 4 ч», «5 ч 10 мин», «меньше минуты»."""
+    sec = int(ts) - int(time.time())
+    if sec <= 0:
+        return "истёк"
+    d, rem = divmod(sec, 86400)
+    h, rem = divmod(rem, 3600)
+    m = rem // 60
+    if d >= 365:
+        return f"{d // 365} г {d % 365 // 30} мес"
+    if d:
+        return f"{d} д {h} ч"
+    if h:
+        return f"{h} ч {m} мин"
+    return f"{m} мин" if m else "меньше минуты"
+
+
+def _parse_ids(raw: Any, limit: int = 200) -> List[int]:
+    """Telegram ID из произвольного текста: через пробел, запятую, перенос строки."""
+    seen: Dict[int, None] = {}
+    for m in re.finditer(r"\d{5,15}", str(raw or "")):
+        seen.setdefault(int(m.group(0)), None)
+        if len(seen) >= limit:
+            break
+    return list(seen)
+
+
+async def _notify_user(request: aioweb.Request, uid: int, key: str, **kw: Any) -> bool:
+    bot = request.app.get("bot")
+    if bot is None:
+        return False
+    try:
+        from i18n import tr
+        await bot.send_message(uid, tr(uid, key, **kw), parse_mode="HTML")
+        return True
+    except Exception as exc:  # noqa: BLE001
+        log.info("web: notify %s failed: %s", uid, exc)
+        return False
+
+
+BAN_NOTICE = "🚫 Доступ к боту ограничен до {until}.\nПричина: {reason}"
+PREMIUM_NOTICE = "💎 Тебе выдан Premium до {until}. Спасибо, что ты с нами!"
+BAN_DURATIONS = (("1", "1 час"), ("24", "1 день"), ("72", "3 дня"), ("168", "7 дней"), ("720", "30 дней"), ("87600", "Навсегда"))
+BAN_REASONS = ("Нарушение правил", "Спам / флуд", "Злоупотребление ботом", "Мошенничество", "Запрещённый контент", "По просьбе пользователя")
+PREMIUM_PLANS_DAYS = (("7", "7 дней"), ("30", "30 дней"), ("90", "90 дней"), ("180", "180 дней"), ("365", "1 год"))
+
+
 async def bans(request: aioweb.Request) -> aioweb.Response:
     auth, err = _guard(request, "bans")
     if err:
         return err
     rec, csrf = auth  # type: ignore[misc]
+    now = int(time.time())
+    bans_list = store.list_bans()
+    soon = sum(1 for _u, until, _r, _b in bans_list if until - now < 86400)
+    forever = sum(1 for _u, until, _r, _b in bans_list if until - now > 5 * 365 * 86400)
+    cards = tpl.kpi_grid([
+        tpl.kpi_card("Активных банов", len(bans_list), icon_name="bans", tone=("bad" if bans_list else "")),
+        tpl.kpi_card("Снимутся за сутки", soon, foot="истекают < 24 ч"),
+        tpl.kpi_card("Бессрочные", forever, foot="больше 5 лет"),
+        tpl.kpi_card("Всего пользователей", store.get_users_count(), icon_name="users"),
+    ])
+    dur_opts = "".join(f'<option value="{v}"{" selected" if v == "24" else ""}>{l}</option>' for v, l in BAN_DURATIONS)
+    reason_opts = "".join(f'<option>{tpl.esc(r)}</option>' for r in BAN_REASONS)
+    form = f"""
+    <form method="post" action="/admin/bans" data-confirm="Забанить выбранных пользователей?" data-confirm-ok="Забанить">
+      {tpl.csrf_input(csrf)}<input type="hidden" name="action" value="ban">
+      <div class="field"><label for="ids">Telegram ID (можно несколько — через пробел, запятую или с новой строки)</label>
+        <textarea id="ids" name="ids" required class="short" placeholder="123456789&#10;987654321"></textarea></div>
+      <div class="grid g3">
+        <div class="field"><label for="dur">Срок</label><select id="dur" name="hours">{dur_opts}</select></div>
+        <div class="field"><label for="rs">Причина</label><select id="rs" name="reason_preset">{reason_opts}</select></div>
+        <div class="field"><label for="rc">Своя причина (вместо списка)</label><input id="rc" name="reason" type="text" maxlength="200"></div>
+      </div>
+      <label class="check"><input type="checkbox" name="notify" value="1" checked> Сообщить пользователю о блокировке</label>
+      <div class="row mt-1"><button class="btn danger" type="submit">Забанить</button></div>
+    </form>"""
     rows = []
-    for uid, until, reason, by in store.list_bans():
+    for uid, until, reason, by in bans_list:
+        label = store.get_user_label(uid) or str(uid)
+        left = _left(until)
+        extend = "".join(
+            f'<button class="btn ghost small" type="submit" name="extend" value="{h}">+{t}</button>'
+            for h, t in (("24", "1д"), ("168", "7д"), ("720", "30д")))
         rows.append([
-            f'<a href="/admin/users/{uid}">{uid}</a>',
-            tpl.fmt_ts(until),
-            tpl.esc(reason),
-            tpl.esc(by),
-            f'<form method="post" action="/admin/bans" class="inline">{tpl.csrf_input(csrf)}'
-            f'<input type="hidden" name="uid" value="{uid}">'
-            f'<button class="btn ghost small" type="submit">Разбанить</button></form>',
+            f'<input type="checkbox" name="uid" value="{uid}" form="bulk" aria-label="Выбрать {uid}">',
+            f'<a href="/admin/users/{uid}">{tpl.esc(label)}</a><div class="dim small mono">{uid}</div>',
+            f'<span data-v="{until}">{tpl.esc(left)}</span><div class="dim small">{tpl.esc(tpl.fmt_ts(until))}</div>',
+            tpl.esc(reason or "—"),
+            tpl.esc("панель/админ" if not by else str(by)),
+            f'<form method="post" action="/admin/bans" class="inline row">{tpl.csrf_input(csrf)}<input type="hidden" name="uid" value="{uid}">'
+            f'<input type="hidden" name="action" value="extend">{extend}'
+            f'<button class="btn ghost small" type="submit" name="action" value="unban">Разбанить</button></form>',
         ])
-    body = tpl.panel("Активные баны", tpl.table(["ID", "До", "Причина", "Кем", ""], rows, "Банов нет"))
-    flash, kind = _flash(request)
-    return aioweb.Response(
-        text=tpl.admin_layout("Баны", body, admin=rec, csrf=csrf, active="bans",
-                              flash=flash, flash_kind=kind),
-        content_type="text/html",
-    )
+    table = tpl.table(["", "Пользователь", "Осталось", "Причина", "Кем", ""], rows, "Банов нет", sortable=True)
+    bulk = (f'<form id="bulk" method="post" action="/admin/bans" class="row mb-2" data-confirm="Снять бан у выбранных?" data-confirm-ok="Разбанить">'
+            f'{tpl.csrf_input(csrf)}<input type="hidden" name="action" value="unban_many">'
+            f'<div class="search-box grow">{tpl.icon("search", "sm")}<input type="search" data-filter="#bans-table" data-hotkey-search placeholder="Найти по имени, ID или причине…"></div>'
+            f'<button class="btn ghost small" type="submit">Разбанить выбранных</button></form>')
+    body = (cards + tpl.panel("Забанить", form)
+            + tpl.panel("Активные баны", bulk + f'<div id="bans-table">{table}</div>', flat=False))
+    return _respond(request, rec, csrf, "Баны", body, "bans")
 
 
 async def bans_post(request: aioweb.Request) -> aioweb.Response:
@@ -525,46 +836,99 @@ async def bans_post(request: aioweb.Request) -> aioweb.Response:
     form = await request.post()
     if not _csrf_ok(request, csrf, form):
         return _redirect("/admin/bans", "Сессия устарела, повторите.", "err")
+    actor = rec.get("username") or "web"
+    action = str(form.get("action") or "unban")
+
+    if action == "ban":
+        ids = _parse_ids(form.get("ids"))
+        if not ids:
+            return _redirect("/admin/bans", "Укажи хотя бы один Telegram ID.", "err")
+        hours = _parse_int(form.get("hours"), 24, 1, 87600)
+        reason = (str(form.get("reason") or "").strip() or str(form.get("reason_preset") or "Нарушение правил"))[:200]
+        until = int(time.time()) + hours * 3600
+        done, skipped, notified = 0, 0, 0
+        for uid in ids:
+            if is_admin(uid):
+                skipped += 1
+                continue
+            store.set_ban(uid, until, reason, 0)
+            done += 1
+            if form.get("notify") and await _notify_user(request, uid, BAN_NOTICE, until=tpl.fmt_ts(until), reason=html.escape(reason)):
+                notified += 1
+        store.web_audit_append(actor, "ban", f"{done} чел., {hours} ч, причина: {reason}; ids={','.join(map(str, ids[:20]))}")
+        msg = f"Забанено: {done}" + (f", администраторов пропущено: {skipped}" if skipped else "") + (f", уведомлено: {notified}" if notified else "")
+        return _redirect("/admin/bans", msg, "ok" if done else "err")
+
+    if action == "extend":
+        uid = _parse_int(form.get("uid"), 0, 0)
+        add = _parse_int(form.get("extend"), 24, 1, 87600)
+        cur = store.get_ban(uid)
+        if not cur:
+            return _redirect("/admin/bans", "Бан не найден.", "err")
+        store.set_ban(uid, int(cur.get("until", 0)) + add * 3600, str(cur.get("reason", "")), int(cur.get("by", 0)))
+        store.web_audit_append(actor, "ban", f"uid={uid} продлён на {add} ч")
+        return _redirect("/admin/bans", f"Бан продлён на {add // 24 or 1} дн.")
+
+    if action == "unban_many":
+        ids = [_parse_int(v, 0, 0) for v in form.getall("uid", [])]
+        n = sum(1 for u in ids if u and store.unban(u))
+        store.web_audit_append(actor, "unban", f"{n} чел.")
+        return _redirect("/admin/bans", f"Разбанено: {n}" if n else "Никого не выбрано.", "ok" if n else "err")
+
     uid = _parse_int(form.get("uid"), 0, 0)
     if uid and store.unban(uid):
-        store.web_audit_append(rec.get("username") or "web", "unban", f"uid={uid}")
+        store.web_audit_append(actor, "unban", f"uid={uid}")
         return _redirect("/admin/bans", "Бан снят.")
     return _redirect("/admin/bans", "Бан не найден.", "err")
 
 
-# ------------------------------------------------------------------ premium
 async def premium(request: aioweb.Request) -> aioweb.Response:
     auth, err = _guard(request, "premium")
     if err:
         return err
     rec, csrf = auth  # type: ignore[misc]
-    rows = []
-    for uid in store.premium_active_ids():
-        rows.append([
-            f'<a href="/admin/users/{uid}">{uid}</a>',
-            tpl.esc(store.get_user_label(uid)),
-            tpl.fmt_ts(store.premium_until(uid)),
-            f'<form method="post" action="/admin/premium" class="inline">{tpl.csrf_input(csrf)}'
-            f'<input type="hidden" name="uid" value="{uid}"><input type="hidden" name="action" value="revoke">'
-            f'<button class="btn ghost small" type="submit">Снять</button></form>',
-        ])
+    now = int(time.time())
+    active = sorted(store.premium_active_ids(), key=lambda u: store.premium_until(u))
+    soon = [u for u in active if store.premium_until(u) - now < 7 * 86400]
+    total_users = max(1, store.get_users_count())
+    cards = tpl.kpi_grid([
+        tpl.kpi_card("Активных Premium", len(active), icon_name="premium", tone="gold"),
+        tpl.kpi_card("Истекают за 7 дней", len(soon), foot="можно напомнить продлить"),
+        tpl.kpi_card("Доля Premium", f"{len(active) / total_users * 100:.1f}%", foot=f"из {tpl.fmt_num(total_users)}"),
+        tpl.kpi_card("Всего подписок выдано", len(store.data.get("premium", {}) or {}), foot="включая истёкшие"),
+    ])
+    plan_opts = "".join(f'<option value="{v}"{" selected" if v == "30" else ""}>{l}</option>' for v, l in PREMIUM_PLANS_DAYS)
     grant = f"""
-    <form method="post" action="/admin/premium" class="row end mb-2">
+    <form method="post" action="/admin/premium" data-confirm="Выдать Premium выбранным пользователям?" data-confirm-ok="Выдать">
       {tpl.csrf_input(csrf)}<input type="hidden" name="action" value="grant">
-      <div class="field mb-0"><label>Telegram ID</label>
-        <input name="uid" type="number" min="1" required class="w-190"></div>
-      <div class="field mb-0"><label>Дней</label>
-        <input name="days" type="number" min="1" max="3650" value="30" class="w-120"></div>
-      <button class="btn small" type="submit">Выдать Premium</button>
+      <div class="field"><label for="pids">Telegram ID (можно несколько — через пробел, запятую или с новой строки)</label>
+        <textarea id="pids" name="ids" required class="short" placeholder="123456789&#10;987654321"></textarea></div>
+      <div class="grid g3">
+        <div class="field"><label for="plan">Срок</label><select id="plan" name="days_preset">{plan_opts}<option value="custom">Другой срок…</option></select></div>
+        <div class="field"><label for="cd">Свой срок, дней</label><input id="cd" name="days" type="number" min="1" max="3650" placeholder="например 45"></div>
+        <div class="field"><span class="lab">Параметры</span><label class="check"><input type="checkbox" name="notify" value="1" checked> Сообщить пользователю</label></div>
+      </div>
+      <button class="btn" type="submit">Выдать Premium</button>
     </form>"""
-    body = tpl.panel("Выдать Premium", grant)
-    body += tpl.panel("Активные подписки", tpl.table(["ID", "Имя", "До", ""], rows, "Активных подписок нет"))
-    flash, kind = _flash(request)
-    return aioweb.Response(
-        text=tpl.admin_layout("Premium", body, admin=rec, csrf=csrf, active="premium",
-                              flash=flash, flash_kind=kind),
-        content_type="text/html",
-    )
+    rows = []
+    for uid in active:
+        until = store.premium_until(uid)
+        left_days = max(0, (until - now) // 86400)
+        label = store.get_user_label(uid) or str(uid)
+        tone = "bad" if until - now < 3 * 86400 else ("warn" if until - now < 7 * 86400 else "ok")
+        extend = "".join(f'<button class="btn ghost small" type="submit" name="days" value="{d}">+{d}д</button>' for d in (7, 30, 90))
+        rows.append([
+            f'<a href="/admin/users/{uid}">{tpl.esc(label)}</a><div class="dim small mono">{uid}</div>',
+            f'<span data-v="{until}">{tpl.badge(_left(until), tone)}</span><div class="dim small">{tpl.esc(tpl.fmt_ts(until))}</div>',
+            f'<form method="post" action="/admin/premium" class="inline row">{tpl.csrf_input(csrf)}<input type="hidden" name="uid" value="{uid}">'
+            f'<input type="hidden" name="action" value="grant_one">{extend}'
+            f'<button class="btn ghost small" type="submit" name="action" value="revoke" data-no-confirm>Снять</button></form>',
+        ])
+    table = tpl.table(["Пользователь", "Осталось", "Продлить"], rows, "Активных подписок нет", sortable=True)
+    search = (f'<div class="search-box mb-2">{tpl.icon("search", "sm")}<input type="search" data-filter="#prem-table" data-hotkey-search '
+              f'placeholder="Найти по имени или ID…"></div>')
+    body = cards + tpl.panel("Выдать Premium", grant) + tpl.panel("Активные подписки", search + f'<div id="prem-table">{table}</div>')
+    return _respond(request, rec, csrf, "Premium", body, "premium")
 
 
 async def premium_post(request: aioweb.Request) -> aioweb.Response:
@@ -575,19 +939,39 @@ async def premium_post(request: aioweb.Request) -> aioweb.Response:
     form = await request.post()
     if not _csrf_ok(request, csrf, form):
         return _redirect("/admin/premium", "Сессия устарела, повторите.", "err")
-    uid = _parse_int(form.get("uid"), 0, 0)
     action = str(form.get("action") or "")
     actor = rec.get("username") or "web"
-    if not uid:
-        return _redirect("/admin/premium", "Укажите Telegram ID.", "err")
+
     if action == "revoke":
+        uid = _parse_int(form.get("uid"), 0, 0)
+        if not uid:
+            return _redirect("/admin/premium", "Укажи Telegram ID.", "err")
         store.revoke_premium(uid)
         store.web_audit_append(actor, "premium_revoke", f"uid={uid}")
         return _redirect("/admin/premium", "Premium снят.")
-    days = _parse_int(form.get("days"), 30, 1, 3650)
-    store.grant_premium(uid, days)
-    store.web_audit_append(actor, "premium_grant", f"uid={uid} days={days}")
-    return _redirect("/admin/premium", f"Premium выдан на {days} дн.")
+
+    if action == "grant_one":  # быстрое продление из таблицы
+        uid = _parse_int(form.get("uid"), 0, 0)
+        days = _parse_int(form.get("days"), 30, 1, 3650)
+        if not uid:
+            return _redirect("/admin/premium", "Укажи Telegram ID.", "err")
+        until = store.grant_premium(uid, days)
+        store.web_audit_append(actor, "premium_grant", f"uid={uid} +{days} дн.")
+        return _redirect("/admin/premium", f"Premium продлён на {days} дн. (до {tpl.fmt_ts(until)}).")
+
+    ids = _parse_ids(form.get("ids") or form.get("uid"))
+    if not ids:
+        return _redirect("/admin/premium", "Укажи хотя бы один Telegram ID.", "err")
+    preset = str(form.get("days_preset") or "30")
+    days = _parse_int(form.get("days"), 0, 0, 3650) if preset == "custom" or form.get("days") else int(preset) if preset.isdigit() else 30
+    days = max(1, min(3650, days or 30))
+    notified = 0
+    for uid in ids:
+        until = store.grant_premium(uid, days)
+        if form.get("notify") and await _notify_user(request, uid, PREMIUM_NOTICE, until=tpl.fmt_ts(until)):
+            notified += 1
+    store.web_audit_append(actor, "premium_grant", f"{len(ids)} чел. на {days} дн.; ids={','.join(map(str, ids[:20]))}")
+    return _redirect("/admin/premium", f"Premium выдан: {len(ids)} чел. на {days} дн." + (f", уведомлено: {notified}" if notified else ""))
 
 
 # ------------------------------------------------------------------ broadcast
@@ -639,7 +1023,7 @@ async def broadcast(request: aioweb.Request) -> aioweb.Response:
         banner = (f'<div class="alert info">Сейчас идёт рассылка <b>{tpl.esc(j.id)}</b>: {tpl.fmt_num(j.done)} из {tpl.fmt_num(j.total)}. '
                   f'<a href="/admin/broadcast/{tpl.esc(j.id)}">Открыть прогресс →</a></div>')
     form = f"""
-    <form method="post" action="/admin/broadcast" id="bc-form" data-confirm="Запустить рассылку? Остановить её можно будет на странице прогресса."
+    <form method="post" action="/admin/broadcast" id="bc-form" enctype="multipart/form-data" data-confirm="Запустить рассылку? Остановить её можно будет на странице прогресса."
           data-confirm-ok="Запустить">
       {tpl.csrf_input(csrf)}
       <div class="field"><label for="preset">Шаблон</label><select id="preset" data-bc-preset>{preset_opts}</select></div>
@@ -659,8 +1043,14 @@ async def broadcast(request: aioweb.Request) -> aioweb.Response:
       <div class="grid g2">
         <div class="field"><label for="aud">Кому</label><select id="aud" name="audience">{aud_opts}</select></div>
         <div class="field"><label for="kb">Кнопки бота под сообщением</label><select id="kb" name="kb">{kb_opts}</select></div>
-        <div class="field"><label for="bt">Своя кнопка: текст</label><input id="bt" name="btn_text" type="text" maxlength="60" placeholder="Открыть сайт"></div>
-        <div class="field"><label for="bu">Своя кнопка: ссылка</label><input id="bu" name="btn_url" type="text" maxlength="512" placeholder="https://…"></div>
+      </div>
+      <div class="field"><label for="img">Картинка (необязательно, JPG / PNG / WEBP до 10 МБ)</label>
+        <input id="img" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+        <span class="dim small">Если текст длиннее 1024 символов, он уйдёт следующим сообщением под картинкой.</span></div>
+      <div class="field"><label for="btns">Свои кнопки со ссылками</label>
+        <textarea id="btns" name="buttons" class="short" placeholder="Открыть сайт | https://example.com&#10;Канал | https://t.me/channel && Чат | https://t.me/chat"></textarea>
+        <span class="dim small">Одна строка — один ряд. Несколько кнопок в ряду — через <code>&amp;&amp;</code>. До 8 рядов, до 3 кнопок в ряду.</span></div>
+      <div class="grid g2">
         <div class="field"><label for="sch">Отправить позже (МСК, необязательно)</label><input id="sch" name="schedule" type="datetime-local"></div>
         <div class="field"><span class="lab">Параметры</span>
           <label class="check"><input type="checkbox" name="silent" value="1"> Без звука уведомления</label></div>
@@ -686,7 +1076,7 @@ async def broadcast(request: aioweb.Request) -> aioweb.Response:
     return _respond(request, rec, csrf, "Рассылки", body, "broadcast")
 
 
-def _bc_parse_form(form, rec) -> Tuple[Optional[Dict[str, Any]], str]:
+async def _bc_parse_form(form, rec) -> Tuple[Optional[Dict[str, Any]], str]:
     from core import web_broadcast as wb
     text = str(form.get("text") or "").strip()
     if not text:
@@ -699,12 +1089,19 @@ def _bc_parse_form(form, rec) -> Tuple[Optional[Dict[str, Any]], str]:
     kb = str(form.get("kb") or "")
     if kb not in dict(wb.KEYBOARDS):
         return None, "Неизвестный набор кнопок."
-    btn_text = str(form.get("btn_text") or "").strip()[:60]
-    btn_url = str(form.get("btn_url") or "").strip()
-    if bool(btn_text) != bool(btn_url):
-        return None, "Для своей кнопки нужны и текст, и ссылка."
-    if btn_url and not wb.validate_url(btn_url):
-        return None, "Ссылка кнопки должна начинаться с https:// и не содержать пробелов."
+    buttons, problem = wb.parse_buttons(str(form.get("buttons") or ""))
+    if problem:
+        return None, problem
+    image, image_name = None, "image.jpg"
+    up = form.get("image")
+    if up is not None and getattr(up, "filename", ""):
+        data = up.file.read(wb.MAX_IMAGE_BYTES + 1)
+        if len(data) > wb.MAX_IMAGE_BYTES:
+            return None, "Картинка больше 10 МБ."
+        kind = wb.sniff_image(data)
+        if not kind:
+            return None, "Картинка должна быть JPG, PNG или WEBP."
+        image, image_name = data, f"image.{kind}"
     scheduled = 0
     sched = str(form.get("schedule") or "").strip()
     if sched:
@@ -715,7 +1112,7 @@ def _bc_parse_form(form, rec) -> Tuple[Optional[Dict[str, Any]], str]:
         scheduled = int(dt.timestamp())
         if scheduled < time.time() + 30 or scheduled > time.time() + 30 * 86400:
             return None, "Время отправки — от 30 секунд до 30 дней вперёд."
-    return {"text": text, "audience": audience, "kb": kb, "btn_text": btn_text, "btn_url": btn_url,
+    return {"text": text, "audience": audience, "kb": kb, "buttons": buttons, "image": image, "image_name": image_name,
             "silent": bool(form.get("silent")), "scheduled": scheduled}, ""
 
 
@@ -727,7 +1124,7 @@ async def broadcast_post(request: aioweb.Request) -> aioweb.Response:
     form = await request.post()
     if not _csrf_ok(request, csrf, form):
         return _redirect("/admin/broadcast", "Сессия устарела, повторите.", "err")
-    data, problem = _bc_parse_form(form, rec)
+    data, problem = await _bc_parse_form(form, rec)
     if not data:
         return _redirect("/admin/broadcast", problem, "err")
     bot = request.app.get("bot")
@@ -739,8 +1136,8 @@ async def broadcast_post(request: aioweb.Request) -> aioweb.Response:
     if not wb.audience_ids(data["audience"]):
         return _redirect("/admin/broadcast", "В выбранной аудитории нет получателей.", "err")
     actor = rec.get("username") or "web"
-    job = wb.create_job(actor, data["text"], data["audience"], data["kb"], data["btn_text"], data["btn_url"],
-                        data["silent"], data["scheduled"])
+    job = wb.create_job(actor, data["text"], data["audience"], data["kb"], data["buttons"], data["silent"],
+                        data["scheduled"], data["image"], data["image_name"])
     wb.start_job(bot, job)
     store.web_audit_append(actor, "broadcast", f"{job.id} · {wb.audience_label(job.audience)} · {data['text'][:100]}")
     msg = "Рассылка запланирована." if data["scheduled"] else "Рассылка запущена."
@@ -755,7 +1152,7 @@ async def broadcast_test(request: aioweb.Request) -> aioweb.Response:
     form = await request.post()
     if not _csrf_ok(request, csrf, form):
         return _redirect("/admin/broadcast", "Сессия устарела, повторите.", "err")
-    data, problem = _bc_parse_form(form, rec)
+    data, problem = await _bc_parse_form(form, rec)
     if not data:
         return _redirect("/admin/broadcast", problem, "err")
     bot = request.app.get("bot")
@@ -763,7 +1160,8 @@ async def broadcast_test(request: aioweb.Request) -> aioweb.Response:
     if bot is None or not tg_id:
         return _redirect("/admin/broadcast", "Тест недоступен: нет бота или Telegram ID у этой учётной записи.", "err")
     from core import web_broadcast as wb
-    ok, why = await wb.send_test(bot, tg_id, data["text"], data["kb"], data["btn_text"], data["btn_url"], data["silent"])
+    ok, why = await wb.send_test(bot, tg_id, data["text"], data["kb"], data["buttons"], data["silent"],
+                                 data["image"], data["image_name"])
     if ok:
         return _redirect("/admin/broadcast", "Тестовое сообщение отправлено тебе в Telegram.")
     return _redirect("/admin/broadcast", f"Не удалось отправить тест: {why or 'ошибка Telegram'}", "err")
@@ -802,7 +1200,8 @@ def _bc_job_inner(job: Dict[str, Any], csrf: str) -> str:
         ("Отправка", tpl.esc(_bc_fmt_dt(job.get("scheduled_ts") or job.get("started_ts")))),
         ("Завершена", tpl.esc(_bc_fmt_dt(job.get("finished_ts")))),
         ("Языки", tpl.esc(langs)),
-        ("Кнопки", tpl.esc(dict(wb.KEYBOARDS).get(job.get("kb_kind", ""), "—") + (f" + «{job.get('btn_text')}»" if job.get("btn_text") else ""))),
+        ("Кнопки", tpl.esc(dict(wb.KEYBOARDS).get(job.get("kb_kind", ""), "—") + "".join(f" · [{' | '.join(t for t, _u in row)}]" for row in (job.get("buttons") or [])))),
+        ("Картинка", "да" if job.get("has_image") else "нет"),
         ("Без звука", "да" if job.get("silent") else "нет"),
     ])
     errs = job.get("errors") or []
@@ -1283,10 +1682,20 @@ def _dashboard_inner(request: aioweb.Request) -> str:
         api_mode = "локальный (до 2 ГБ)" if local_bot_api.STATE.get("mode") == "local" else "облачный (~50 МБ)"
     except Exception:
         api_mode = "—"
+    last_start = last_stop = 0
+    for _ev in reversed(store.data.get("system_events", []) or []):
+        if not last_start and _ev.get("category") == "botstart":
+            last_start = int(_ev.get("ts") or 0)
+        if not last_stop and _ev.get("category") == "botstop":
+            last_stop = int(_ev.get("ts") or 0)
+        if last_start and last_stop:
+            break
     status = "".join(
         f'<div class="stat-line"><span>{tpl.esc(k)}</span><b>{v}</b></div>' for k, v in [
             ("Бот", tpl.badge("подключён", "ok") if bot_ready else tpl.badge("панель автономна", "warn")),
             ("Работает", tpl.esc(uptime_text)),
+            ("Последний запуск", tpl.time_tag(last_start) if last_start else "—"),
+            ("Последняя остановка", tpl.time_tag(last_stop) if last_stop else "—"),
             ("Bot API", tpl.esc(api_mode)),
             ("Premium активен", tpl.fmt_num(len(store.premium_active_ids()))),
             ("Активных банов", tpl.fmt_num(len(store.list_bans()))),
@@ -1334,28 +1743,6 @@ async def dashboard(request: aioweb.Request) -> aioweb.Response:
 
 
 # ------------------------------------------------------------------ users
-def _user_rows(users: List[int], q: str) -> List[List[str]]:
-    rows = []
-    last_seen = store.data.get("last_seen", {}) or {}
-    for uid in users:
-        label = store.get_user_label(uid)
-        if q and q not in str(uid) and q.lower() not in label.lower():
-            continue
-        prem = tpl.badge("Premium", "acc") if store.is_premium(uid) else ""
-        ban = store.get_ban(uid)
-        ban_b = tpl.badge("Бан", "bad") if ban else ""
-        seen_ts = last_seen.get(str(uid), 0)
-        seen = tpl.time_tag(seen_ts) if seen_ts else "—"
-        ini = (label.lstrip("@")[:1] or "?").upper()
-        rows.append([
-            f'<a class="mono" href="/admin/users/{int(uid)}">{int(uid)}</a>',
-            f'<span class="avatar sm" aria-hidden="true">{tpl.esc(ini)}</span> {tpl.esc(label)}',
-            f"{prem} {ban_b}".strip(),
-            seen,
-        ])
-    return rows
-
-
 # ------------------------------------------------------------------ stats
 METRIC_ORDER = ("video", "photo", "audio", "users", "stars", "bans", "errors")
 
@@ -1955,6 +2342,8 @@ def add_routes(app: aioweb.Application) -> None:
     app.router.add_get("/admin/account", account)
     app.router.add_post("/admin/account", account_post)
     app.router.add_get("/admin/users", users)
+    app.router.add_get("/admin/users/export", users_export)
+    app.router.add_post("/admin/users/bulk", users_bulk)
     app.router.add_get("/admin/users/{uid}", user_detail)
     app.router.add_post("/admin/users/{uid}", user_action)
     app.router.add_get("/admin/bans", bans)

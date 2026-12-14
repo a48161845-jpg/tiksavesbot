@@ -41,7 +41,9 @@ EVENT_META: Dict[str, Tuple[str, str, str]] = {
     "admindel": ("🛡", "Админ удалён", "warn"),
     "broadcast": ("📣", "Рассылка", "info"),
     "admin": ("👑", "Действие админа", "info"),
-    "runtime": ("🚀", "Запуск / остановка", "ok"),
+    "runtime": ("📟", "Служебное сообщение", "mute"),
+    "botstart": ("🚀", "Бот запущен", "ok"),
+    "botstop": ("🛑", "Бот остановлен", "warn"),
     "web": ("🖥", "Веб-панель", "info"),
 }
 

@@ -93,58 +93,32 @@ async def donate_cmd(message: Message):
     )
 
 
+
+
+
+
 @dp.message(Command("admin"))
 async def admin_cmd(message: Message):
+    """Короткая сводка для админа. Всё управление (баны, Premium, рассылки, статистика, логи) — на сайте."""
     uid = message.from_user.id
     label = await resolve_user_label(message.bot, uid)
     store.set_user_label(uid, label)
-
     if not is_admin(uid):
         return
     if not await gate_message(message, label):
         return
-    if not has_bot_permission(uid, "dashboard"):
-        await message.answer("❌ Нет права «Дашборд».")
-        return
-
-    log_admin(uid, "open_admin_panel")
-    await log_admin_action_to_channel(
-        message.bot,
-        "Открыл админ-панель",
-        [f"👤 Кто: <b>{format_user_for_log(label, uid)}</b>"],
-    )
     from core.stats import admin_dashboard_text
-    await message.answer(admin_dashboard_text(), parse_mode="HTML", reply_markup=admin_menu_kb(store.is_maintenance()))
-
-
-@dp.message(Command("stats"))
-async def stats_cmd(message: Message):
-    uid = message.from_user.id
-    label = await resolve_user_label(message.bot, uid)
-    store.set_user_label(uid, label)
-
-    if not is_admin(uid):
-        return
-    if not await gate_message(message, label):
-        return
-    if not has_bot_permission(uid, "stats"):
-        await message.answer("❌ Нет права «Статистика».")
-        return
-
-    parts_all = (message.text or "").split()
-    if len(parts_all) >= 3:
-        d1 = parse_date_token(parts_all[1])
-        d2 = parse_date_token(parts_all[2])
-        if d1 and d2:
-            await send_stats_range_message(message, uid, label, d1, d2)
-            return
-
-    parts = (message.text or "").split(maxsplit=1)
-    mode = "all"
-    if len(parts) == 2:
-        mode = parse_stats_mode(parts[1])
-
-    await send_stats_message(message, uid, label, mode)
+    from core.config import WEB_PUBLIC_URL
+    log_admin(uid, "open_admin_info")
+    site = f"{WEB_PUBLIC_URL}/admin" if WEB_PUBLIC_URL else "/admin"
+    await message.answer(
+        admin_dashboard_text()
+        + "\n\n🖥 <b>Управление — на сайте:</b> баны, Premium, рассылки, статистика, ошибки и логи.\n"
+        + f"🔗 {html_escape(site)}\n"
+        + "🔑 Логин и пароль: /adminpass",
+        parse_mode="HTML",
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )
 
 
 @dp.message(Command("me"))
@@ -193,31 +167,3 @@ async def me_cmd(message: Message):
     )
 
 
-@dp.message(Command("top"))
-async def top_cmd(message: Message):
-    uid = message.from_user.id
-    label = await resolve_user_label(message.bot, uid)
-    store.set_user_label(uid, label)
-
-    if not is_admin(uid):
-        return
-    if not await gate_message(message, label):
-        return
-    if not has_bot_permission(uid, "stats"):
-        await message.answer("❌ Нет права «Статистика».")
-        return
-
-    parts_all = (message.text or "").split()
-
-    if len(parts_all) >= 3:
-        d1 = parse_date_token(parts_all[1])
-        d2 = parse_date_token(parts_all[2])
-        if d1 and d2:
-            await send_top_range_message(message, uid, label, d1, d2)
-            return
-
-    parts = (message.text or "").split(maxsplit=1)
-    mode = "all"
-    if len(parts) == 2:
-        mode = parse_stats_mode(parts[1])
-    await send_top_message(message, uid, label, mode)

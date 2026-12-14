@@ -106,6 +106,12 @@ async def youtube_handler(message: Message):
                     )
                 return
 
+            from core.quality_policy import wants_quality_choice
+            if not wants_quality_choice("youtube", url, duration):
+                from handlers.quality_callbacks import auto_best_download
+                await auto_best_download(message, status, uid, url, "youtube", "YouTube", "🎬", duration)
+                return
+
             qualities = list_qualities(info)
             with contextlib.suppress(Exception):
                 await maybe_report_limited_quality(message.bot, "youtube", url, info, qualities)

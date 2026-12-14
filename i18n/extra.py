@@ -22,6 +22,19 @@ def register_extra(_reg) -> None:
          "🔗 Bu aniq postga emas, bosh sahifaga havola. Video, rasm yoki postga havola yuboring.",
          "🔗 Бул так посттун эмес, башкы баракчанын шилтемеси. Видео, сүрөт же постко шилтеме жөнөтүңүз.")
 
+    _reg("🚫 Доступ к боту ограничен до {until}.\nПричина: {reason}",
+         "🚫 Access to the bot is restricted until {until}.\nReason: {reason}",
+         "🚫 Доступ до бота обмежено до {until}.\nПричина: {reason}",
+         "🚫 Ботқа қолжетімділік {until} дейін шектелген.\nСебебі: {reason}",
+         "🚫 Botdan foydalanish {until} gacha cheklangan.\nSabab: {reason}",
+         "🚫 Ботко кирүү {until} чейин чектелген.\nСебеби: {reason}")
+    _reg("💎 Тебе выдан Premium до {until}. Спасибо, что ты с нами!",
+         "💎 You have been granted Premium until {until}. Thanks for being with us!",
+         "💎 Тобі видано Premium до {until}. Дякуємо, що ти з нами!",
+         "💎 Саған {until} дейін Premium берілді. Бізбен болғаның үшін рақмет!",
+         "💎 Sizga {until} gacha Premium berildi. Biz bilan bo‘lganingiz uchun rahmat!",
+         "💎 Сизге {until} чейин Premium берилди. Биз менен болгонуңуз үчүн рахмат!")
+
     rows = [
         # ban
         ("🚫 <b>Вы заблокированы.</b>\n\n👤 User/id: <b>{u}</b>\n⏳ Бан до: <b>{until} МСК</b>\n📌 Причина: <b>{reason}</b>\n\n🆘 Поддержка: {support}",
