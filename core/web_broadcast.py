@@ -125,6 +125,16 @@ def validate_url(url: str) -> bool:
     return url.startswith(("https://", "http://", "tg://")) and len(url) <= 512 and " " not in url
 
 
+# Готовые кнопки бота с настоящим функционалом: нажатие открывает тот же экран, что и в самом боте.
+# ключ -> (callback_data, название по умолчанию; на языке пользователя берётся через tr()).
+BOT_BUTTONS: Dict[str, Tuple[str, str]] = {
+    "donate": ("donate:open", "💛 Донат"),
+    "donate_stars": ("donate:stars", "⭐ Донат звёздами"),
+    "donate_rub": ("donate:rub", "🏦 Любой банк (СБП)"),
+    "gifts": ("donate:gifts", "🎁 Подарить подарок"),
+    "premium": ("premium:open", "💎 Premium"),
+    "support": ("donate:support", "🆘 Поддержка"),
+}
 MAX_BUTTON_ROWS, MAX_BUTTONS_PER_ROW = 8, 3
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
@@ -139,6 +149,15 @@ def parse_buttons(raw: str) -> Tuple[List[List[Tuple[str, str]]], str]:
             continue
         row: List[Tuple[str, str]] = []
         for part in line.split("&&"):
+            if part.strip().startswith("@"):   # готовая кнопка бота: «@donate» или «@donate | Своё название»
+                key, _sep, label = part.strip()[1:].partition("|")
+                key, label = key.strip().lower(), label.strip()
+                if key not in BOT_BUTTONS:
+                    return [], f"Неизвестная кнопка «@{key}». Доступны: " + ", ".join("@" + k for k in BOT_BUTTONS) + "."
+                if len(label) > 60:
+                    return [], "Название кнопки — не длиннее 60 символов."
+                row.append((label, "cb:" + key))
+                continue
             if "|" not in part:
                 return [], f"Кнопка «{part.strip()[:40]}»: нужен формат «Текст | https://ссылка»."
             text, url = (x.strip() for x in part.rsplit("|", 1))
@@ -171,8 +190,16 @@ def build_markup(lang: str, kb_kind: str, buttons: List[List[Tuple[str, str]]]) 
     if kb_kind:
         from ui.keyboards import nudge_kb
         rows.extend(nudge_kb(lang, kb_kind).inline_keyboard)
+    from i18n import tr
     for row in buttons or []:
-        rows.append([InlineKeyboardButton(text=t, url=u) for t, u in row])
+        line: List[InlineKeyboardButton] = []
+        for t, u in row:
+            if u.startswith("cb:") and u[3:] in BOT_BUTTONS:
+                cb, default = BOT_BUTTONS[u[3:]]
+                line.append(InlineKeyboardButton(text=t or tr(lang, default), callback_data=cb))
+            else:
+                line.append(InlineKeyboardButton(text=t, url=u))
+        rows.append(line)
     return InlineKeyboardMarkup(inline_keyboard=rows) if rows else None
 
 
@@ -377,3 +404,32 @@ async def _execute(bot, job: Job) -> None:
                 {"done": "🏁 Завершена", "stopped": "⛔ Остановлена", "failed": "💥 Сбой"}.get(job.status, job.status),
                 f"✅ Доставлено: <b>{job.ok}/{job.total}</b> · 🚫 заблокировали: <b>{job.blocked}</b> · ⚠️ ошибки: <b>{job.fail}</b>",
                 f"🆔 Рассылка: <code>{job.id}</code>"])
+
+
+# ---------------------------------------------------------------- свои шаблоны
+MAX_TEMPLATES = 40
+
+
+def list_templates() -> List[Dict[str, Any]]:
+    return list(store.data.get("broadcast_templates", []) or [])
+
+
+def save_template(name: str, text: str, buttons_raw: str) -> bool:
+    """Сохраняет (или перезаписывает по названию) шаблон: текст + строки с кнопками."""
+    name = " ".join((name or "").split())[:40]
+    if not name or not text.strip():
+        return False
+    tpls = store.data.setdefault("broadcast_templates", [])
+    tpls[:] = [t for t in tpls if t.get("name") != name]
+    tpls.insert(0, {"name": name, "text": text[:MAX_TEXT], "buttons": (buttons_raw or "")[:2000], "ts": int(time.time())})
+    del tpls[MAX_TEMPLATES:]
+    store._mark_dirty()
+    return True
+
+
+def delete_template(name: str) -> bool:
+    tpls = store.data.setdefault("broadcast_templates", [])
+    before = len(tpls)
+    tpls[:] = [t for t in tpls if t.get("name") != name]
+    store._mark_dirty()
+    return len(tpls) != before

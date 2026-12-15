@@ -2,6 +2,7 @@
 HTTP-страницы: публичный сайт и админ-панель.
 """
 import asyncio
+import json
 import csv
 import html
 import hmac
@@ -647,15 +648,26 @@ async def user_detail(request: aioweb.Request) -> aioweb.Response:
     actions = tpl.panel("Действия", f'<div class="grid g3"><div><h3 class="mb-1">🚫 Бан</h3>{ban_block}</div>'
                                     f'<div><h3 class="mb-1">💎 Premium</h3>{prem_block}</div><div><h3 class="mb-1">✉️ Сообщение</h3>{msg_block}</div></div>')
 
-    history = store.get_history(uid)[-30:][::-1]
-    hist_rows = [[tpl.esc(tpl.fmt_ts(h.get("ts"))), tpl.esc(h.get("s")), tpl.esc(h.get("k")),
-                  f'<a href="{tpl.esc(h.get("u"))}" target="_blank" rel="noopener noreferrer" class="mono">{tpl.esc(_short_url(str(h.get("u") or "")))}</a>' if h.get("u") else "—"]
-                 for h in history]
+    history = store.get_history(uid)[::-1]
+
+    def _hist_row(h: Dict[str, Any]) -> List[str]:
+        url = str(h.get("u") or "")
+        return [tpl.esc(tpl.fmt_ts(h.get("ts"))), tpl.esc(h.get("s")), tpl.esc(h.get("k")),
+                f'<a href="{tpl.esc(url)}" target="_blank" rel="noopener noreferrer" class="mono">{tpl.esc(_short_url(url))}</a>' if url else "—"]
+
+    head_n = 8
+    hist_html = tpl.table(["Время", "Источник", "Тип", "Ссылка"], [_hist_row(h) for h in history[:head_n]], "История пуста")
+    if len(history) > head_n:
+        rest = [_hist_row(h) for h in history[head_n:head_n + 40]]
+        hist_html += (f'<details class="more-block"><summary>Показать ещё {len(rest)} из {tpl.fmt_num(len(history) - head_n)}</summary>'
+                      + tpl.table(["Время", "Источник", "Тип", "Ссылка"], rest, "") + "</details>")
     recs, _fe = _log_records(limit_bot=6000, limit_web=0, with_file=False)
-    mine = [r for r in recs if str(uid) in r.get("detail", "") and r["category"] not in ("userstats",)][:12]
-    body = (tpl.panel("", hero) .replace('<div class="panel-head"><h2></h2></div>', "") + cards
-            + '<div class="grid g-main">' + profile + tpl.panel("Последние события", _feed_html(mine, "В журнале про него ничего нет")) + "</div>"
-            + actions + tpl.panel("История скачиваний", tpl.table(["Время", "Источник", "Тип", "Ссылка"], hist_rows, "История пуста"), flat=True))
+    mine_all = [r for r in recs if str(uid) in r.get("detail", "") and r["category"] not in ("userstats", "videodl", "audiodl", "photodl")]
+    events_html = _rel_list(mine_all[:6]) + (
+        f'<p class="mt-1 mb-0"><a href="/admin/logs?q={uid}">Все события пользователя ({tpl.fmt_num(len(mine_all))}) →</a></p>' if mine_all else "")
+    body = (tpl.panel("", hero).replace('<div class="panel-head"><h2></h2></div>', "") + cards
+            + '<div class="grid g-main">' + profile + tpl.panel("Важные события", events_html, sub="баны, Premium, ошибки, донаты") + "</div>"
+            + actions + tpl.panel("Последние скачивания", hist_html, sub=f"всего в истории: {tpl.fmt_num(len(history))}"))
     return _respond(request, rec, csrf, f"Пользователь {uid}", body, "users", subtitle=f"{label}")
 
 
@@ -1010,10 +1022,15 @@ async def broadcast(request: aioweb.Request) -> aioweb.Response:
     from core import web_broadcast as wb
     from core.nudge_texts import BROADCAST_PRESETS
     counts = wb.audience_counts()
-    kb_opts = "".join(f'<option value="{k}">{tpl.esc(l)}</option>' for k, l in wb.KEYBOARDS)
-    preset_opts = '<option value="">— написать свой текст —</option>' + "".join(
-        f'<option value="{tpl.esc(pid)}" data-text="{tpl.esc(vals[1]["ru"])}">{tpl.esc(vals[0])}</option>'
-        for pid, vals in BROADCAST_PRESETS.items())
+    bot_chips = "".join(f'<button type="button" class="chip" data-insert="@{k}" title="Добавить кнопку @{k}">{tpl.esc(v[1])}</button>'
+                        for k, v in wb.BOT_BUTTONS.items())
+    mine = wb.list_templates()
+    preset_opts = ('<option value="">— написать свой текст —</option>'
+                   + "".join(f'<option value="{tpl.esc(pid)}" data-text="{tpl.esc(vals[1]["ru"])}">{tpl.esc(vals[0])}</option>'
+                             for pid, vals in BROADCAST_PRESETS.items())
+                   + ('<optgroup label="Мои шаблоны">' + "".join(
+                       f'<option value="my:{tpl.esc(t["name"])}" data-text="{tpl.esc(t["text"])}" data-buttons="{tpl.esc(t.get("buttons", ""))}">{tpl.esc(t["name"])}</option>'
+                       for t in mine) + "</optgroup>" if mine else ""))
     aud_cards = "".join(
         f'<label class="aud-card"><input type="radio" name="audience" value="{k}" data-count="{counts.get(k, 0)}"{" checked" if k == "all" else ""}>'
         f'<b>{tpl.esc(l)}</b><span>{tpl.fmt_num(counts.get(k, 0))} чел.</span></label>' for k, l in wb.AUDIENCES)
@@ -1041,14 +1058,21 @@ async def broadcast(request: aioweb.Request) -> aioweb.Response:
         </div>
         <textarea id="txt" name="text" maxlength="3500" required class="tall" placeholder="Напиши сообщение…"></textarea>
         <div class="counter" data-counter-for="#txt"></div>
-      </div>""")
+      </div>
+      <div class="field"><label for="tname">Сохранить как мой шаблон (необязательно)</label>
+        <input id="tname" name="tpl_name" type="text" maxlength="40" placeholder="Название шаблона, например «Новая функция»">
+        <span class="dim small">Текст и кнопки сохранятся при запуске или тесте. Такое же название — перезапишет шаблон.</span></div>""")
     s2 = step(2, "Картинка и кнопки", "Это необязательно. Картинка идёт над текстом, кнопки — под ним.", f"""
       <div class="field"><label for="img">Картинка (JPG, PNG или WEBP до 10 МБ)</label>
         <input id="img" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
-      <div class="field"><label for="btns">Кнопки со ссылками</label>
-        <textarea id="btns" name="buttons" class="short" placeholder="Открыть сайт | https://example.com&#10;Канал | https://t.me/channel && Чат | https://t.me/chat"></textarea>
-        <span class="dim small">Каждая строка — отдельный ряд. Формат: <code>Текст | ссылка</code>. Несколько кнопок в одном ряду — через <code>&amp;&amp;</code>.</span></div>
-      <div class="field"><label for="kb">Готовые кнопки бота</label><select id="kb" name="kb">{kb_opts}</select></div>""")
+      <div class="field"><label for="btns">Кнопки</label>
+        <div class="chips mb-1" role="group" aria-label="Готовые кнопки бота">{bot_chips}</div>
+        <textarea id="btns" name="buttons" class="short" data-defaults="{tpl.esc(json.dumps({k: v[1] for k, v in wb.BOT_BUTTONS.items()}, ensure_ascii=False))}"
+          placeholder="@donate | Поддержать проект&#10;@premium&#10;Открыть сайт | https://example.com&#10;Канал | https://t.me/channel && Чат | https://t.me/chat"></textarea>
+        <span class="dim small"><b>Готовые кнопки бота</b> (с настоящим функционалом) — нажми на нужную выше, она добавится строкой <code>@ключ</code>.
+        Своё название: <code>@donate | Новое название</code> (без названия — на языке пользователя).<br>
+        <b>Ссылки</b>: <code>Текст | https://ссылка</code>. Каждая строка — отдельный ряд, несколько кнопок в ряду — через <code>&amp;&amp;</code>.</span></div>
+""")
     s3 = step(3, "Кому отправить", "Забаненные не получают рассылку ни при каком выборе.", f'<div class="aud-grid">{aud_cards}</div>')
     s4 = step(4, "Когда отправить", "По умолчанию — сразу после нажатия кнопки «Запустить».", """
       <div class="grid g2">
@@ -1074,7 +1098,12 @@ async def broadcast(request: aioweb.Request) -> aioweb.Response:
       <div class="bc-main">{s1}{s2}{s3}{s4}</div>
       <aside class="bc-side">{tpl.panel("Предпросмотр", preview, sub="как увидит пользователь")}{tpl.panel("Итог", summary)}</aside>
     </form>"""
-    body = (banner + form + tpl.panel("История рассылок", f'<div id="view" data-live data-interval="15">{_bc_history_table()}</div>', flat=True))
+    tpl_rows = [[tpl.esc(t["name"]), tpl.esc(t["text"][:70]), tpl.esc(tpl.fmt_ts(t.get("ts"))),
+                 f'<form method="post" action="/admin/broadcast/template/delete" class="inline" data-confirm="Удалить шаблон «{tpl.esc(t["name"])}»?" data-confirm-ok="Удалить">'
+                 f'{tpl.csrf_input(csrf)}<input type="hidden" name="name" value="{tpl.esc(t["name"])}"><button class="btn ghost small" type="submit">Удалить</button></form>']
+                for t in mine]
+    templates_panel = tpl.panel("Мои шаблоны", tpl.table(["Название", "Текст", "Сохранён", ""], tpl_rows, "Пока нет шаблонов — введи название в шаге 1 при запуске"), sub="выбираются в шаге 1", flat=True) if mine else ""
+    body = (banner + form + templates_panel + tpl.panel("История рассылок", f'<div id="view" data-live data-interval="15">{_bc_history_table()}</div>', flat=True))
     if _fragment(request):
         return aioweb.Response(text=_bc_history_table(), content_type="text/html")
     return _respond(request, rec, csrf, "Рассылки", body, "broadcast")
@@ -1116,6 +1145,9 @@ async def _bc_parse_form(form, rec) -> Tuple[Optional[Dict[str, Any]], str]:
         scheduled = int(dt.timestamp())
         if scheduled < time.time() + 30 or scheduled > time.time() + 30 * 86400:
             return None, "Время отправки — от 30 секунд до 30 дней вперёд."
+    tname = str(form.get("tpl_name") or "").strip()
+    if tname:
+        wb.save_template(tname, text, str(form.get("buttons") or ""))
     return {"text": text, "audience": audience, "kb": kb, "buttons": buttons, "image": image, "image_name": image_name,
             "silent": bool(form.get("silent")), "scheduled": scheduled}, ""
 
@@ -1146,6 +1178,19 @@ async def broadcast_post(request: aioweb.Request) -> aioweb.Response:
     store.web_audit_append(actor, "broadcast", f"{job.id} · {wb.audience_label(job.audience)} · {data['text'][:100]}")
     msg = "Рассылка запланирована." if data["scheduled"] else "Рассылка запущена."
     return _redirect(f"/admin/broadcast/{job.id}", msg)
+
+
+async def broadcast_template_delete(request: aioweb.Request) -> aioweb.Response:
+    auth, err = _guard(request, "broadcast")
+    if err:
+        return err
+    rec, csrf = auth  # type: ignore[misc]
+    form = await request.post()
+    if not _csrf_ok(request, csrf, form):
+        return _redirect("/admin/broadcast", "Сессия устарела, повторите.", "err")
+    from core import web_broadcast as wb
+    ok = wb.delete_template(str(form.get("name") or ""))
+    return _redirect("/admin/broadcast", "Шаблон удалён." if ok else "Шаблон не найден.", "ok" if ok else "err")
 
 
 async def broadcast_test(request: aioweb.Request) -> aioweb.Response:
@@ -2601,6 +2646,7 @@ def add_routes(app: aioweb.Application) -> None:
     app.router.add_post("/admin/audience/survey", audience_survey)
     app.router.add_post("/admin/broadcast", broadcast_post)
     app.router.add_post("/admin/broadcast/test", broadcast_test)
+    app.router.add_post("/admin/broadcast/template/delete", broadcast_template_delete)
     app.router.add_get("/admin/broadcast/{job_id}", broadcast_job)
     app.router.add_post("/admin/broadcast/{job_id}/stop", broadcast_stop)
     app.router.add_get("/admin/stats", stats)

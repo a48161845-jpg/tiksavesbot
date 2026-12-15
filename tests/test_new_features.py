@@ -566,5 +566,84 @@ class StatsDrilldown(unittest.TestCase):
         self.assertEqual(activity.peak_text([0] * 18 + [9] + [0] * 5), "18:00–19:00 (МСК)")
 
 
+class SurveyGate(unittest.TestCase):
+    def _run(self, text, *, answered=False, support=False, admin=False, banned=False, payment=False, chat="private"):
+        from types import SimpleNamespace
+        import handlers.onboarding_handler as oh
+        from core import onboarding as ob
+        calls, sent = [], []
+
+        async def handler(event, data):
+            calls.append(1)
+
+        class Bot:
+            async def send_message(self, *a, **k):
+                sent.append(a)
+
+        class Ev(oh.Message):
+            def __init__(self, **kw):
+                self.__dict__.update(kw)
+
+        ev = Ev(text=text, from_user=SimpleNamespace(id=42, is_bot=False), chat=SimpleNamespace(type=chat),
+                successful_payment=object() if payment else None, bot=Bot())
+        mw = oh.SurveyGateMiddleware()
+        with patch.object(oh.store, "user_exists", lambda u: True), patch.object(oh, "is_admin", lambda u: admin), \
+                patch.object(oh.store, "get_ban", lambda u: {"x": 1} if banned else None), \
+                patch.object(ob, "has_answered", lambda u: answered), patch.object(oh, "get_lang", lambda u: "ru"), \
+                patch("ui.support_state.waiting_support_message", {42: 1.0} if support else {}), \
+                patch.object(oh, "_LAST_PROMPT", {}):
+            asyncio.run(mw(handler, ev, {}))
+        return len(calls), len(sent)
+
+    def test_unanswered_user_is_locked_except_support(self):
+        self.assertEqual(self._run("https://tiktok.com/@a/video/1"), (0, 1))     # заблокирован, получил вопрос
+        self.assertEqual(self._run("/start"), (0, 1))
+        self.assertEqual(self._run("/support")[0], 1)                              # /support проходит
+        self.assertEqual(self._run("/support@tiksavesbot")[0], 1)
+        self.assertEqual(self._run("моя жалоба", support=True)[0], 1)              # текст заявки проходит
+        self.assertEqual(self._run("x", payment=True)[0], 1)                       # оплата проходит
+
+    def test_answered_admin_banned_and_groups_are_not_locked(self):
+        self.assertEqual(self._run("link", answered=True)[0], 1)
+        self.assertEqual(self._run("link", admin=True)[0], 1)
+        self.assertEqual(self._run("link", banned=True)[0], 1)
+        self.assertEqual(self._run("link", chat="supergroup")[0], 1)
+
+
+class BotButtonsInBroadcast(unittest.TestCase):
+    def test_functional_buttons_with_custom_labels(self):
+        from core import web_broadcast as wb
+        rows, err = wb.parse_buttons("@donate | Поддержать нас\n@premium && @support\nСайт | https://example.com")
+        self.assertEqual(err, "")
+        self.assertEqual(rows[0], [("Поддержать нас", "cb:donate")])
+        self.assertEqual(rows[1], [("", "cb:premium"), ("", "cb:support")])
+        self.assertTrue(wb.parse_buttons("@nosuch")[1])
+        self.assertTrue(wb.parse_buttons("@donate | " + "x" * 61)[1])
+        kb = wb.build_markup("ru", "", rows)
+        flat = [b for r in kb.inline_keyboard for b in r]
+        self.assertEqual(flat[0].callback_data, "donate:open")
+        self.assertEqual(flat[0].text, "Поддержать нас")           # своё название
+        self.assertEqual(flat[1].callback_data, "premium:open")
+        self.assertTrue(flat[1].text)                                 # название по умолчанию
+        self.assertEqual(flat[3].url, "https://example.com")
+
+    def test_every_catalog_callback_exists_in_the_bot(self):
+        import re
+        from core import web_broadcast as wb
+        src = open(os.path.join(os.path.dirname(__file__), "..", "handlers", "donate_callbacks.py"), encoding="utf-8").read()
+        for key, (cb, _label) in wb.BOT_BUTTONS.items():
+            self.assertTrue(re.search(re.escape(cb.split(":")[0]) + r":", src) or cb in src, cb)
+
+    def test_templates_save_overwrite_delete(self):
+        from core import web_broadcast as wb
+        with patch.object(wb.store, "_mark_dirty", lambda: None), patch.object(wb.store, "data", {}):
+            self.assertTrue(wb.save_template("Акция", "Текст 1", "@donate"))
+            self.assertTrue(wb.save_template("Акция", "Текст 2", "@premium"))
+            self.assertEqual([(t["name"], t["text"]) for t in wb.list_templates()], [("Акция", "Текст 2")])
+            self.assertFalse(wb.save_template("", "x", ""))
+            self.assertTrue(wb.delete_template("Акция"))
+            self.assertEqual(wb.list_templates(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

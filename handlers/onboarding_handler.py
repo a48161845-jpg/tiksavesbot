@@ -59,8 +59,56 @@ class CaptchaMiddleware(BaseMiddleware):
         await _send_challenge(message, st)
 
 
+_LAST_PROMPT: Dict[int, float] = {}
+_ALLOWED_CALLBACKS = ("sv:", "cap:", "lang:", "support:")
+
+
+def _survey_locked(user: Any) -> bool:
+    """Зарегистрирован, но ещё не ответил на опрос (админы и забаненные — вне замка)."""
+    return (ob.SURVEY_REQUIRED and not user.is_bot and not is_admin(user.id) and store.user_exists(user.id)
+            and not ob.has_answered(user.id) and not store.get_ban(user.id))
+
+
+class SurveyGateMiddleware(BaseMiddleware):
+    """Опрос обязателен: пока не ответил — бот недоступен, кроме /support (и самой заявки в поддержку)."""
+
+    async def __call__(self, handler: Callable[[Any, Dict[str, Any]], Awaitable[Any]], event: Any, data: Dict[str, Any]) -> Any:
+        user = getattr(event, "from_user", None)
+        msg = event if isinstance(event, Message) else getattr(event, "message", None)
+        chat = getattr(msg, "chat", None)
+        if not user or (chat is not None and chat.type != "private") or not _survey_locked(user):
+            return await handler(event, data)
+        if isinstance(event, CallbackQuery):
+            if (event.data or "").startswith(_ALLOWED_CALLBACKS):
+                return await handler(event, data)
+            with contextlib.suppress(Exception):
+                await event.answer("🔒", show_alert=False)
+            await self._prompt(event.bot, user.id, event.message)
+            return None
+        text = (event.text or "").strip()
+        if getattr(event, "successful_payment", None) or text.split("@")[0].split(" ")[0].lower() == "/support":
+            return await handler(event, data)
+        from ui.support_state import waiting_support_message
+        if user.id in waiting_support_message:   # человек уже пишет заявку в поддержку — не мешаем
+            return await handler(event, data)
+        await self._prompt(event.bot, user.id, event)
+        return None
+
+    async def _prompt(self, bot: Any, uid: int, anchor: Any) -> None:
+        import time
+        if time.time() - _LAST_PROMPT.get(uid, 0) < 8:   # не заваливаем повторами при спаме
+            return
+        _LAST_PROMPT[uid] = time.time()
+        lang = get_lang(uid)
+        with contextlib.suppress(Exception):
+            await bot.send_message(uid, ob.SURVEY_REQUIRED_TEXT.get(lang, ob.SURVEY_REQUIRED_TEXT["ru"])
+                                   + ob.SURVEY_TEXT.get(lang, ob.SURVEY_TEXT["ru"]), parse_mode="HTML", reply_markup=ob.survey_kb(lang))
+
+
 dp.message.outer_middleware(CaptchaMiddleware())
 dp.callback_query.outer_middleware(CaptchaMiddleware())
+dp.message.outer_middleware(SurveyGateMiddleware())
+dp.callback_query.outer_middleware(SurveyGateMiddleware())
 
 
 @dp.callback_query(F.data.startswith("cap:"))
@@ -127,6 +175,7 @@ async def survey_cb(call: CallbackQuery) -> None:
     if call.message:
         with contextlib.suppress(Exception):
             if saved:
-                await call.message.edit_text(ob.SURVEY_THANKS.get(lang, ob.SURVEY_THANKS["ru"]))
+                await call.message.edit_text(ob.SURVEY_UNLOCKED.get(lang, ob.SURVEY_UNLOCKED["ru"]) if ob.SURVEY_REQUIRED
+                                             else ob.SURVEY_THANKS.get(lang, ob.SURVEY_THANKS["ru"]))
             else:
                 await call.message.delete()

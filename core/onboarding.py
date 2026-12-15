@@ -97,6 +97,23 @@ SURVEY_TEXT = {
     "uz": "👋 <b>Bot haqida qayerdan bildingiz?</b>\nBitta bosish biz haqimizda qayerda aytilishini bilishga yordam beradi. Rahmat!",
     "ky": "👋 <b>Бот жөнүндө кайдан билдиңиз?</b>\nБир басуу биз тууралуу кайда айтылаарын билүүгө жардам берет. Рахмат!",
 }
+SURVEY_REQUIRED = os.getenv("SURVEY_REQUIRED", "1").strip() != "0"
+SURVEY_REQUIRED_TEXT = {
+    "ru": "🔒 <b>Чтобы продолжить, ответьте на один вопрос</b> — без этого бот не работает (кроме /support).\n\n",
+    "en": "🔒 <b>To continue, please answer one question</b> — the bot is locked until then (except /support).\n\n",
+    "uk": "🔒 <b>Щоб продовжити, дайте відповідь на одне запитання</b> — без цього бот не працює (крім /support).\n\n",
+    "kk": "🔒 <b>Жалғастыру үшін бір сұраққа жауап беріңіз</b> — онсыз бот жұмыс істемейді (/support-тан басқа).\n\n",
+    "uz": "🔒 <b>Davom etish uchun bitta savolga javob bering</b> — usiz bot ishlamaydi (/support bundan mustasno).\n\n",
+    "ky": "🔒 <b>Улантуу үчүн бир суроого жооп бериңиз</b> — ансыз бот иштебейт (/support тышкары).\n\n",
+}
+SURVEY_UNLOCKED = {
+    "ru": "🙌 Спасибо! Теперь бот доступен — отправьте ссылку на видео или фото.",
+    "en": "🙌 Thank you! The bot is unlocked — send a link to a video or photo.",
+    "uk": "🙌 Дякуємо! Бот знову доступний — надішліть посилання на відео або фото.",
+    "kk": "🙌 Рахмет! Бот қолжетімді — бейне немесе фотоға сілтеме жіберіңіз.",
+    "uz": "🙌 Rahmat! Bot ochildi — video yoki rasmga havola yuboring.",
+    "ky": "🙌 Рахмат! Бот ачылды — видео же сүрөткө шилтеме жөнөтүңүз.",
+}
 SURVEY_THANKS = {
     "ru": "🙌 Спасибо за ответ!", "en": "🙌 Thanks for your answer!", "uk": "🙌 Дякуємо за відповідь!",
     "kk": "🙌 Жауабыңыз үшін рахмет!", "uz": "🙌 Javobingiz uchun rahmat!", "ky": "🙌 Жообуңуз үчүн рахмат!"}

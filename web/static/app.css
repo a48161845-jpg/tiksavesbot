@@ -600,3 +600,8 @@ input[type=file]::file-selector-button{margin-right:12px;padding:7px 14px;border
 .aud-card:has(input:checked){border-color:rgba(94,234,212,.7);background:rgba(94,234,212,.1);box-shadow:0 0 0 3px rgba(94,234,212,.12)}
 .aud-card:has(input:checked) span{color:var(--accent)}
 @media (max-width:1180px){.bc-layout{grid-template-columns:minmax(0,1fr)}.bc-side{position:static}}
+
+.more-block{margin-top:12px}
+.more-block summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none;padding:8px 0}
+.more-block summary::-webkit-details-marker{display:none}
+.more-block[open] summary{margin-bottom:8px}

@@ -375,10 +375,19 @@
       btns.textContent = "";
       var kb = $("#kb"), bl = $("#btns");
       ((kb && kbMap[kb.value]) || []).forEach(function (t) { btns.appendChild(el("span", null, t)); });
+      var defaults = {}; try { defaults = JSON.parse((bl && bl.getAttribute("data-defaults")) || "{}"); } catch (e2) {}
       if (bl) bl.value.split("\n").forEach(function (line) {
         line = line.trim(); if (!line) return;
         var row = el("div", "bubble-btn-row");
-        line.split("&&").forEach(function (part) { var t = part.split("|")[0].trim(); if (t) row.appendChild(el("span", null, "🔗 " + t)); });
+        line.split("&&").forEach(function (part) {
+          part = part.trim();
+          if (part.charAt(0) === "@") {
+            var kv = part.slice(1).split("|"), key = kv[0].trim().toLowerCase(), lab = (kv[1] || "").trim();
+            if (defaults[key]) row.appendChild(el("span", null, lab || defaults[key]));
+            return;
+          }
+          var t = part.split("|")[0].trim(); if (t) row.appendChild(el("span", null, "🔗 " + t));
+        });
         if (row.children.length) btns.appendChild(row);
       });
     };
@@ -396,7 +405,17 @@
       bcTxt.focus(); render(); bcTxt.dispatchEvent(new Event("input"));
     });
     on($("[data-bc-preset]"), "change", function (e) {
-      var o = e.target.selectedOptions[0]; if (o && o.getAttribute("data-text")) { bcTxt.value = o.getAttribute("data-text"); bcTxt.dispatchEvent(new Event("input")); }
+      var o = e.target.selectedOptions[0]; if (!o || !o.getAttribute("data-text")) return;
+      bcTxt.value = o.getAttribute("data-text");
+      var bl2 = $("#btns"); if (bl2 && o.hasAttribute("data-buttons")) bl2.value = o.getAttribute("data-buttons");
+      bcTxt.dispatchEvent(new Event("input")); render();
+    });
+    $$("[data-insert]").forEach(function (b) {
+      on(b, "click", function () {
+        var bl3 = $("#btns"); if (!bl3) return;
+        bl3.value = (bl3.value.trim() ? bl3.value.replace(/\s+$/, "") + "\n" : "") + b.getAttribute("data-insert");
+        bl3.focus(); render();
+      });
     });
     render();
     var sum = $("#bc-summary");
