@@ -188,8 +188,15 @@
     var msg = f.getAttribute("data-confirm");
     if (msg && !f.dataset.confirmed && !(e.submitter && e.submitter.hasAttribute("data-no-confirm"))) {
       e.preventDefault();
+      var submitter = e.submitter || null;   // кнопка с name/value (action=ban и т.п.) — без неё сервер не знает, что делать
       confirmDialog(msg, f.getAttribute("data-confirm-ok")).then(function (ok) {
-        if (ok) { f.dataset.confirmed = "1"; if (f.requestSubmit) f.requestSubmit(); else f.submit(); }
+        if (!ok) return;
+        f.dataset.confirmed = "1";
+        if (f.requestSubmit) { try { f.requestSubmit(submitter || undefined); } catch (err) { f.requestSubmit(); } }
+        else {
+          if (submitter && submitter.name) { var h = doc.createElement("input"); h.type = "hidden"; h.name = submitter.name; h.value = submitter.value; f.appendChild(h); }
+          f.submit();
+        }
       });
       return;
     }
@@ -326,6 +333,12 @@
   }, { threshold: .12 }) : null;
   function reveal(scope) { $$(".reveal", scope).forEach(function (n) { if (io) io.observe(n); else n.classList.add("in"); }); }
 
+  /* ---------- клик по столбцу графика -> подробности ---------- */
+  on(doc, "click", function (e) {
+    var hit = e.target.closest && e.target.closest(".hit[data-href]");
+    if (hit) { hideTip(); location.href = hit.getAttribute("data-href"); }
+  });
+
   /* ---------- клик по карточке события -> подробности ---------- */
   on(doc, "click", function (e) {
     var card = e.target.closest && e.target.closest("[data-href]");
@@ -386,6 +399,19 @@
       var o = e.target.selectedOptions[0]; if (o && o.getAttribute("data-text")) { bcTxt.value = o.getAttribute("data-text"); bcTxt.dispatchEvent(new Event("input")); }
     });
     render();
+    var sum = $("#bc-summary");
+    if (sum) {
+      var delay = parseFloat(sum.getAttribute("data-delay")) || 0.05;
+      var updSum = function () {
+        var r = $("input[name=audience]:checked"), n = r ? parseInt(r.getAttribute("data-count"), 10) || 0 : 0;
+        $("[data-sum-count]", sum).textContent = nf.format(n);
+        var sec = Math.round(n * (delay + 0.04));
+        $("[data-sum-time]", sum).textContent = sec < 60 ? "меньше минуты" : "≈ " + Math.ceil(sec / 60) + " мин";
+        $("[data-sum-img]", sum).textContent = (imgIn && imgIn.files && imgIn.files.length) ? "есть" : "нет";
+      };
+      $$("input[name=audience]").forEach(function (r) { on(r, "change", updSum); });
+      on(imgIn, "change", updSum); updSum();
+    }
   }
 
   /* ---------- массовый выбор пользователей ---------- */

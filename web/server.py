@@ -7,7 +7,6 @@
 
 Если WEB_ENABLED=0 — слой не поднимается, бот работает как раньше.
 """
-import mimetypes
 import secrets
 import time
 from pathlib import Path

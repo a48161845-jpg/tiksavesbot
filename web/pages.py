@@ -9,7 +9,6 @@ import io
 import re
 import time
 from datetime import datetime, timedelta
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode, urlparse
 
@@ -29,7 +28,7 @@ from core.live_settings import (
 from core.storage import store
 from web import templates as tpl
 from web.auth import burn_verify, cookie_name, hash_password, sessions, throttle, verify_password
-from web.permissions import PERMISSIONS, SUPER_PERMS, effective_perms
+from web.permissions import PERMISSIONS, effective_perms
 
 USERNAME_RE = re.compile(r"^[a-z0-9_.-]{3,32}$")
 PAGE_SIZE = 50
@@ -1011,21 +1010,25 @@ async def broadcast(request: aioweb.Request) -> aioweb.Response:
     from core import web_broadcast as wb
     from core.nudge_texts import BROADCAST_PRESETS
     counts = wb.audience_counts()
-    aud_opts = "".join(f'<option value="{k}">{tpl.esc(l)} — {tpl.fmt_num(counts.get(k, 0))}</option>' for k, l in wb.AUDIENCES)
     kb_opts = "".join(f'<option value="{k}">{tpl.esc(l)}</option>' for k, l in wb.KEYBOARDS)
-    preset_opts = '<option value="">— свой текст —</option>' + "".join(
+    preset_opts = '<option value="">— написать свой текст —</option>' + "".join(
         f'<option value="{tpl.esc(pid)}" data-text="{tpl.esc(vals[1]["ru"])}">{tpl.esc(vals[0])}</option>'
         for pid, vals in BROADCAST_PRESETS.items())
+    aud_cards = "".join(
+        f'<label class="aud-card"><input type="radio" name="audience" value="{k}" data-count="{counts.get(k, 0)}"{" checked" if k == "all" else ""}>'
+        f'<b>{tpl.esc(l)}</b><span>{tpl.fmt_num(counts.get(k, 0))} чел.</span></label>' for k, l in wb.AUDIENCES)
     active = [j for j in wb.JOBS.values() if j.status in ("queued", "running")]
     banner = ""
     if active:
         j = active[0]
         banner = (f'<div class="alert info">Сейчас идёт рассылка <b>{tpl.esc(j.id)}</b>: {tpl.fmt_num(j.done)} из {tpl.fmt_num(j.total)}. '
                   f'<a href="/admin/broadcast/{tpl.esc(j.id)}">Открыть прогресс →</a></div>')
-    form = f"""
-    <form method="post" action="/admin/broadcast" id="bc-form" enctype="multipart/form-data" data-confirm="Запустить рассылку? Остановить её можно будет на странице прогресса."
-          data-confirm-ok="Запустить">
-      {tpl.csrf_input(csrf)}
+
+    def step(n: int, title: str, hint: str, inner: str) -> str:
+        return (f'<section class="step-card"><div class="step-head"><span class="step-n">{n}</span>'
+                f'<div><h3>{tpl.esc(title)}</h3><p>{tpl.esc(hint)}</p></div></div>{inner}</section>')
+
+    s1 = step(1, "Что написать", "Можно взять готовый шаблон или написать своё. Текст сам переведётся на язык каждого получателя.", f"""
       <div class="field"><label for="preset">Шаблон</label><select id="preset" data-bc-preset>{preset_opts}</select></div>
       <div class="field"><label for="txt">Текст сообщения</label>
         <div class="fmt-bar" role="toolbar" aria-label="Форматирование">
@@ -1036,41 +1039,42 @@ async def broadcast(request: aioweb.Request) -> aioweb.Response:
           <button type="button" class="chip" data-wrap="`" title="Код"><code>{{}}</code></button>
           <button type="button" class="chip" data-link title="Ссылка">🔗 Ссылка</button>
         </div>
-        <textarea id="txt" name="text" maxlength="3500" required class="tall" placeholder="Привет! …"></textarea>
+        <textarea id="txt" name="text" maxlength="3500" required class="tall" placeholder="Напиши сообщение…"></textarea>
         <div class="counter" data-counter-for="#txt"></div>
-        <span class="dim small">**жирный**, *курсив*, __подчёркнутый__, ~~зачёркнутый~~, `код`, [текст](https://ссылка). Автоматически переводится на язык получателя.</span>
-      </div>
-      <div class="grid g2">
-        <div class="field"><label for="aud">Кому</label><select id="aud" name="audience">{aud_opts}</select></div>
-        <div class="field"><label for="kb">Кнопки бота под сообщением</label><select id="kb" name="kb">{kb_opts}</select></div>
-      </div>
-      <div class="field"><label for="img">Картинка (необязательно, JPG / PNG / WEBP до 10 МБ)</label>
-        <input id="img" name="image" type="file" accept="image/jpeg,image/png,image/webp">
-        <span class="dim small">Если текст длиннее 1024 символов, он уйдёт следующим сообщением под картинкой.</span></div>
-      <div class="field"><label for="btns">Свои кнопки со ссылками</label>
+      </div>""")
+    s2 = step(2, "Картинка и кнопки", "Это необязательно. Картинка идёт над текстом, кнопки — под ним.", f"""
+      <div class="field"><label for="img">Картинка (JPG, PNG или WEBP до 10 МБ)</label>
+        <input id="img" name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+      <div class="field"><label for="btns">Кнопки со ссылками</label>
         <textarea id="btns" name="buttons" class="short" placeholder="Открыть сайт | https://example.com&#10;Канал | https://t.me/channel && Чат | https://t.me/chat"></textarea>
-        <span class="dim small">Одна строка — один ряд. Несколько кнопок в ряду — через <code>&amp;&amp;</code>. До 8 рядов, до 3 кнопок в ряду.</span></div>
+        <span class="dim small">Каждая строка — отдельный ряд. Формат: <code>Текст | ссылка</code>. Несколько кнопок в одном ряду — через <code>&amp;&amp;</code>.</span></div>
+      <div class="field"><label for="kb">Готовые кнопки бота</label><select id="kb" name="kb">{kb_opts}</select></div>""")
+    s3 = step(3, "Кому отправить", "Забаненные не получают рассылку ни при каком выборе.", f'<div class="aud-grid">{aud_cards}</div>')
+    s4 = step(4, "Когда отправить", "По умолчанию — сразу после нажатия кнопки «Запустить».", """
       <div class="grid g2">
-        <div class="field"><label for="sch">Отправить позже (МСК, необязательно)</label><input id="sch" name="schedule" type="datetime-local"></div>
-        <div class="field"><span class="lab">Параметры</span>
-          <label class="check"><input type="checkbox" name="silent" value="1"> Без звука уведомления</label></div>
-      </div>
-      <div class="row mt-2">
-        <button class="btn" type="submit">Запустить рассылку</button>
-        <button class="btn ghost" type="submit" formaction="/admin/broadcast/test" data-no-confirm>🧪 Тест мне</button>
-      </div>
-    </form>"""
-    preview = """
+        <div class="field"><label for="sch">Запланировать на (МСК)</label><input id="sch" name="schedule" type="datetime-local"><span class="dim small">Оставь пустым, чтобы отправить сразу.</span></div>
+        <div class="field"><span class="lab">Уведомление</span><label class="check"><input type="checkbox" name="silent" value="1"> Без звука</label></div>
+      </div>""")
+    preview = f"""
     <div class="phone-preview"><div class="bubble" id="bc-preview" data-empty="Здесь появится предпросмотр сообщения…"></div>
       <div class="bubble-btns" id="bc-preview-btns"></div></div>"""
-    body = (banner + '<div class="grid g-main">' + tpl.panel("Новая рассылка", form)
-            + "<div>" + tpl.panel("Предпросмотр", preview, sub="как увидит пользователь")
-            + tpl.panel("Как это работает", '<ul class="muted tips"><li>Забаненные не получают рассылку.</li>'
-                        '<li>Тексты переводятся на язык каждого пользователя.</li>'
-                        '<li>«Тест мне» присылает сообщение только тебе в Telegram.</li>'
-                        '<li>Запланированная рассылка пропадёт, если бот перезапустится до времени отправки.</li></ul>')
-            + "</div></div>"
-            + tpl.panel("История рассылок", f'<div id="view" data-live data-interval="15">{_bc_history_table()}</div>', flat=True))
+    summary = f"""
+    <div class="bc-summary" id="bc-summary" data-delay="{wb.BROADCAST_DELAY_SEC}">
+      <div class="stat-line"><span>Получателей</span><b data-sum-count>—</b></div>
+      <div class="stat-line"><span>Примерно займёт</span><b data-sum-time>—</b></div>
+      <div class="stat-line"><span>Картинка</span><b data-sum-img>нет</b></div>
+      <div class="row mt-2"><button class="btn grow" type="submit">🚀 Запустить рассылку</button></div>
+      <div class="row mt-1"><button class="btn ghost grow" type="submit" formaction="/admin/broadcast/test" data-no-confirm>🧪 Прислать тест мне</button></div>
+      <p class="dim small mt-1 mb-0">Сначала жми «Прислать тест» — сообщение придёт только тебе в Telegram.</p>
+    </div>"""
+    form = f"""
+    <form method="post" action="/admin/broadcast" id="bc-form" enctype="multipart/form-data" class="bc-layout"
+          data-confirm="Запустить рассылку? Остановить её можно будет на странице прогресса." data-confirm-ok="Запустить">
+      {tpl.csrf_input(csrf)}
+      <div class="bc-main">{s1}{s2}{s3}{s4}</div>
+      <aside class="bc-side">{tpl.panel("Предпросмотр", preview, sub="как увидит пользователь")}{tpl.panel("Итог", summary)}</aside>
+    </form>"""
+    body = (banner + form + tpl.panel("История рассылок", f'<div id="view" data-live data-interval="15">{_bc_history_table()}</div>', flat=True))
     if _fragment(request):
         return aioweb.Response(text=_bc_history_table(), content_type="text/html")
     return _respond(request, rec, csrf, "Рассылки", body, "broadcast")
@@ -1560,6 +1564,8 @@ def _event_html(item: Dict[str, Any]) -> str:
         user, url = parsed["user"], parsed["url"]
         if category == "dlerr" and "лимит" in title.lower():
             tone = "warn"
+        if category in ("user", "botstart", "botstop", "pyerror"):
+            title = label  # один заголовок вместо «Приход пользователя» + бейдж «Новый пользователь»
     else:
         icon_e, tone = ("🖥", "info") if source == "web" else ("📄", "mute")
         label = ACTION_LABELS.get(action, action or "Событие")
@@ -1594,7 +1600,7 @@ def _event_html(item: Dict[str, Any]) -> str:
     text = str(parsed.get("text") or detail)
     search = f"{title} {label} {category} {action} {item.get('actor', '')} {text}".lower()
     src_badge = f'<span class="badge mute src">{tpl.esc(SOURCE_LABELS.get(source, source))}</span>'
-    kind_badge = f'<span class="badge {tpl.esc(tone)}">{tpl.esc(label)}</span>' if label != title else ""
+    kind_badge = f'<span class="badge {tpl.esc(tone)}">{tpl.esc(label)}</span>' if label != title and category not in ("user",) else ""
     hhmm = datetime.fromtimestamp(ts, config.MSK_TZ).strftime("%H:%M") if ts else "—"
     eid = str(item.get("id") or "")
     href = f"/admin/logs/{tpl.esc(eid)}" if eid else ""
@@ -1775,8 +1781,10 @@ async def stats(request: aioweb.Request) -> aioweb.Response:
         tpl.kpi_card("В среднем", round(s.average), foot="на точку"),
         tpl.kpi_card("Пик", s.peak_value, foot=s.peak_label, tone="gold"),
     ]
+    bp = "month" if period == "all" else period
+    drill = [f"/admin/stats/detail?p={bp}&k={b.key}" for b in s.buckets]
     chart = charts.bar_chart([b.label for b in s.buckets], [b.full for b in s.buckets],
-                             [(s.title, s.values)], title=s.title)
+                             [(s.title, s.values)], title=s.title, hrefs=drill)
     table_rows = []
     for r in analytics.rows_table(period, metric):
         table_rows.append([tpl.esc(r["full"]), tpl.fmt_num(r["video"]), tpl.fmt_num(r["photo"]), tpl.fmt_num(r["audio"]),
@@ -1802,6 +1810,7 @@ async def stats(request: aioweb.Request) -> aioweb.Response:
         + tpl.panel("По платформам (всё время)", charts.hbars(src, empty="Платформы ещё не накоплены"))
         + tpl.panel("Топ пользователей", tpl.table(["#", "Пользователь", "Загрузок"], top_rows, "Нет данных", num=(2,)))
         + "</div>"
+        + _activity_panels(90)
         + tpl.panel("Таблица по периодам", table_html, flat=True)
     )
     body = inner if _fragment(request) else f'<div id="view" class="live-box" data-live data-interval="30">{inner}</div>'
@@ -1848,6 +1857,7 @@ async def errors(request: aioweb.Request) -> aioweb.Response:
         [(_stage_name(st), per_stage[st]) for st in stages] or [("Ошибки", s.values)],
         unit="", title="Ошибки по стадиям",
         empty_text="Ошибок за этот период нет — отличная работа 🎉",
+        hrefs=[f"/admin/stats/detail?p={'month' if period == 'all' else period}&k={b.key}" for b in bs],
     ) + charts.legend([_stage_name(st) for st in stages])
     peak_note = (f'<p class="dim small mt-1 mb-0">Пик: <b>{tpl.fmt_num(s.peak_value)}</b> — {tpl.esc(s.peak_label)}</p>'
                  if s.peak_value else "")
@@ -2154,7 +2164,7 @@ async def log_detail(request: aioweb.Request) -> aioweb.Response:
     if err:
         return err
     rec, csrf = auth  # type: ignore[misc]
-    from core.log_events import meta_for, parse_event, plain
+    from core.log_events import meta_for, parse_event
     eid = request.match_info["eid"]
     item, records, idx = _find_record(eid)
     if not item:
@@ -2311,6 +2321,241 @@ async def logs_export(request: aioweb.Request) -> aioweb.Response:
     return _logs_response(request, rec, csrf, export=True)
 
 
+def _activity_panels(days: int) -> str:
+    """Когда активнее всего + топы за последние N дней (по истории скачиваний)."""
+    from web import activity, charts
+    a = activity.analyze(time.time() - days * 86400)
+    heat = charts.heatmap(a["heat"], ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"])
+    wd_max = max(range(7), key=lambda i: a["weekdays"][i]) if a["total"] else 0
+    peaks = ('<div class="peak-row">'
+             f'{tpl.badge("Пик: " + activity.peak_text(a["hours"]), "acc")} '
+             f'{tpl.badge("Лучшее окно для рассылки: " + activity.best_window(a["hours"]), "gold")} '
+             f'{tpl.badge("Самый активный день: " + ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"][wd_max], "info")}</div>') if a["total"] else ""
+    hours_chart = charts.bar_chart([f"{h:02d}" for h in range(24)], [f"{h:02d}:00–{(h + 1) % 24:02d}:00" for h in range(24)],
+                                   [("Скачиваний", a["hours"])], title="Активность по часам", unit="шт.")
+    top_users = [[f'<span class="rank">{i + 1}</span>', f'<a href="/admin/users/{u}">{tpl.esc(store.get_user_label(u) or u)}</a>', tpl.fmt_num(n)]
+                 for i, (u, n) in enumerate(activity.top(a["users"], 15))]
+    link_rows = [[tpl.esc(_short_url(u, 52)), tpl.fmt_num(n)] for u, n in activity.top(a["links"], 10) if n > 1]
+    return (
+        tpl.panel("Когда бот активнее всего", f'<div class="chart-box">{heat}</div>{peaks}', sub=f"последние {days} дней, время МСК")
+        + '<div class="grid g2">'
+        + tpl.panel("Активность по часам", f'<div class="chart-box">{hours_chart}</div>')
+        + tpl.panel("Топ платформ", charts.hbars(activity.top(a["sources"], 8), empty="Данных пока нет") + '<div class="mt-2">' + charts.donut(
+            [({"video": "Видео", "photo": "Фото", "audio": "Звук"}.get(k, k), v) for k, v in a["kinds"].items()], center_label="скачиваний") + "</div>")
+        + "</div>"
+        + '<div class="grid g2">'
+        + tpl.panel("Топ пользователей", tpl.table(["#", "Пользователь", "Скачиваний"], top_users, "Данных пока нет", num=(2,)), sub=f"{days} дней")
+        + tpl.panel("Самые частые ссылки", tpl.table(["Ссылка", "Раз"], link_rows, "Повторяющихся ссылок нет", num=(1,)), sub="что качают чаще всего")
+        + "</div>"
+    )
+
+
+def _neighbor_key(period: str, key: str, step: int) -> Optional[str]:
+    from datetime import datetime as _dt
+    try:
+        if period == "day":
+            return (_dt.strptime(key, "%Y-%m-%d") + timedelta(days=step)).strftime("%Y-%m-%d")
+        if period == "week":
+            y, w = key.split("-W")
+            d = _dt.fromisocalendar(int(y), int(w), 1) + timedelta(weeks=step)
+            iso = d.isocalendar()
+            return f"{iso.year}-W{iso.week:02d}"
+        if period == "month":
+            y, m = (int(x) for x in key.split("-"))
+            m += step
+            y += (m - 1) // 12
+            m = (m - 1) % 12 + 1
+            return f"{y}-{m:02d}"
+        if period == "year":
+            return str(int(key) + step)
+    except (ValueError, KeyError):
+        return None
+    return None
+
+
+async def stats_detail(request: aioweb.Request) -> aioweb.Response:
+    auth, err = _guard(request, "stats")
+    if err:
+        return err
+    rec, csrf = auth  # type: ignore[misc]
+    from web import activity, analytics, charts
+    period = request.query.get("p", "day")
+    key = request.query.get("k", "")
+    rng = activity.bucket_range(period, key) if period in ("day", "week", "month", "year") else None
+    if not rng:
+        return _redirect("/admin/stats", "Не удалось открыть этот период.", "err")
+    start, end, label = rng
+    a = activity.analyze(start, end)
+    data = analytics._get(analytics.STORE_MODE[period], key)
+    fn = analytics.METRICS
+    err_data = (data.get("errors") or {})
+    cards = tpl.kpi_grid([
+        tpl.kpi_card("Видео", fn["video"][1](data), icon_name="download"), tpl.kpi_card("Фото", fn["photo"][1](data)),
+        tpl.kpi_card("Новых пользователей", fn["users"][1](data), icon_name="users"),
+        tpl.kpi_card("Ошибок", fn["errors"][1](data), tone=("bad" if fn["errors"][1](data) else ""), icon_name="errors"),
+    ])
+    prev_k, next_k = _neighbor_key(period, key, -1), _neighbor_key(period, key, 1)
+    nav = ('<div class="row mb-2">'
+           + f'<a class="btn ghost small" href="/admin/stats/detail?p={period}&k={prev_k}">← Раньше</a>' if prev_k else "")
+    nav += (f'<a class="btn ghost small" href="/admin/stats/detail?p={period}&k={next_k}">Позже →</a>' if next_k and end < time.time() else "")
+    nav += '<a class="btn ghost small" href="/admin/stats">К статистике</a></div>'
+
+    hours_chart = charts.bar_chart([f"{h:02d}" for h in range(24)], [f"{h:02d}:00–{(h + 1) % 24:02d}:00" for h in range(24)],
+                                   [("Скачиваний", a["hours"])], title="Активность по часам", unit="шт.",
+                                   empty_text="По этому периоду нет записей истории скачиваний")
+    peaks = (f'<div class="peak-row">{tpl.badge("Пик: " + activity.peak_text(a["hours"]), "acc")} '
+             f'{tpl.badge("Окно из 3 часов: " + activity.best_window(a["hours"]), "gold")} '
+             f'{tpl.badge("Уникальных людей: " + tpl.fmt_num(len(a["users"])), "info")}</div>') if a["total"] else ""
+    extra = ""
+    if end - start > 86400 * 1.5:
+        wd = charts.bar_chart(list(analytics.WEEKDAYS), ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"],
+                              [("Скачиваний", a["weekdays"])], title="По дням недели", unit="шт.")
+        dkeys = sorted(a["days"])
+        daily = charts.bar_chart([k[8:] for k in dkeys], [k for k in dkeys], [("Скачиваний", [a["days"][k] for k in dkeys])], title="По дням",
+                                 unit="шт.", hrefs=[f"/admin/stats/detail?p=day&k={k}" for k in dkeys])
+        extra = ('<div class="grid g2">' + tpl.panel("По дням недели", f'<div class="chart-box">{wd}</div>')
+                 + tpl.panel("По дням периода", f'<div class="chart-box">{daily}</div>', sub="нажми на день") + "</div>")
+    top_users = [[f'<span class="rank">{i + 1}</span>', f'<a href="/admin/users/{u}">{tpl.esc(store.get_user_label(u) or u)}</a>', tpl.fmt_num(n)]
+                 for i, (u, n) in enumerate(activity.top(a["users"], 15))]
+    link_rows = [[tpl.esc(_short_url(u, 56)), tpl.fmt_num(n)] for u, n in activity.top(a["links"], 10)]
+    stage_items = [(_stage_name(k), v) for k, v in sorted((err_data.get("by_stage") or {}).items(), key=lambda x: -x[1])]
+    body = (nav + cards
+            + tpl.panel("Когда был активнее", f'<div class="chart-box">{hours_chart}</div>{peaks}', sub="время МСК · по истории скачиваний (до 300 последних у каждого человека)")
+            + extra
+            + '<div class="grid g2">' + tpl.panel("Топ пользователей", tpl.table(["#", "Пользователь", "Скачиваний"], top_users, "Нет записей", num=(2,)))
+            + tpl.panel("Платформы", charts.hbars(activity.top(a["sources"], 8), empty="Нет записей")) + "</div>"
+            + '<div class="grid g2">' + tpl.panel("Самые частые ссылки", tpl.table(["Ссылка", "Раз"], link_rows, "Нет записей", num=(1,)))
+            + tpl.panel("Ошибки по стадиям", charts.hbars(stage_items, empty="Ошибок не было 🎉")) + "</div>")
+    return _respond(request, rec, csrf, "Детали периода", body, "stats", subtitle=label)
+
+
+# ------------------------------------------------------------------ audience
+async def audience(request: aioweb.Request) -> aioweb.Response:
+    auth, err = _guard(request, "audience")
+    if err:
+        return err
+    rec, csrf = auth  # type: ignore[misc]
+    from core import onboarding as ob
+    from web import analytics, charts
+    from i18n import LANGUAGES, get_lang
+    profiles = store.data.get("profiles", {}) or {}
+    all_ids = [int(u) for u in store.get_all_user_ids()]
+    total = max(1, len(all_ids))
+    cap = ob.captcha_summary()
+    answers = ob.survey_counts()
+    answered = sum(n for _k, n in answers)
+    susp = [(u, p) for u, p in profiles.items() if p.get("suspicious")]
+    pass_rate = (cap["passed"] / cap["shown"] * 100) if cap["shown"] else 0
+
+    cards = tpl.kpi_grid([
+        tpl.kpi_card("Прошли капчу", f"{pass_rate:.0f}%", foot=f"{tpl.fmt_num(cap['passed'])} из {tpl.fmt_num(cap['shown'])}", icon_name="admins"),
+        tpl.kpi_card("С первой попытки", f"{cap['first_try_pct']:.0f}%", foot=f"в среднем {ob.human_seconds(cap['avg_secs'])}"),
+        tpl.kpi_card("Подозрительные", len(susp), tone=("bad" if susp else ""), foot=f"из {tpl.fmt_num(len(profiles))} проверенных", icon_name="errors"),
+        tpl.kpi_card("Ответили на опрос", answered, foot=f"{answered / total * 100:.0f}% базы", icon_name="users"),
+    ])
+
+    survey_items = [(f"{ob.SURVEY_EMOJI.get(k, '')} {ob.SURVEY_LABELS_RU.get(k, k)}", n) for k, n in answers]
+    pending_n = len(wb_audience("survey"))
+    send_btn = (f'<form method="post" action="/admin/audience/survey" data-confirm="Отправить опрос {pending_n} пользователям, которые ещё не ответили?" data-confirm-ok="Отправить">'
+                f'{tpl.csrf_input(csrf)}<button class="btn small" type="submit"{" disabled" if not pending_n else ""}>Отправить опрос тем, кто не ответил ({tpl.fmt_num(pending_n)})</button></form>')
+    survey_html = (charts.donut(survey_items, center_label="ответов") if survey_items else tpl.empty_state("Ответов пока нет", "Опрос показывается новым пользователям после выбора языка. Остальным его можно разослать кнопкой справа."))
+    survey_panel = tpl.panel("Откуда узнали о боте", survey_html + ('<div class="mt-2">' + charts.hbars(survey_items, total=answered or None) + "</div>" if survey_items else ""),
+                             actions=send_btn, sub="ответы кнопками")
+
+    srcs: Dict[str, int] = {}
+    for p in profiles.values():
+        k = p.get("source") or "прямой заход"
+        srcs[k] = srcs.get(k, 0) + 1
+    src_panel = tpl.panel("Метки /start (откуда пришли)", charts.hbars(sorted(srcs.items(), key=lambda x: -x[1]), empty="Меток пока нет — используй ссылки вида t.me/бот?start=метка"),
+                          sub="параметр после /start")
+
+    att = cap["by_attempt"]
+    att_items = [(f"{i} попытка" if i == 1 else f"{i} попытки", att.get(i, 0)) for i in (1, 2, 3)]
+    kind_names = {"animal": "Найди животное", "count": "Сколько животных"}
+    kind_rows = [[tpl.esc(kind_names.get(k, k)), tpl.fmt_num(n), f"{pct:.0f}%"] for k, (pct, n) in cap["by_kind"].items()]
+    cap_panel = tpl.panel("Капча", tpl.kpi_grid([
+        tpl.kpi_card("Показано", cap["shown"]), tpl.kpi_card("Провалили", cap["failed"], tone=("bad" if cap["failed"] else "")),
+        tpl.kpi_card("Блокировок", cap["blocked"]), tpl.kpi_card("Среднее время", ob.human_seconds(cap["avg_secs"]))])
+        + '<div class="grid g2"><div><h3 class="mb-1">С какой попытки прошли</h3>' + charts.hbars(att_items, empty="Данных пока нет") + "</div>"
+        + '<div><h3 class="mb-1">По видам капчи</h3>' + tpl.table(["Капча", "Показов", "Успех"], kind_rows, "Данных пока нет", num=(1, 2)) + "</div></div>")
+
+    chosen: Dict[str, int] = {}
+    for u in all_ids:
+        chosen[get_lang(u)] = chosen.get(get_lang(u), 0) + 1
+    lang_panel = tpl.panel("Языки пользователей", charts.donut([(LANGUAGES.get(k, k), v) for k, v in sorted(chosen.items(), key=lambda x: -x[1])], center_label="человек"))
+    tg_langs: Dict[str, int] = {}
+    for p in profiles.values():
+        k = p.get("lang_tg") or "не указан"
+        tg_langs[k] = tg_langs.get(k, 0) + 1
+    tglang_panel = tpl.panel("Язык в Telegram у новичков", charts.hbars(sorted(tg_langs.items(), key=lambda x: -x[1]), empty="Данных пока нет"))
+
+    years: Dict[int, int] = {}
+    for u in all_ids:
+        y = ob.estimate_account_year(u)
+        years[y] = years.get(y, 0) + 1
+    ys = sorted(years)
+    age_panel = tpl.panel("Возраст аккаунтов (по ID, примерно)",
+                          charts.bar_chart([str(y) for y in ys], [f"~{y} год" for y in ys], [("Пользователей", [years[y] for y in ys])], title="Возраст аккаунтов"),
+                          sub="Telegram не отдаёт дату регистрации — это оценка по номеру ID")
+
+    levels = {"low": 0, "mid": 0, "high": 0}
+    for p in profiles.values():
+        levels[p.get("level", "low")] = levels.get(p.get("level", "low"), 0) + 1
+    flag_counts = {"нет фото": 0, "нет username": 0, "нет описания": 0, "нет подарков": 0}
+    for p in profiles.values():
+        fl = p.get("flags", {})
+        flag_counts["нет фото"] += 1 if fl.get("photo") is False else 0
+        flag_counts["нет username"] += 1 if fl.get("username") is False else 0
+        flag_counts["нет описания"] += 1 if fl.get("bio") is False else 0
+        flag_counts["нет подарков"] += 1 if fl.get("gifts") is False else 0
+    prof_panel = tpl.panel("Качество профилей новичков", '<div class="grid g2"><div>' + charts.donut(
+        [("Обычные", levels["low"]), ("Сомнительные", levels["mid"]), ("Подозрительные", levels["high"])], center_label="профилей")
+        + "</div><div>" + charts.hbars(sorted(flag_counts.items(), key=lambda x: -x[1]), empty="Данных пока нет") + "</div></div>")
+
+    srows = []
+    for u, p in sorted(susp, key=lambda x: -int(x[1].get("ts", 0)))[:25]:
+        srows.append([f'<a href="/admin/users/{int(u)}">{tpl.esc(store.get_user_label(int(u)))}</a><div class="dim small mono">{u}</div>',
+                      tpl.badge(str(p.get("score")), "bad"), tpl.esc(", ".join(p.get("reasons", [])) or "—"),
+                      tpl.time_tag(p.get("ts")) if p.get("ts") else "—"])
+    susp_panel = tpl.panel("Подозрительные аккаунты", tpl.table(["Пользователь", "Оценка", "Почему", "Когда"], srows, "Подозрительных нет"), flat=True,
+                           sub="оценка ≥ 5: пустой профиль, новый аккаунт, быстрая капча…")
+
+    nd = analytics.buckets("day", count=30)
+    new_chart = charts.bar_chart([b.label for b in nd], [b.full for b in nd], [("Новых", [int(b.data.get("users_new", 0)) for b in nd])], title="Новые пользователи")
+    body = (cards + tpl.panel("Новые пользователи по дням", f'<div class="chart-box">{new_chart}</div>', sub="30 дней")
+            + '<div class="grid g2">' + survey_panel + src_panel + "</div>" + cap_panel
+            + '<div class="grid g2">' + lang_panel + tglang_panel + "</div>" + prof_panel + age_panel + susp_panel)
+    return _respond(request, rec, csrf, "Аудитория", body, "audience")
+
+
+def wb_audience(key: str) -> List[int]:
+    from core import web_broadcast as wb
+    return wb.audience_ids(key)
+
+
+async def audience_survey(request: aioweb.Request) -> aioweb.Response:
+    auth, err = _guard(request, "broadcast")
+    if err:
+        return err
+    rec, csrf = auth  # type: ignore[misc]
+    form = await request.post()
+    if not _csrf_ok(request, csrf, form):
+        return _redirect("/admin/audience", "Сессия устарела, повторите.", "err")
+    bot = request.app.get("bot")
+    if bot is None:
+        return _redirect("/admin/audience", "Бот ещё не готов.", "err")
+    from core import web_broadcast as wb
+    if any(j.status in ("queued", "running") for j in wb.JOBS.values()):
+        return _redirect("/admin/audience", "Уже идёт другая рассылка — дождись её окончания.", "err")
+    if not wb.audience_ids("survey"):
+        return _redirect("/admin/audience", "Все уже ответили.", "err")
+    actor = rec.get("username") or "web"
+    job = wb.create_survey_job(actor)
+    wb.start_job(bot, job)
+    store.web_audit_append(actor, "broadcast", f"{job.id} · опрос «Откуда узнали»")
+    return _redirect(f"/admin/broadcast/{job.id}", "Опрос рассылается.")
+
+
 # ------------------------------------------------------------------ setup
 async def public_home(request: aioweb.Request) -> aioweb.Response:
     return aioweb.Response(text=tpl.home_page(), content_type="text/html")
@@ -2351,6 +2596,9 @@ def add_routes(app: aioweb.Application) -> None:
     app.router.add_get("/admin/premium", premium)
     app.router.add_post("/admin/premium", premium_post)
     app.router.add_get("/admin/broadcast", broadcast)
+    app.router.add_get("/admin/stats/detail", stats_detail)
+    app.router.add_get("/admin/audience", audience)
+    app.router.add_post("/admin/audience/survey", audience_survey)
     app.router.add_post("/admin/broadcast", broadcast_post)
     app.router.add_post("/admin/broadcast/test", broadcast_test)
     app.router.add_get("/admin/broadcast/{job_id}", broadcast_job)

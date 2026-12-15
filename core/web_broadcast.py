@@ -70,11 +70,12 @@ class Job:
     errors: List[str] = field(default_factory=list)
     stop: bool = False
     had_image: bool = False
+    kind: str = "message"            # message | survey
     task: Optional["asyncio.Task"] = None
 
     def public(self) -> Dict[str, Any]:
         d = {k: getattr(self, k) for k in (
-            "id", "created_by", "text", "audience", "kb_kind", "buttons", "silent", "status",
+            "id", "created_by", "text", "audience", "kb_kind", "buttons", "silent", "status", "kind",
             "total", "done", "ok", "blocked", "fail", "created_ts", "scheduled_ts", "started_ts",
             "finished_ts", "langs", "errors")}
         d["has_image"] = bool(self.image) or self.had_image
@@ -85,6 +86,8 @@ JOBS: Dict[str, Job] = {}
 
 
 def audience_label(key: str) -> str:
+    if key == "survey":
+        return "Опрос: кто ещё не ответил"
     return dict(AUDIENCES).get(key, key)
 
 
@@ -96,7 +99,10 @@ def audience_ids(key: str) -> List[int]:
     seen = store.data.get("last_seen", {}) or {}
     now = time.time()
 
-    if key == "premium":
+    if key == "survey":
+        from core import onboarding as ob
+        ids = [u for u in everyone if not ob.has_answered(u)]
+    elif key == "premium":
         ids = [u for u in everyone if u in premium]
     elif key == "free":
         ids = [u for u in everyone if u not in premium]
@@ -217,7 +223,61 @@ def create_job(created_by: str, text: str, audience: str, kb_kind: str, buttons,
 
 
 def start_job(bot, job: Job) -> None:
-    job.task = asyncio.create_task(_execute(bot, job))
+    job.task = asyncio.create_task(_execute_survey(bot, job) if job.kind == "survey" else _execute(bot, job))
+
+
+def create_survey_job(created_by: str) -> Job:
+    job = Job(id=secrets.token_hex(4), created_by=created_by, text="Опрос «Откуда вы узнали о боте?» (кнопки, 6 языков)",
+              audience="survey", kind="survey", silent=True)
+    JOBS[job.id] = job
+    return job
+
+
+async def _execute_survey(bot, job: Job) -> None:
+    """Рассылка опроса всем, кто ещё не ответил: текст и кнопки — на языке пользователя."""
+    from core import onboarding as ob
+    from core.logging_channel import log_event
+    from i18n import get_lang
+    try:
+        users = audience_ids("survey")
+        job.total, job.status, job.started_ts = len(users), "running", int(time.time())
+        _remember(job)
+        for u in users:
+            if job.stop:
+                break
+            lg = get_lang(u)
+            job.langs[lg] = job.langs.get(lg, 0) + 1
+            try:
+                await bot.send_message(u, ob.SURVEY_TEXT.get(lg, ob.SURVEY_TEXT["ru"]), parse_mode="HTML",
+                                       reply_markup=ob.survey_kb(lg), disable_notification=True)
+                job.ok += 1
+            except TelegramRetryAfter as exc:
+                await asyncio.sleep(int(getattr(exc, "retry_after", 3)) + 1)
+                job.fail += 1
+            except Exception as exc:  # noqa: BLE001
+                low = str(exc).lower()
+                if any(h in low for h in _BLOCKED_HINTS):
+                    job.blocked += 1
+                else:
+                    job.fail += 1
+                    if len(job.errors) < 30:
+                        job.errors.append(f"{u}: {str(exc)[:120]}")
+            job.done += 1
+            if job.done % 20 == 0:
+                _remember(job)
+            await asyncio.sleep(BROADCAST_DELAY_SEC)
+        job.status = "stopped" if job.stop else "done"
+    except Exception as exc:  # noqa: BLE001
+        log.exception("survey broadcast failed")
+        job.status = "failed"
+        job.errors.append(f"{type(exc).__name__}: {exc}"[:200])
+    finally:
+        job.finished_ts = int(time.time())
+        _remember(job)
+        with contextlib.suppress(Exception):
+            await log_event(bot, "broadcast", ["📣 Категория: <b>Опрос «Откуда узнали»</b>",
+                                                f"✅ Доставлено: <b>{job.ok}/{job.total}</b> · 🚫 заблокировали: <b>{job.blocked}</b>",
+                                                f"🆔 Рассылка: <code>{job.id}</code>"])
 
 
 def stop_job(job_id: str) -> bool:

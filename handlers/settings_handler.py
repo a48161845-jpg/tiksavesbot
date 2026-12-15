@@ -101,6 +101,10 @@ async def lang_cb(call: CallbackQuery):
         with contextlib.suppress(Exception):
             await call.message.delete()
         await call.message.answer(tr(action, START_TEXT), parse_mode="HTML")
+        from core import onboarding as ob
+        await ob.finalize_new_user(call.bot, uid, label)   # единственное событие «Новый пользователь»
+        if not ob.has_answered(uid):
+            await ob.send_survey(call.bot, uid, action)    # «Откуда вы узнали о боте?»
         return
     with contextlib.suppress(Exception):
         await call.message.edit_text(settings_text(action), parse_mode="HTML", reply_markup=lang_kb(action))

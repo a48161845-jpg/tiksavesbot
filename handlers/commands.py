@@ -7,14 +7,14 @@ from aiogram.types import Message, LinkPreviewOptions
 from core.globals_state import dp
 from core.config import log
 from core.helpers import (
-    html_escape, is_admin, has_bot_permission,
-    parse_stats_mode, parse_date_token,
+    html_escape, is_admin, parse_stats_mode,
+    parse_date_token,
 )
 from core.storage import store
 from i18n import tr, get_lang, has_lang
 from core.user_label import resolve_user_label
 from core.gates import gate_message
-from core.logging_channel import log_event, log_admin_action_to_channel, format_user_for_log
+from core.logging_channel import log_event, format_user_for_log
 from core.admin_log_file import log_admin
 from ui.keyboards import (
     START_TEXT,
@@ -22,13 +22,8 @@ from ui.keyboards import (
     DONATE_TEXT,
     help_kb,
     donate_main_kb,
-    admin_menu_kb,
 )
 from core.stats import (
-    send_stats_message,
-    send_stats_range_message,
-    send_top_message,
-    send_top_range_message,
     _user_stats_text,
     _user_stats_period_text,
     _user_stats_range_text,
@@ -42,15 +37,9 @@ async def start_cmd(message: Message, command: CommandObject):
     store.set_user_label(uid, label)
 
     is_new = store.register(uid)
-    if is_new:
-        await log_event(
-            message.bot,
-            "user",
-            [
-                "👋 Категория: <b>Приход пользователя</b>",
-                f"👤 User/id: <b>{format_user_for_log(label, uid)}</b>",
-            ],
-        )
+    if is_new:  # капча выключена (CAPTCHA_ENABLED=0): событие «Новый пользователь» всё равно пишем один раз
+        from core.onboarding import finalize_new_user
+        await finalize_new_user(message.bot, uid, label)
 
     if not await gate_message(message, label):
         return

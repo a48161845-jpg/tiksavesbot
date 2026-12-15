@@ -72,6 +72,7 @@ def bar_chart(
     stacked: bool = True,
     empty_text: str = "Данных за этот период пока нет",
     title: str = "",
+    hrefs: Optional[Sequence[str]] = None,
 ) -> str:
     """Столбчатая диаграмма. series — [(название, значения)], цвета c0, c1, … по порядку."""
     n = len(labels)
@@ -133,9 +134,12 @@ def bar_chart(
                 tip_lines.append(f"{name}: {fmt_num(vals[i])}{(' ' + unit) if unit else ''}")
         if len(series) > 1 and stacked:
             tip_lines.append(f"Всего: {fmt_num(totals[i])}")
+        link_attr = f' data-href="{esc(hrefs[i])}"' if hrefs and i < len(hrefs) and hrefs[i] else ""
+        if link_attr:
+            tip_lines.append("Нажми — подробности ›")
         parts.append(
-            f'<rect class="hit" x="{left + slot * i:.1f}" y="{up}" width="{slot:.1f}" height="{plot_h}" '
-            f'data-tip="{esc("|".join(tip_lines))}"/>'
+            f'<rect class="hit{" clickable" if link_attr else ""}" x="{left + slot * i:.1f}" y="{up}" width="{slot:.1f}" height="{plot_h}" '
+            f'data-tip="{esc("|".join(tip_lines))}"{link_attr}/>'
         )
         if i % label_every == 0 or i == n - 1:
             parts.append(f'<text class="axis x" x="{cx:.1f}" y="{height - 9}" text-anchor="middle">{esc(labels[i])}</text>')
@@ -211,3 +215,24 @@ def donut(items: Sequence[Tuple[str, float]], *, size: int = 150, center_label: 
         f'<text class="donut-cap" x="70" y="84" text-anchor="middle">{esc(center_label)}</text></svg>'
         f'<ul class="donut-legend">{legend_items}</ul></div>'
     )
+
+
+def heatmap(matrix: Sequence[Sequence[float]], row_labels: Sequence[str], *, unit: str = "скач.") -> str:
+    """Тепловая карта «день недели × час». Цвет — класс h0..h5 по доле от максимума."""
+    peak = max((v for row in matrix for v in row), default=0)
+    if peak <= 0:
+        return '<div class="chart-empty">Пока нет данных об активности</div>'
+    cw, ch, left, top = 26, 26, 34, 20
+    width, height = left + 24 * cw + 6, top + len(matrix) * ch + 6
+    parts = [f'<svg class="heat" viewBox="0 0 {width} {height}" role="img" aria-label="Активность по часам и дням недели">']
+    for h in range(0, 24, 3):
+        parts.append(f'<text class="axis" x="{left + h * cw + cw / 2:.0f}" y="12" text-anchor="middle">{h:02d}</text>')
+    for r, row in enumerate(matrix):
+        y = top + r * ch
+        parts.append(f'<text class="axis" x="{left - 8}" y="{y + ch / 2 + 4:.0f}" text-anchor="end">{esc(row_labels[r])}</text>')
+        for h, v in enumerate(row):
+            lvl = 0 if v <= 0 else min(5, 1 + int(v / peak * 4.999))
+            tip = f"{row_labels[r]}, {h:02d}:00–{(h + 1) % 24:02d}:00|{fmt_num(v)} {unit}"
+            parts.append(f'<rect class="cell h{lvl}" x="{left + h * cw + 1}" y="{y + 1}" width="{cw - 2}" height="{ch - 2}" rx="5" data-tip="{esc(tip)}"/>')
+    parts.append("</svg>")
+    return "".join(parts)

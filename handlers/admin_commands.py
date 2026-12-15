@@ -1,7 +1,6 @@
 """
 Административные команды: баны, информация о пользователе, рассылки.
 """
-import time
 from typing import Optional
 
 from aiogram.filters import Command
@@ -9,21 +8,14 @@ from aiogram.types import Message
 
 from core.globals_state import dp
 from core.helpers import (
-    html_escape, code, is_admin, is_super_admin,
-    has_bot_permission, parse_duration, format_msk,
+    html_escape, code, is_admin, has_bot_permission,
 )
 from core.storage import store
 from core.user_label import resolve_user_label, resolve_uid_from_arg
 from core.gates import gate_message
-from core.logging_channel import log_event, log_admin_action_to_channel, format_user_for_log
+from core.logging_channel import log_admin_action_to_channel, format_user_for_log
 from core.admin_log_file import log_admin
-from ui.keyboards import admin_broadcast_confirm_kb
-from core.broadcast import (
-    pending_admin_broadcast,
-    pending_admin_broadcast_text,
-    pending_admin_broadcast_source,
-)
-from web.admin_accounts import ensure_bot_admin_account, issue_admin_password
+from web.admin_accounts import issue_admin_password
 from core.config import WEB_PUBLIC_URL
 
 

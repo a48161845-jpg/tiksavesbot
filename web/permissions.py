@@ -8,6 +8,7 @@ PERMISSIONS = OrderedDict([
     ("premium", "Premium"),
     ("broadcast", "Рассылки"),
     ("stats", "Статистика"),
+    ("audience", "Аудитория"),
     ("errors", "Ошибки"),
     ("settings", "Настройки"),
     ("logs", "Логи"),

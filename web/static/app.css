@@ -572,3 +572,31 @@ input[type=file]::file-selector-button{margin-right:12px;padding:7px 14px;border
 .bulk-card h4{font-size:14px}
 .table-wrap tr.picked{background:rgba(94,234,212,.08)}
 @media (max-width:900px){.bulk-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- тепловая карта и кликабельные столбцы ---------- */
+.heat{width:100%;height:auto;display:block}
+.heat .axis{fill:var(--text-3);font-size:10.5px}
+.heat .cell{fill:var(--panel-3);transition:transform .15s var(--ease);transform-box:fill-box;transform-origin:center}
+.heat .cell:hover{transform:scale(1.18);stroke:var(--text);stroke-width:1}
+.heat .h1{fill:color-mix(in srgb,var(--accent) 22%,var(--panel-3))}.heat .h2{fill:color-mix(in srgb,var(--accent) 42%,var(--panel-3))}
+.heat .h3{fill:color-mix(in srgb,var(--accent) 62%,var(--panel-3))}.heat .h4{fill:color-mix(in srgb,var(--accent) 82%,var(--panel-3))}.heat .h5{fill:var(--accent)}
+.chart .hit.clickable{cursor:pointer}
+.chart .hit.clickable:hover{fill:rgba(94,234,212,.06)}
+.peak-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* ---------- рассылка: шаги ---------- */
+.bc-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;align-items:start;margin-bottom:18px}
+.bc-main{display:grid;gap:18px}.bc-side{position:sticky;top:84px;display:grid;gap:0}
+.bc-side .panel{margin-bottom:18px}
+.step-card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.step-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.step-head h3{font-size:16px}.step-head p{margin:3px 0 0;color:var(--text-3);font-size:13px}
+.step-n{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:none;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-ink)}
+.aud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.aud-card{position:relative;display:grid;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel-3);cursor:pointer;transition:all .2s var(--ease)}
+.aud-card:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.aud-card input{position:absolute;opacity:0;pointer-events:none}
+.aud-card b{font-size:13.5px}.aud-card span{font-size:12px;color:var(--text-3)}
+.aud-card:has(input:checked){border-color:rgba(94,234,212,.7);background:rgba(94,234,212,.1);box-shadow:0 0 0 3px rgba(94,234,212,.12)}
+.aud-card:has(input:checked) span{color:var(--accent)}
+@media (max-width:1180px){.bc-layout{grid-template-columns:minmax(0,1fr)}.bc-side{position:static}}

@@ -436,7 +436,134 @@ class StartStopLogs(unittest.TestCase):
         self.assertEqual([x[0] for x in seen], ["botstart", "botstop"])
         from core.log_events import EVENT_META, CHANNEL_CATEGORIES
         self.assertIn("botstart", EVENT_META)
-        self.assertNotIn("botstart", CHANNEL_CATEGORIES)  # в Telegram-канал не уходят — только в журнал сайта
+        self.assertNotIn("botstart", CHANNEL_CATEGORIES)  # уходит отдельным путём (send_channel_log_reliable)
+
+
+class Onboarding(unittest.TestCase):
+    def setUp(self):
+        from core import onboarding as ob
+        self.ob = ob
+        ob._PENDING.clear(); ob._BLOCKED.clear()
+
+    def test_challenges_are_solvable_in_every_language(self):
+        for lang in self.ob.LANGS:
+            for _ in range(60):
+                ch = self.ob.new_challenge(lang)
+                self.assertTrue(0 <= ch["correct"] < len(ch["options"]))
+                if ch["kind"] == "count":
+                    self.assertEqual(ch["text"].count(self.ob.ANIMALS[ch["target"]][0]) - 1, ch["correct"] + 1)
+                else:
+                    self.assertEqual(ch["options"][ch["correct"]], self.ob.ANIMALS[ch["target"]][0])
+
+    def test_attempts_and_block(self):
+        ob = self.ob
+        with patch.object(ob.store, "_mark_dirty", lambda: None), patch.object(ob.store, "data", {}):
+            st = ob.create_state(1, "ru", "tgc_promo", "ru")
+            wrong = (st["ch"]["correct"] + 1) % 6
+            res, _ = ob.check_answer(1, st["cid"], wrong)
+            self.assertEqual(res, "wrong")
+            ob.refresh(1, st)
+            res, _ = ob.check_answer(1, st["cid"], (st["ch"]["correct"] + 1) % 6)
+            self.assertEqual(res, "wrong")
+            ob.refresh(1, st)
+            res, _ = ob.check_answer(1, st["cid"], (st["ch"]["correct"] + 1) % 6)
+            self.assertEqual(res, "blocked")
+            self.assertGreater(ob.blocked_left(1), 0)
+
+    def test_pass_records_attempt_time_and_accuracy(self):
+        ob = self.ob
+        with patch.object(ob.store, "_mark_dirty", lambda: None), patch.object(ob.store, "data", {}):
+            st = ob.create_state(2, "en", "", "en")
+            st["started"] -= 4.0
+            ob.check_answer(2, st["cid"], (st["ch"]["correct"] + 1) % 6)
+            ob.refresh(2, st)
+            res, st2 = ob.check_answer(2, st["cid"], st["ch"]["correct"])
+            self.assertEqual(res, "ok")
+            rec = ob._remember_captcha(2, True, st2)
+            self.assertEqual(rec["attempts"], 2)
+            self.assertEqual(rec["accuracy"], 50)
+            self.assertGreaterEqual(rec["secs"], 4.0)
+
+    def test_start_payload_and_language_mapping(self):
+        ob = self.ob
+        self.assertEqual(ob.start_payload("/start tgc_promo"), "tgc_promo")
+        self.assertEqual(ob.start_payload("/start@bot ref42"), "ref42")
+        self.assertEqual(ob.start_payload("/start"), "")
+        self.assertEqual(ob.lang_from_telegram("uk"), "uk")
+        self.assertEqual(ob.lang_from_telegram("de"), "en")
+        self.assertEqual(ob.lang_from_telegram(None), "ru")
+
+    def test_empty_profile_is_suspicious_full_profile_is_not(self):
+        from types import SimpleNamespace
+        ob = self.ob
+
+        class Bot:
+            def __init__(self, photo, bio, gifts):
+                self.photo, self.bio, self.gifts = photo, bio, gifts
+
+            async def get_user_profile_photos(self, uid, limit=1):
+                return SimpleNamespace(total_count=1 if self.photo else 0)
+
+            async def get_chat(self, uid):
+                return SimpleNamespace(bio="hi" if self.bio else None)
+
+            async def get_user_gifts(self, uid, limit=1):
+                return SimpleNamespace(total_count=1 if self.gifts else 0)
+
+        empty = SimpleNamespace(id=8_100_000_000, username=None, is_premium=False, first_name="a", last_name=None, language_code=None)
+        full = SimpleNamespace(id=500_000_000, username="real", is_premium=True, first_name="Ivan", last_name="P", language_code="ru")
+        cap = {"attempts": 1, "secs": 6.0}
+        bad = asyncio.run(ob.inspect_profile(Bot(False, False, False), empty, {}, cap))
+        good = asyncio.run(ob.inspect_profile(Bot(True, True, True), full, {}, cap))
+        self.assertTrue(bad["suspicious"])
+        self.assertFalse(good["suspicious"])
+        self.assertIn("нет фото", bad["reasons"])
+
+    def test_survey_answer_is_saved_once(self):
+        ob = self.ob
+        with patch.object(ob.store, "_mark_dirty", lambda: None), patch.object(ob.store, "data", {}):
+            self.assertTrue(ob.save_answer(5, "tgc"))
+            self.assertFalse(ob.save_answer(5, "friend"))
+            self.assertFalse(ob.save_answer(6, "no-such-option"))
+            self.assertEqual(ob.survey_counts(), [("tgc", 1)])
+        for lang in ob.LANGS:
+            kb = ob.survey_kb(lang)
+            self.assertEqual(sum(len(r) for r in kb.inline_keyboard), len(ob.SURVEY_OPTIONS))
+
+    def test_new_user_event_is_written_once(self):
+        ob = self.ob
+        events = []
+
+        async def fake_log(bot, cat, lines):
+            events.append((cat, lines))
+
+        prof = {"captcha": {"kind": "animal", "attempts": 2, "secs": 7.3, "accuracy": 50}, "flags": {"photo": False, "username": True, "bio": None, "gifts": False, "premium": False},
+                "score": 5.5, "suspicious": True, "reasons": ["нет фото"], "year": 2025, "source": "tgc_x", "lang_tg": "ru", "logged": False}
+        with patch.object(ob.store, "_mark_dirty", lambda: None), patch.object(ob.store, "data", {"profiles": {"7": prof}}), \
+                patch.object(ob.store, "get_user_label", lambda u: "@x"), patch("core.logging_channel.log_event", fake_log):
+            asyncio.run(ob.finalize_new_user(None, 7))
+            asyncio.run(ob.finalize_new_user(None, 7))
+        self.assertEqual(len(events), 1)
+        text = "\n".join(events[0][1])
+        for needle in ("Капча", "попытка 2", "Подозрительный аккаунт", "tgc_x", "Язык"):
+            self.assertIn(needle, text)
+
+
+class StatsDrilldown(unittest.TestCase):
+    def test_bucket_ranges_and_heatmap(self):
+        from web import activity, charts
+        s, e, label = activity.bucket_range("day", "2026-12-10")
+        self.assertEqual(e - s, 86400)
+        self.assertIn("декабря", label)
+        s, e, _ = activity.bucket_range("week", "2026-W50")
+        self.assertEqual(e - s, 7 * 86400)
+        s, e, _ = activity.bucket_range("month", "2026-12")
+        self.assertEqual(round((e - s) / 86400), 31)
+        self.assertIsNone(activity.bucket_range("day", "garbage"))
+        svg = charts.heatmap([[0] * 24 for _ in range(6)] + [[1] + [0] * 23], ["a"] * 7)
+        self.assertIn("class=\"cell h5\"", svg)
+        self.assertEqual(activity.best_window([0] * 24), "—")
+        self.assertEqual(activity.peak_text([0] * 18 + [9] + [0] * 5), "18:00–19:00 (МСК)")
 
 
 if __name__ == "__main__":
