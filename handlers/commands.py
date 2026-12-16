@@ -1,0 +1,158 @@
+"""
+Базовые пользовательские и общие команды бота.
+"""
+from aiogram.filters import Command, CommandObject
+from aiogram.types import Message, LinkPreviewOptions
+
+from core.globals_state import dp
+from core.config import log
+from core.helpers import (
+    html_escape, is_admin, parse_stats_mode,
+    parse_date_token,
+)
+from core.storage import store
+from i18n import tr, get_lang, has_lang
+from core.user_label import resolve_user_label
+from core.gates import gate_message
+from core.logging_channel import log_event, format_user_for_log
+from core.admin_log_file import log_admin
+from ui.keyboards import (
+    START_TEXT,
+    HELP_TEXT,
+    DONATE_TEXT,
+    help_kb,
+    donate_main_kb,
+)
+from core.stats import (
+    _user_stats_text,
+    _user_stats_period_text,
+    _user_stats_range_text,
+)
+
+
+@dp.message(Command("start"))
+async def start_cmd(message: Message, command: CommandObject):
+    uid = message.from_user.id
+    label = await resolve_user_label(message.bot, uid)
+    store.set_user_label(uid, label)
+
+    is_new = store.register(uid)
+    if is_new:  # капча выключена (CAPTCHA_ENABLED=0): событие «Новый пользователь» всё равно пишем один раз
+        from core.onboarding import finalize_new_user
+        await finalize_new_user(message.bot, uid, label)
+
+    if not await gate_message(message, label):
+        return
+
+    # Новый пользователь (или тот, кто ещё не выбирал язык) — сначала просим выбрать язык.
+    if not has_lang(uid):
+        from handlers.settings_handler import send_language_prompt
+        await send_language_prompt(message)
+        return
+
+    await message.answer(tr(uid, START_TEXT), parse_mode="HTML")
+
+
+@dp.message(Command("help"))
+async def help_cmd(message: Message):
+    uid = message.from_user.id
+    label = await resolve_user_label(message.bot, uid)
+    store.set_user_label(uid, label)
+    if not await gate_message(message, label):
+        return
+    await message.answer(tr(uid, HELP_TEXT), parse_mode="HTML", reply_markup=help_kb(get_lang(uid)))
+    log.info("help: uid=%s", uid)
+
+
+@dp.message(Command("donate"))
+async def donate_cmd(message: Message):
+    uid = message.from_user.id
+    label = await resolve_user_label(message.bot, uid)
+    store.set_user_label(uid, label)
+    if not await gate_message(message, label):
+        return
+    await message.answer(tr(message, DONATE_TEXT), parse_mode="HTML", reply_markup=donate_main_kb(get_lang(uid)), link_preview_options=LinkPreviewOptions(is_disabled=True))
+    await log_event(
+        message.bot,
+        "donate_open",
+        [
+            "💛 Категория: <b>Открыт донат</b>",
+            f"👤 User/id: <b>{format_user_for_log(label, uid)}</b>",
+        ],
+    )
+
+
+
+
+
+
+@dp.message(Command("admin"))
+async def admin_cmd(message: Message):
+    """Короткая сводка для админа. Всё управление (баны, Premium, рассылки, статистика, логи) — на сайте."""
+    uid = message.from_user.id
+    label = await resolve_user_label(message.bot, uid)
+    store.set_user_label(uid, label)
+    if not is_admin(uid):
+        return
+    if not await gate_message(message, label):
+        return
+    from core.stats import admin_dashboard_text
+    from core.config import WEB_PUBLIC_URL
+    log_admin(uid, "open_admin_info")
+    site = f"{WEB_PUBLIC_URL}/admin" if WEB_PUBLIC_URL else "/admin"
+    await message.answer(
+        admin_dashboard_text()
+        + "\n\n🖥 <b>Управление — на сайте:</b> баны, Premium, рассылки, статистика, ошибки и логи.\n"
+        + f"🔗 {html_escape(site)}\n"
+        + "🔑 Логин и пароль: /adminpass",
+        parse_mode="HTML",
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
+    )
+
+
+@dp.message(Command("me"))
+async def me_cmd(message: Message):
+    uid = message.from_user.id
+    label = await resolve_user_label(message.bot, uid)
+    store.set_user_label(uid, label)
+
+    parts_all = (message.text or "").split()
+    if len(parts_all) >= 3:
+        d1 = parse_date_token(parts_all[1])
+        d2 = parse_date_token(parts_all[2])
+        if d1 and d2:
+            if not await gate_message(message, label):
+                return
+            await message.answer(_user_stats_range_text(uid, d1, d2), parse_mode="HTML")
+            await log_event(
+                message.bot,
+                "userstats",
+                [
+                    "📊 Категория: <b>Статистика пользователя (диапазон)</b>",
+                    f"👤 User/id: <b>{format_user_for_log(label, uid)}</b>",
+                    f"🧾 Период: <b>{d1.strftime('%d.%m.%Y')} - {d2.strftime('%d.%m.%Y')}</b>",
+                ],
+            )
+            return
+
+    if not await gate_message(message, label):
+        return
+    parts = (message.text or "").split(maxsplit=1)
+    mode = "all"
+    if len(parts) == 2:
+        mode = parse_stats_mode(parts[1])
+    if mode == "all":
+        await message.answer(_user_stats_text(uid), parse_mode="HTML")
+    else:
+        await message.answer(_user_stats_period_text(uid, mode), parse_mode="HTML")
+    await log_event(
+        message.bot,
+        "userstats",
+        [
+            "📊 Категория: <b>Статистика пользователя</b>",
+            f"👤 User/id: <b>{format_user_for_log(label, uid)}</b>",
+            f"🧾 Режим: <b>{html_escape(mode)}</b>",
+        ],
+    )
+
+

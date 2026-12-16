@@ -1,0 +1,16 @@
+# Секреты и локальные данные — не коммитить
+.env
+data.json
+cookies.txt
+admin.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Прочее
+.DS_Store
+Thumbs.db

@@ -1,0 +1,119 @@
+# ТЕКСТЫ, КОТОРЫЕ ЗАШИТЫ В КОДЕ (не попали в texts/bot_texts.txt).
+# Формат: файл:строка | текст. Чтобы поменять — открой файл на этой строке и правь строку в кавычках.
+# Тексты на других языках в этих файлах лежат рядом с русскими (тот же блок).
+
+core/nudge_texts.py:99 | 💎 <b>ВСТРЕЧАЙТЕ: TIKSAVES PREMIUM!</b> 💎 ⏎  ⏎ 🔕 Никаких напоминаний о донате ⏎ ⚡ Лимиты ×{m} ⏎ 🛡 Мягкий антифлуд ⏎ 💎 Значок в /me ⏎  ⏎ Оплата Telegram Stars прямо в боте: <b>/donate</b> → <b>💎 Premium</b>. 🚀
+core/nudge_texts.py:57 | TikSaves рекламасыз иштей берет. Долбоорду ыктыярдуу донат менен колдоп, туруктуу ишин сактап калууга жардам бере аласыз.
+core/nudge_texts.py:114 | 💛 Поддержка проекта
+i18n/error_explain.py:22 | ❌ Файл слишком тяжёлый — бот не может его скачать и отправить. Попробуй выбрать качество пониже или более короткое видео.
+i18n/error_explain.py:25 | Файл больше лимита скачивания (DOWNLOAD_HARD_CAP_MB) или отправки. Не баг: видео просто очень тяжёлое.
+i18n/error_explain.py:28 | ❌ Pinterest не отдал видео из этого пина. Чаще всего так бывает, когда пин ограничен (18+ / нужен вход в аккаунт) или в нём на самом деле картинка. Открой пин в приложении, нажми «Поделиться» → «Копировать ссылку» и пришли её ещё раз.
+i18n/error_explain.py:34 | Pinterest: yt-dlp не нашёл форматов, а запасной способ (API/страница/виджет/crawler) тоже ничего не вернул. Это 18+/закрытый пин, пин-картинка, либо Pinterest режет IP сервера (api: HTTP 403). Лечится cookies залогиненного аккаунта Pinterest (YTDLP_COOKIES_FILE) или прокси (YTDLP_PROXY).
+i18n/error_explain.py:39 | ❌ Pinterest сейчас не пускает бота к этому пину. Попробуй ещё раз чуть позже.
+i18n/error_explain.py:42 | Pinterest отвечает 403/429 на запросы с IP сервера (антибот). Нужны cookies Pinterest или прокси.
+i18n/error_explain.py:45 | ❌ Платформа временно блокирует бота при доступе к этому видео. Попробуй ещё раз позже — это не из-за твоей ссылки.
+i18n/error_explain.py:48 | Платформа заблокировала IP сервера для этого поста (TikTok «Your IP address is blocked»). Лечится прокси (YTDLP_PROXY) или сменой IP/хоста; на ссылку пользователя это не влияет.
+i18n/error_explain.py:52 | ❌ Аккаунт автора заблокирован (suspended) — видео больше недоступно, скачать его нельзя.
+i18n/error_explain.py:55 | X/Twitter: аккаунт автора заблокирован, запасные зеркала (fxtwitter/vxtwitter) тоже ничего не знают. Чинить нечего.
+i18n/error_explain.py:58 | ❌ Этот пост ограничен автором: его видят только определённые люди или нужен вход в аккаунт. Бот такие посты скачать не может.
+i18n/error_explain.py:61 | Instagram/и т.п.: «content isn't available to everyone» — закрытый аккаунт, возрастное/аудиторное ограничение или нужен логин. Иногда помогают свежие cookies (YTDLP_COOKIES_FILE), но для закрытых аккаунтов — нет.
+i18n/error_explain.py:65 | ❌ Видео с возрастным ограничением (18+) — для него нужен вход в аккаунт, бот его скачать не может.
+i18n/error_explain.py:68 | Возрастное ограничение: нужен залогиненный аккаунт (cookies).
+i18n/error_explain.py:71 | ❌ Не удалось разобрать ссылку. Скопируй её заново через «Поделиться» → «Копировать ссылку» и пришли ещё раз.
+i18n/error_explain.py:74 | API не смог разобрать URL (часто у ссылки пустой ник: /@/video/ID). Бот пробует взять ник из полной ссылки; если повторяется — ссылка битая.
+i18n/error_explain.py:81 | Пост приватный/скрыт — скачать нельзя.
+i18n/error_explain.py:87 | Пост удалён автором или ссылка неверная.
+i18n/error_explain.py:90 | ❌ Это видео недоступно в регионе, где находится бот. Скачать его не получится.
+i18n/error_explain.py:93 | Геоблок: видео закрыто для региона сервера. Помогает прокси из нужной страны (YTDLP_PROXY).
+i18n/error_explain.py:96 | ❌ Платформа просит подождать — слишком много запросов. Попробуй через пару минут.
+i18n/error_explain.py:99 | 429/Too Many Requests: временное ограничение частоты запросов с IP сервера.
+i18n/error_explain.py:102 | ❌ Эта ссылка не поддерживается. Пришли ссылку на видео из TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube или Reddit.
+i18n/error_explain.py:105 | yt-dlp: Unsupported URL — ссылка ведёт не на видео (профиль, главная и т.п.) или сайт не поддерживается.
+i18n/error_explain.py:108 | ❌ Сервис-источник временно недоступен. Попробуй через минуту.
+i18n/error_explain.py:111 | Провайдер (tikwm) вернул 502/522 — сбой у них или у Cloudflare. Бот сам переключается на tiktok-page; делать ничего не нужно, ошибка важна только если запасной тоже падает.
+i18n/error_explain.py:115 | ❌ Не удалось скачать файл: платформа отклонила запрос. Попробуй ещё раз чуть позже.
+i18n/error_explain.py:118 | Ссылка на файл получена, но CDN отклонил скачивание (403): нужны заголовки/cookie как у браузера или другой IP. Бот пробует yt-dlp; если повторяется — задай YTDLP_PROXY.
+i18n/error_explain.py:125 | Сетевая ошибка/таймаут при обращении к платформе или провайдеру. Обычно разовая.
+i18n/error_explain.py:128 | ❌ Не удалось скачать: источник изменил защиту. Я уже в курсе — попробуй ещё раз немного позже.
+i18n/error_explain.py:131 | yt-dlp просит обновиться/сообщить о баге (extractor сломан). Обнови: pip install -U yt-dlp --break-system-packages (автообновление раз в 12 ч включено).
+i18n/error_explain.py:135 | ❌ Не удалось скачать. Попробуй позже или пришли другую ссылку.
+i18n/error_explain.py:138 | Неклассифицированная ошибка — смотри текст причины выше.
+i18n/error_explain.py:222 | 💡 Что это значит: 
+i18n/error_explain.py:147 | слишком тяжёл
+i18n/error_explain.py:156 | нет видеоформатов
+i18n/error_explain.py:159 | недоступ
+i18n/error_explain.py:212 | 🧨 Причина:
+i18n/error_explain.py:214 | 🔗 Ссылка:
+i18n/error_explain.py:177 | нет видео
+i18n/error_explain.py:177 | нет видеоформатов
+i18n/error_explain.py:177 | не нашёл id пина
+i18n/error_explain.py:177 | возможно, это картинка
+i18n/error_explain.py:216 | ❌ Категория:
+i18n/error_explain.py:216 | ⚠️ Категория:
+handlers/history_command.py:191 | все (записей: 
+handlers/history_command.py:211 |  (записей: 
+handlers/history_command.py:225 | своя (записей: 
+handlers/history_command.py:183 | 📭 Истории пока нет ни у кого.
+handlers/history_command.py:190 | 🧾 Все пользователи: последние 
+handlers/history_command.py:190 |  скачиваний.
+handlers/history_command.py:232 | 🧾 Категория: <b>История скачиваний (файл)</b>
+handlers/history_command.py:240 | ❌ Не удалось собрать историю. Попробуй ещё раз чуть позже.
+handlers/history_command.py:197 | ❌ Пользователь не найден. Проверь ID или username.
+handlers/history_command.py:210 |  шт. (хранятся последние 
+handlers/history_command.py:234 | 📄 Формат: <b>
+handlers/history_command.py:234 | </b>, история: <b>
+handlers/history_command.py:188 | История скачиваний — все пользователи
+handlers/history_command.py:203 |  пока нет записей истории (до обновления ссылки не сохранялись).
+core/owner_gifts.py:282 | отправлен
+core/owner_gifts.py:302 | 🎁 Категория: <b>Подарок владельцу</b>
+core/owner_gifts.py:303 | 👤 От кого (реально): <b>
+core/owner_gifts.py:304 | 🎀 Подарок: <b>
+core/owner_gifts.py:307 | 💌 Текст: 
+core/owner_gifts.py:308 | 📬 Карточка владельцу: <b>
+core/owner_gifts.py:284 | НЕ отправлен: 
+core/owner_gifts.py:305 | 🕶 Выбрал: <b>
+core/owner_gifts.py:306 |  (в карточке скрыто принудительно)
+core/owner_gifts.py:311 | 🎀 Настоящий подарок Telegram: <b>
+core/owner_gifts.py:308 | доставлена
+core/owner_gifts.py:308 | НЕ доставлена (владелец не открыл чат с ботом?)
+core/owner_gifts.py:305 | анонимно
+core/owner_gifts.py:305 | от своего имени
+handlers/donate_callbacks.py:290 | ⭐ Категория: <b>Пополнение Stars</b>
+handlers/donate_callbacks.py:292 | 💫 Сумма: <b>
+handlers/donate_callbacks.py:246 | 🎁 Категория: <b>Подарок владельцу</b>
+handlers/donate_callbacks.py:247 | ⚠️ Оплата прошла, но данные подарка потерялись (рестарт/истёк срок)
+handlers/donate_callbacks.py:273 | 💎 Категория: <b>Premium куплен</b>
+handlers/donate_callbacks.py:248 | 👤 От кого (реально): <b>
+handlers/donate_callbacks.py:249 | 💫 Сумма: <b>
+handlers/donate_callbacks.py:275 | 💫 Сумма: <b>
+handlers/donate_callbacks.py:276 | 📅 Тариф: <b>
+handlers/main_handler.py:77 | yt-dlp: скачанный файл пустой или не найден
+handlers/main_handler.py:220 | Лимит скачиваний
+handlers/main_handler.py:125 | 🎬 Категория: <b>Скачивание TikTok (запасной способ, yt-dlp)</b>
+handlers/main_handler.py:127 | 🔗 Ссылка: 
+handlers/main_handler.py:137 | ⚠️ Категория: <b>Запасной способ TikTok тоже не сработал</b>
+handlers/main_handler.py:320 | 🎬 Категория: <b>Скачивание видео</b>
+handlers/main_handler.py:336 | ❌ Категория: <b>Ошибка скачивания</b>
+handlers/main_handler.py:338 | 🧩 Стадия: <b>handler</b>
+handlers/main_handler.py:365 | ❌ Категория: <b>Ошибка скачивания</b>
+handlers/main_handler.py:367 | 🧩 Стадия: <b>handler</b>
+handlers/main_handler.py:140 | 🔗 Ссылка: 
+handlers/main_handler.py:141 | 🧨 Причина: <b>
+handlers/main_handler.py:322 | 🔗 Ссылка: 
+handlers/main_handler.py:340 | 🔗 Ссылка: 
+handlers/main_handler.py:341 | 🧨 Причина: <b>
+handlers/main_handler.py:369 | 🔗 Ссылка: 
+handlers/main_handler.py:370 | 🧨 Причина: <b>
+handlers/commands.py:113 | Открыл админ-панель
+handlers/commands.py:90 | 💛 Категория: <b>Открыт донат</b>
+handlers/commands.py:107 | ❌ Нет права «Дашборд».
+handlers/commands.py:131 | ❌ Нет права «Статистика».
+handlers/commands.py:189 | 📊 Категория: <b>Статистика пользователя</b>
+handlers/commands.py:207 | ❌ Нет права «Статистика».
+handlers/commands.py:50 | 👋 Категория: <b>Приход пользователя</b>
+handlers/commands.py:191 | 🧾 Режим: <b>
+handlers/commands.py:168 | 📊 Категория: <b>Статистика пользователя (диапазон)</b>
+handlers/commands.py:170 | 🧾 Период: <b>
+handlers/settings_handler.py:20 | ⚙️ <b>Настройки</b> ⏎  ⏎ 🌐 Язык: <b>{lang}</b> ⏎  ⏎ Выбери язык ниже 👇
+handlers/settings_handler.py:22 | ⚙️ <b>Налаштування</b> ⏎  ⏎ 🌐 Мова: <b>{lang}</b> ⏎  ⏎ Обери мову нижче 👇
+handlers/settings_handler.py:28 | ✅ Язык изменён: {lang}
