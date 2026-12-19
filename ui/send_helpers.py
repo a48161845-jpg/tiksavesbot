@@ -338,10 +338,7 @@ async def send_music_if_any(
     user_id = _audio_user_id(message, uid)
     # Название и исполнитель — в теги аудио, в подписи — строка «🎵 Название — Автор», под файлом — поиск в сервисах
     from downloaders.song_search import audio_tags, song_caption
-    from ui.keyboards import song_kb
     extra = dict(audio_tags(song))
-    if song:
-        extra["reply_markup"] = song_kb(get_lang(user_id), song)
     audio_caption = tr(message, CAPTION_AUDIO) + song_caption(song)
     try:
         await message.answer_audio(music_url, caption=audio_caption, parse_mode="HTML", **extra)

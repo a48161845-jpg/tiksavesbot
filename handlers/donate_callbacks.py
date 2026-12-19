@@ -27,23 +27,11 @@ from ui.keyboards import (
     SUPPORT_TEXT,
     RUB_DONATE_TEXT,
     donate_main_kb,
-    song_kb,
     rub_donate_kb,
     stars_kb,
     under_video_kb,
 )
 from core.donate import stars_valid, safe_edit, send_stars_invoice, waiting_stars_amount
-
-
-def song_card_text(uid: int, song: dict) -> str:
-    """Карточка песни: название/автор или пометка «оригинальный звук»."""
-    import html as _html
-    title, author = _html.escape(song.get("title", "")), _html.escape(song.get("author", ""))
-    if song.get("original"):
-        return tr(uid, "🎤 <b>Оригинальный звук</b>\nАвтор: <b>{author}</b>\n\nЭто звук самого автора видео — в музыкальных сервисах его, скорее всего, нет. Можно скачать как аудио 👇",
-                  author=author or "—")
-    return tr(uid, "🎵 <b>Песня из видео</b>\n<b>{title}</b>\n{author}\n\nНайди её в любимом сервисе или скачай звук 👇",
-              title=title or "—", author=author)
 
 
 def _drop_extras_if_empty(req_id: str, extra: dict) -> None:
@@ -87,19 +75,6 @@ async def dl_cb(call: CallbackQuery):
         _drop_extras_if_empty(req_id, extra)
         return
 
-    if action == "song":
-        song = extra.get("song") if extra else None
-        if not song:
-            await call.answer(tr(uid, "Нет данных о песне для этого видео."), show_alert=True)
-            return
-        await call.answer()
-        if call.message:
-            await call.message.answer(
-                song_card_text(uid, song), parse_mode="HTML",
-                reply_markup=song_kb(get_lang(uid), song, req_id=req_id, can_download=bool(extra.get("music"))),
-                link_preview_options=LinkPreviewOptions(is_disabled=True),
-            )
-        return
 
     if action == "desc":
         desc = extra.get("description") if extra else None

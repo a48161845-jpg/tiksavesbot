@@ -687,13 +687,129 @@ class DeleteUserAndConsole(unittest.TestCase):
         self.assertEqual(len(buf.tail(10, "INFO", "запущено")), 1)
         lg.removeHandler(buf)
 
-    def test_test_mode_lets_admins_through_the_gates(self):
-        import handlers.onboarding_handler as oh
-        with patch.object(oh, "is_admin", lambda u: True):
-            with patch.object(oh.store, "data", {}):
-                self.assertTrue(oh._exempt_admin(1))
-            with patch.object(oh.store, "data", {"test_mode_admins": True}):
-                self.assertFalse(oh._exempt_admin(1))
+
+class SelectiveCaptcha(unittest.TestCase):
+    def setUp(self):
+        from core import onboarding as ob
+        self.ob = ob
+        ob._LINKS.clear(); ob._RATE.clear(); ob._CHALLENGE.clear(); ob._LAST_ALERT.clear()
+
+    def _patched(self):
+        ob = self.ob
+        return patch.multiple(ob, _skip_checks=lambda u: False), patch.object(ob.store, "data", {}), patch.object(ob.store, "_mark_dirty", lambda: None)
+
+    def test_same_link_from_several_accounts_triggers_challenge(self):
+        ob = self.ob
+        p1, p2, p3 = self._patched()
+        with p1, p2, p3:
+            link = "https://vm.tiktok.com/ZMabc/?utm=1"
+            self.assertEqual(ob.note_activity(1, link)[0], "")
+            self.assertEqual(ob.note_activity(2, link + "x")[0], "")      # другая ссылка — не считается
+            self.assertEqual(ob.note_activity(2, "tiktok.com/ZMabc")[0], "")
+            reason, group, key = ob.note_activity(3, "https://www.vm.tiktok.com/ZMabc")
+            self.assertEqual(reason, "same_link")
+            self.assertEqual(sorted(group), [1, 2, 3])
+            self.assertTrue(all(ob.is_challenged(u) for u in (1, 2, 3)))
+
+    def test_flood_triggers_challenge(self):
+        ob = self.ob
+        p1, p2, p3 = self._patched()
+        with p1, p2, p3:
+            reasons = [ob.note_activity(9, "hi")[0] for _ in range(ob.FLOOD_MESSAGES)]
+            self.assertEqual(reasons[-1], "flood")
+            self.assertEqual(set(reasons[:-1]), {""})
+
+    def test_verified_premium_and_admin_are_never_challenged(self):
+        ob = self.ob
+        with patch.object(ob.store, "data", {"verified": {"5": int(__import__("time").time())}}), patch.object(ob.store, "_mark_dirty", lambda: None):
+            for _ in range(ob.FLOOD_MESSAGES + 3):
+                self.assertEqual(ob.note_activity(5, "https://tiktok.com/@a/video/1")[0], "")
+            self.assertTrue(ob.verified_recently(5))
+
+    def test_ordinary_profile_gets_no_captcha_and_event_says_so(self):
+        from types import SimpleNamespace
+        ob = self.ob
+
+        class Bot:
+            async def get_user_profile_photos(self, uid, limit=1):
+                return SimpleNamespace(total_count=3)
+
+            async def get_chat(self, uid):
+                return SimpleNamespace(bio="hello")
+
+            async def get_user_gifts(self, uid, limit=1):
+                return SimpleNamespace(total_count=1)
+
+        user = SimpleNamespace(id=500_000_001, username="ivan", is_premium=True, first_name="Ivan", last_name="P", language_code="ru")
+        prof = asyncio.run(ob.screen_new_user(Bot(), user, "tgc_x"))
+        self.assertFalse(prof["suspicious"])
+        self.assertIsNone(prof["captcha"])
+        events = []
+
+        async def fake_log(bot, cat, lines):
+            events.append("\n".join(lines))
+
+        with patch.object(ob.store, "_mark_dirty", lambda: None), patch.object(ob.store, "data", {"profiles": {"500000001": prof}}), \
+                patch.object(ob.store, "get_user_label", lambda u: "@ivan"), patch("core.logging_channel.log_event", fake_log):
+            asyncio.run(ob.finalize_new_user(None, 500_000_001))
+        self.assertIn("не требовалась", events[0])
+        self.assertIn("tgc_x", events[0])
+
+
+class PinterestAudio(unittest.TestCase):
+    def test_hls_is_preferred_because_mp4_variants_can_be_silent(self):
+        from downloaders.platform_fallbacks import _pin_pick_from_lists
+        lists = [{"V_720P": {"url": "https://v.pinimg.com/videos/mc/720p/a.mp4", "width": 720, "height": 1280},
+                  "V_HLSV4": {"url": "https://v.pinimg.com/videos/mc/hls/a.m3u8", "width": 540, "height": 960}}]
+        pick = _pin_pick_from_lists(lists)
+        self.assertTrue(pick["hls"])
+        only_mp4 = _pin_pick_from_lists([{"V_720P": {"url": "https://v.pinimg.com/a.mp4", "width": 720, "height": 1280}}])
+        self.assertFalse(only_mp4["hls"])
+
+    def test_ytdlp_format_for_pinterest_goes_through_hls(self):
+        from downloaders import youtube_provider as yp
+        self.assertTrue(yp._format_for_height(None, "https://www.pinterest.com/pin/1/").startswith("best[protocol^=m3u8]"))
+        self.assertTrue(yp._format_for_height(None, "https://pin.it/abc").startswith("best[protocol^=m3u8]"))
+        self.assertNotIn("m3u8", yp._format_for_height(720, "https://youtu.be/x"))
+
+
+class NoSongSearch(unittest.TestCase):
+    def test_no_find_song_button_anywhere(self):
+        from ui import keyboards
+        self.assertFalse(hasattr(keyboards, "song_kb"))
+        kb = keyboards.under_video_kb(has_music=True, has_description=True, req_id="r1", lang="ru", has_song=True)
+        data = [b.callback_data for row in kb.inline_keyboard for b in row]
+        self.assertNotIn("dl:song:r1", data)
+        self.assertIn("dl:audio:r1", data)            # «Музыка» осталась
+        from downloaders import song_search
+        self.assertFalse(hasattr(song_search, "search_links"))
+
+
+class StorageFlush(unittest.TestCase):
+    def test_db_flush_writes_only_changed_keys_and_isolates_failures(self):
+        from core import storage as st
+        written = []
+
+        async def fake_set(key, value, blob=None):
+            if key == "huge":
+                raise TimeoutError()       # как таймаут записи тяжёлого ключа
+            written.append(key)
+
+        store = st.store
+        data = {"lang": {"1": "ru"}, "huge": {"x": "y" * 10}, "users": []}
+        errors = []
+        with patch.object(st, "_USE_DB", True), patch.object(st, "_db_set", fake_set), patch.object(store, "data", data), \
+                patch.object(store, "_db_digest", {}), patch.object(store, "_dirty", True), \
+                patch.object(st.log, "error", lambda *a, **k: errors.append(a)):
+            asyncio.run(store._flush())
+            self.assertIn("lang", written)                       # нормальные ключи записаны, несмотря на сбой «huge»
+            self.assertTrue(store._dirty)                        # будет повтор в следующем автосохранении
+            self.assertTrue(errors)
+            self.assertIn("huge", str(errors[0]))                # в журнале видно, какой ключ упал
+            self.assertIn("TimeoutError", str(errors[0]))
+            written.clear()
+            asyncio.run(store._flush())
+            self.assertNotIn("lang", written)                    # неизменившийся ключ повторно не пишется
 
 
 if __name__ == "__main__":

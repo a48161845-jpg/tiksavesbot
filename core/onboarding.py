@@ -48,6 +48,10 @@ ANIMALS: Dict[str, Tuple[str, str]] = {   # ключ: (эмодзи, имена 
 }
 
 TEXTS: Dict[str, Dict[str, str]] = {
+    "again": {
+        "ru": "✅ Проверка пройдена. Отправьте ссылку ещё раз.", "en": "✅ Check passed. Please send the link again.",
+        "uk": "✅ Перевірку пройдено. Надішліть посилання ще раз.", "kk": "✅ Тексеру өтті. Сілтемені қайта жіберіңіз.",
+        "uz": "✅ Tekshiruv o‘tdi. Havolani qayta yuboring.", "ky": "✅ Текшерүү өттү. Шилтемени кайра жөнөтүңүз."},
     "title": {
         "ru": "🛡 <b>Быстрая проверка, что вы не бот</b>", "en": "🛡 <b>Quick check that you are not a bot</b>",
         "uk": "🛡 <b>Швидка перевірка, що ви не бот</b>", "kk": "🛡 <b>Сіз бот емессіз бе — жылдам тексеру</b>",
@@ -191,9 +195,10 @@ def _bump(counter: str) -> None:
     cs[counter] = int(cs.get(counter, 0)) + 1
 
 
-def create_state(uid: int, lang: str, payload: str, tg_lang: str) -> Dict[str, Any]:
+def create_state(uid: int, lang: str, payload: str, tg_lang: str, existing: bool = False, reason: str = "") -> Dict[str, Any]:
     ch = new_challenge(lang)
     st = {"cid": secrets.token_hex(3), "lang": lang, "payload": payload, "tg_lang": tg_lang,
+          "existing": existing, "reason": reason,
           "started": time.time(), "shown_at": time.time(), "attempts": 0, "kinds": [ch["kind"]], "ch": ch,
           "targets": [ch["target"]]}
     _PENDING[uid] = st
@@ -305,13 +310,123 @@ async def complete_captcha(bot: Any, user: Any, st: Dict[str, Any]) -> Dict[str,
     uid = user.id
     _bump("passed")
     cap = _remember_captcha(uid, True, st)
+    mark_verified(uid)
     insp = await inspect_profile(bot, user, st, cap)
     prof = {"captcha": cap, **insp, "source": st["payload"] or "", "lang_tg": st["tg_lang"], "ts": int(time.time()),
-            "logged": False}
+            "logged": False, "why": st.get("reason") or "подозрительный профиль"}
     store.data.setdefault("profiles", {})[str(uid)] = prof
     store.register(uid)
     store._mark_dirty()
     return prof
+
+
+# ---------------------------------------------------------------- когда нужна капча
+# Капча НЕ показывается всем подряд. Только если:
+#   1) профиль новичка выглядит подозрительно (пустой, новый, имя-реклама…);
+#   2) одну и ту же ссылку шлют сразу несколько аккаунтов (накрутка / бот-ферма);
+#   3) аккаунт засыпает бота сообщениями (флуд).
+# Прошедшие капчу не проверяются повторно 30 дней. Админы и Premium не проверяются.
+SAME_LINK_USERS = int(os.getenv("CAPTCHA_SAME_LINK_USERS", "3"))
+SAME_LINK_WINDOW_SEC = 90
+FLOOD_MESSAGES, FLOOD_WINDOW_SEC = int(os.getenv("CAPTCHA_FLOOD_MESSAGES", "10")), 15
+VERIFIED_DAYS = 30
+CHALLENGE_HOURS = 1
+
+_LINKS: Dict[str, Dict[int, float]] = {}
+_RATE: Dict[int, List[float]] = {}
+_CHALLENGE: Dict[int, float] = {}
+_LAST_ALERT: Dict[str, float] = {}
+
+
+def mark_verified(uid: int) -> None:
+    store.data.setdefault("verified", {})[str(uid)] = int(time.time())
+    _CHALLENGE.pop(uid, None)
+    store._mark_dirty()
+
+
+def verified_recently(uid: int) -> bool:
+    ts = (store.data.get("verified", {}) or {}).get(str(uid))
+    return bool(ts) and time.time() - int(ts) < VERIFIED_DAYS * 86400
+
+
+def is_challenged(uid: int) -> bool:
+    ts = _CHALLENGE.get(uid)
+    if ts and time.time() - ts > CHALLENGE_HOURS * 3600:
+        _CHALLENGE.pop(uid, None)
+        return False
+    return ts is not None
+
+
+def _skip_checks(uid: int) -> bool:
+    from core.helpers import is_admin
+    return is_admin(uid) or verified_recently(uid) or store.is_premium(uid)
+
+
+_LINK_RE = None
+
+
+def link_keys(text: str) -> List[str]:
+    """Нормализованные ссылки из сообщения (без параметров и хвостового слэша)."""
+    import re
+    global _LINK_RE
+    if _LINK_RE is None:
+        _LINK_RE = re.compile(r"(?:https?://)?(?:[\w-]+\.)+(?:tiktok|youtube|youtu|instagram|vk|vkvideo|pinterest|pin|twitter|x|rutube|reddit|redd)\.[a-z]{2,}/[^\s]*", re.I)
+    return [m.group(0).lower().split("?")[0].split("#")[0].rstrip("/").replace("https://", "").replace("http://", "").replace("www.", "")
+            for m in _LINK_RE.finditer(text or "")]
+
+
+def note_activity(uid: int, text: str) -> Tuple[str, List[int], str]:
+    """Учитывает сообщение. -> (причина или '', аккаунты, которым нужна капча, ссылка).
+    Причины: 'same_link' (одну ссылку шлют сразу несколько аккаунтов), 'flood' (слишком частые сообщения)."""
+    if _skip_checks(uid):
+        return "", [], ""
+    now = time.time()
+    rate = [t for t in _RATE.get(uid, []) if now - t < FLOOD_WINDOW_SEC] + [now]
+    _RATE[uid] = rate
+    if len(_RATE) > 5000:
+        _RATE.clear()
+    if len(rate) >= FLOOD_MESSAGES:
+        _CHALLENGE[uid] = now
+        return "flood", [uid], ""
+    for key in link_keys(text):
+        seen = {u: t for u, t in _LINKS.get(key, {}).items() if now - t < SAME_LINK_WINDOW_SEC}
+        seen[uid] = now
+        _LINKS[key] = seen
+        if len(_LINKS) > 3000:
+            _LINKS.clear()
+        group = [u for u in seen if not _skip_checks(u)]
+        if len(group) >= SAME_LINK_USERS:
+            for u in group:
+                _CHALLENGE[u] = now
+            return "same_link", group, key
+    return "", [], ""
+
+
+def should_alert(key: str) -> bool:
+    """Не писать в журнал одно и то же чаще раза в 5 минут."""
+    now = time.time()
+    if now - _LAST_ALERT.get(key, 0) < 300:
+        return False
+    _LAST_ALERT[key] = now
+    return True
+
+
+async def screen_new_user(bot: Any, user: Any, payload: str) -> Dict[str, Any]:
+    """Первое знакомство: профиль без капчи. suspicious=True -> дальше потребуется капча."""
+    prof = await inspect_profile(bot, user, {}, {"attempts": 1, "secs": 99})
+    prof.update({"captcha": None, "source": payload or "", "lang_tg": getattr(user, "language_code", "") or "",
+                 "ts": int(time.time()), "logged": False})
+    return prof
+
+
+async def register_plain(bot: Any, user: Any, prof: Dict[str, Any]) -> None:
+    """Обычный профиль: пускаем без капчи, но анкету сохраняем для статистики."""
+    uid = user.id
+    prof["why"] = "профиль в порядке — капча не нужна"
+    store.data.setdefault("profiles", {})[str(uid)] = prof
+    store.register(uid)
+    store._mark_dirty()
+    schedule_finalize(bot, uid)
 
 
 def human_seconds(sec: float) -> str:
@@ -333,10 +448,14 @@ async def finalize_new_user(bot: Any, uid: int, label: str = "") -> None:
     label = label or store.get_user_label(uid)
     lines = ["👋 Категория: <b>Новый пользователь</b>", f"👤 User/id: <b>{format_user_for_log(label, uid)}</b>"]
     if prof:
-        cap = prof.get("captcha", {})
+        cap = prof.get("captcha") or {}
         kinds = {"animal": "найди животное", "count": "сколько животных"}
-        lines.append(f"🛡 Капча: <b>{kinds.get(cap.get('kind'), cap.get('kind', '—'))} · попытка {cap.get('attempts', 1)} из {MAX_ATTEMPTS}"
-                     f" · {human_seconds(float(cap.get('secs', 0)))} · точность {cap.get('accuracy', 0)}%</b>")
+        if cap:
+            lines.append(f"🛡 Капча: <b>{kinds.get(cap.get('kind'), cap.get('kind', '—'))} · попытка {cap.get('attempts', 1)} из {MAX_ATTEMPTS}"
+                         f" · {human_seconds(float(cap.get('secs', 0)))} · точность {cap.get('accuracy', 0)}%</b>"
+                         f" · причина: {html_escape(prof.get('why') or '—')}")
+        else:
+            lines.append("🛡 Капча: <b>не требовалась</b> (профиль обычный)")
         fl = prof.get("flags", {})
         mark = lambda v: "✅" if v else ("❌" if v is False else "❔")  # noqa: E731
         lines.append(f"🔎 Профиль: <b>фото {mark(fl.get('photo'))} · username {mark(fl.get('username'))} · описание {mark(fl.get('bio'))}"

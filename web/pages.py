@@ -2569,21 +2569,6 @@ async def console_download(request: aioweb.Request) -> aioweb.Response:
                            headers={"Content-Disposition": 'attachment; filename="tiksaves-console.txt"'})
 
 
-async def audience_testmode(request: aioweb.Request) -> aioweb.Response:
-    auth, err = _guard(request, "audience")
-    if err:
-        return err
-    rec, csrf = auth  # type: ignore[misc]
-    form = await request.post()
-    if not _csrf_ok(request, csrf, form):
-        return _redirect("/admin/audience", "Сессия устарела, повторите.", "err")
-    on = not bool(store.data.get("test_mode_admins"))
-    store.data["test_mode_admins"] = on
-    store._mark_dirty()
-    store.web_audit_append(rec.get("username") or "web", "settings", f"режим теста капчи для админов: {'вкл' if on else 'выкл'}")
-    return _redirect("/admin/audience", "Режим теста включён: капча и опрос теперь работают и для админов." if on else "Режим теста выключен.")
-
-
 # ------------------------------------------------------------------ audience
 async def audience(request: aioweb.Request) -> aioweb.Response:
     auth, err = _guard(request, "audience")
@@ -2603,7 +2588,7 @@ async def audience(request: aioweb.Request) -> aioweb.Response:
     pass_rate = (cap["passed"] / cap["shown"] * 100) if cap["shown"] else 0
 
     cards = tpl.kpi_grid([
-        tpl.kpi_card("Прошли капчу", f"{pass_rate:.0f}%", foot=f"{tpl.fmt_num(cap['passed'])} из {tpl.fmt_num(cap['shown'])}", icon_name="admins"),
+        tpl.kpi_card("Капча понадобилась", cap["shown"], foot=f"прошли {pass_rate:.0f}% · только подозрительным", icon_name="admins"),
         tpl.kpi_card("С первой попытки", f"{cap['first_try_pct']:.0f}%", foot=f"в среднем {ob.human_seconds(cap['avg_secs'])}"),
         tpl.kpi_card("Подозрительные", len(susp), tone=("bad" if susp else ""), foot=f"из {tpl.fmt_num(len(profiles))} проверенных", icon_name="errors"),
         tpl.kpi_card("Ответили на опрос", answered, foot=f"{answered / total * 100:.0f}% базы", icon_name="users"),
@@ -2677,18 +2662,7 @@ async def audience(request: aioweb.Request) -> aioweb.Response:
 
     nd = analytics.buckets("day", count=30)
     new_chart = charts.bar_chart([b.label for b in nd], [b.full for b in nd], [("Новых", [int(b.data.get("users_new", 0)) for b in nd])], title="Новые пользователи")
-    test_on = bool(store.data.get("test_mode_admins"))
-    my_id = _telegram_id(rec.get("telegram_id"))
-    my_link = f'<a href="/admin/users/{my_id}">открыть свой профиль</a>' if my_id and store.user_exists(my_id) else "найди себя в «Пользователях»"
-    test_panel = tpl.panel("Проверка капчи и опроса на себе", f"""
-      <p class="muted">Админы обычно обходят капчу и опрос. Включи режим теста — и они сработают для тебя тоже:</p>
-      <ol class="tips"><li>Нажми «{'Выключить' if test_on else 'Включить'} режим теста» ниже.</li>
-        <li>{my_link[0].upper() + my_link[1:]} → «Опасная зона» → «Удалить пользователя полностью».</li>
-        <li>Напиши боту <code>/start</code>: капча → язык → опрос — как у настоящего новичка.</li></ol>
-      <form method="post" action="/admin/audience/testmode" class="mt-2">{tpl.csrf_input(csrf)}
-        <button class="btn {'danger' if test_on else ''}" type="submit">{'Выключить' if test_on else 'Включить'} режим теста</button>
-        <span class="muted small">Сейчас: {tpl.badge('включён', 'warn') if test_on else tpl.badge('выключен', 'ok')}</span></form>""")
-    body = (cards + test_panel + tpl.panel("Новые пользователи по дням", f'<div class="chart-box">{new_chart}</div>', sub="30 дней")
+    body = (cards + tpl.panel("Новые пользователи по дням", f'<div class="chart-box">{new_chart}</div>', sub="30 дней")
             + '<div class="grid g2">' + survey_panel + src_panel + "</div>" + cap_panel
             + '<div class="grid g2">' + lang_panel + tglang_panel + "</div>" + prof_panel + age_panel + susp_panel)
     return _respond(request, rec, csrf, "Аудитория", body, "audience")
@@ -2765,7 +2739,6 @@ def add_routes(app: aioweb.Application) -> None:
     app.router.add_get("/admin/stats/detail", stats_detail)
     app.router.add_get("/admin/console", console)
     app.router.add_get("/admin/console/download", console_download)
-    app.router.add_post("/admin/audience/testmode", audience_testmode)
     app.router.add_get("/admin/audience", audience)
     app.router.add_post("/admin/audience/survey", audience_survey)
     app.router.add_post("/admin/broadcast", broadcast_post)

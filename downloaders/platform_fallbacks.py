@@ -428,13 +428,15 @@ def _pin_pick_from_lists(lists: List[Dict[str, Any]]) -> Optional[Dict[str, Any]
                 mp4.append(item)
             elif base.endswith(".m3u8"):
                 hls.append(item)
-    if mp4:
-        best = max(mp4, key=lambda x: (x["h"], x["w"]))
-        best["hls"] = False
-        return best
+    # ВАЖНО: mp4-варианты Pinterest (V_720P и т.п.) часто БЕЗ звуковой дорожки, а HLS (m3u8) содержит и видео, и звук.
+    # Поэтому HLS в приоритете; чистый mp4 берём, только если HLS нет.
     if hls:
         best = max(hls, key=lambda x: (x["h"], x["w"]))
         best["hls"] = True
+        return best
+    if mp4:
+        best = max(mp4, key=lambda x: (x["h"], x["w"]))
+        best["hls"] = False
         return best
     return None
 

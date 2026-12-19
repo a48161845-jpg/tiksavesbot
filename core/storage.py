@@ -36,7 +36,7 @@ async def init_db() -> None:
     if not _USE_DB:
         log.warning("DATABASE_URL не задан, используется data.json (fallback)")
         return
-    _pool = await asyncpg.create_pool(DATABASE_URL, min_size=1, max_size=5, command_timeout=30)
+    _pool = await asyncpg.create_pool(DATABASE_URL, min_size=1, max_size=5, command_timeout=120)
     async with _pool.acquire() as conn:
         await conn.execute(_DDL)
     log.info("DB: подключено к PostgreSQL")
@@ -57,8 +57,8 @@ async def _db_get(key: str) -> Any:
         return json.loads(row["value"]) if row else None
 
 
-async def _db_set(key: str, value: Any) -> None:
-    v = json.dumps(value, ensure_ascii=False)
+async def _db_set(key: str, value: Any, blob: Optional[str] = None) -> None:
+    v = blob if blob is not None else json.dumps(value, ensure_ascii=False)
     async with _pool.acquire() as conn:
         await conn.execute(
             "INSERT INTO bot_kv(key,value) VALUES($1,$2::jsonb) "
@@ -275,8 +275,22 @@ class Storage:
         try:
             self.data["users"] = sorted(self._users_set)
             if _USE_DB:
-                for key, value in self.data.items():
-                    await _db_set(key, value)
+                # Пишем только изменившиеся ключи (сравниваем хэш) и не даём одному тяжёлому ключу
+                # заблокировать остальные: ошибки собираем и сообщаем с именем ключа и размером.
+                import hashlib
+                failed: List[str] = []
+                for key, value in list(self.data.items()):
+                    blob = json.dumps(value, ensure_ascii=False)
+                    digest = hashlib.md5(blob.encode("utf-8")).hexdigest()
+                    if self._db_digest.get(key) == digest:
+                        continue
+                    try:
+                        await _db_set(key, value, blob)
+                        self._db_digest[key] = digest
+                    except Exception as exc:  # noqa: BLE001
+                        failed.append(f"{key} ({len(blob) // 1024} КБ): {type(exc).__name__} {exc}".strip())
+                if failed:
+                    raise RuntimeError("не записаны ключи: " + "; ".join(failed))
             else:
                 # Сериализация — в цикле событий (быстро, данные не меняются под рукой), а запись на диск —
                 # в потоке и атомарно (tmp + replace): бот не «замирает» на сохранении и файл не бьётся при сбое.
@@ -285,7 +299,7 @@ class Storage:
             self._dirty = False
             self._last_save_ts = time.time()
         except Exception as e:
-            log.error("Storage flush error: %s", e)
+            log.error("Storage flush error: %s: %s", type(e).__name__, e or "без текста (вероятно, таймаут записи)", exc_info=True)
 
     async def save_unthrottled(self) -> None:
         await self._flush()
@@ -857,7 +871,8 @@ class Storage:
     # Шумные события (каждое скачивание, каждое открытие экрана) вытесняются первыми,
     # чтобы ошибки, платежи и баны жили в журнале дольше, а не пропадали за час.
     _NOISY_EVENTS = frozenset({"videodl", "audiodl", "photodl", "userstats", "help", "donate_open", "gate_ban"})
-    SYSTEM_EVENTS_CAP = 6000
+    SYSTEM_EVENTS_CAP = 4000
+    _db_digest: Dict[str, str] = {}   # хэш последнего записанного значения каждого ключа (только режим БД)
 
     def system_event_append(self, category: str, actor: str, action: str, detail: str = "") -> None:
         events = self.data.setdefault("system_events", [])
@@ -866,7 +881,7 @@ class Storage:
             "category": str(category)[:40],
             "actor": str(actor)[:64],
             "action": str(action)[:60],
-            "detail": str(detail)[:9000],
+            "detail": str(detail)[:(9000 if str(category) == "pyerror" else 3000)],
         })
         cap = self.SYSTEM_EVENTS_CAP
         if len(events) > cap + 200:  # режем пачкой, а не на каждое событие

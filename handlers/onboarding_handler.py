@@ -16,8 +16,7 @@ from i18n import get_lang, has_lang, tr
 
 
 def _exempt_admin(uid: int) -> bool:
-    """Админы обходят капчу и опрос — кроме режима теста (включается на сайте в «Аудитории»)."""
-    return is_admin(uid) and not store.data.get("test_mode_admins")
+    return is_admin(uid)
 
 
 def _kb_of(st: Dict[str, Any]):
@@ -29,7 +28,8 @@ async def _send_challenge(message: Message, st: Dict[str, Any], prefix: str = ""
 
 
 class CaptchaMiddleware(BaseMiddleware):
-    """Пока новичок не прошёл проверку, остальные хендлеры бота ему недоступны."""
+    """Капча — только подозрительным: странный профиль новичка, одна ссылка с нескольких аккаунтов, флуд.
+    Обычный новичок регистрируется без капчи."""
 
     async def __call__(self, handler: Callable[[Any, Dict[str, Any]], Awaitable[Any]], event: Any, data: Dict[str, Any]) -> Any:
         if not ob.CAPTCHA_ENABLED:
@@ -37,41 +37,83 @@ class CaptchaMiddleware(BaseMiddleware):
         user = getattr(event, "from_user", None)
         msg = event if isinstance(event, Message) else getattr(event, "message", None)
         chat = getattr(msg, "chat", None)
-        if (not user or user.is_bot or (chat is not None and chat.type != "private")
-                or _exempt_admin(user.id) or store.user_exists(user.id)):
+        if not user or user.is_bot or (chat is not None and chat.type != "private") or _exempt_admin(user.id):
             return await handler(event, data)
         lang = ob.lang_from_telegram(user.language_code)
         if isinstance(event, CallbackQuery):
-            if (event.data or "").startswith("cap:"):
+            if (event.data or "").startswith("cap:") or not (ob.is_challenged(user.id) or ob.pending(user.id)):
                 return await handler(event, data)
             with contextlib.suppress(Exception):
                 await event.answer(ob.TEXTS["wait"].get(lang, ob.TEXTS["wait"]["ru"]), show_alert=False)
             return None
-        return await self._on_message(event, lang)
+        return await self._on_message(event, lang, handler, data)
 
-    async def _on_message(self, message: Message, lang: str) -> None:
-        uid = message.from_user.id
+    async def _on_message(self, message: Message, lang: str, handler: Any, data: Dict[str, Any]) -> Any:
+        user = message.from_user
+        uid = user.id
         left = ob.blocked_left(uid)
         if left:
             await message.answer(ob.TEXTS["blocked"].get(lang, ob.TEXTS["blocked"]["ru"]).format(min=max(1, math.ceil(left / 60))))
-            return
+            return None
         payload = ob.start_payload(message.text or "")
+        text = message.text or message.caption or ""
+
+        # --- идёт проверка: просто показываем её снова
         st = ob.pending(uid)
-        if st is None:
-            st = ob.create_state(uid, lang, payload, message.from_user.language_code or "")
-        elif payload and not st["payload"]:
-            st["payload"] = payload
-        await _send_challenge(message, st)
+        if st is not None:
+            if payload and not st["payload"]:
+                st["payload"] = payload
+            await _send_challenge(message, st)
+            return None
+
+        if not store.user_exists(uid):
+            # --- первый контакт: смотрим профиль; капча только если он подозрительный
+            prof = await ob.screen_new_user(message.bot, user, payload)
+            if prof.get("suspicious"):
+                st = ob.create_state(uid, lang, payload, user.language_code or "", reason="подозрительный профиль: " + ", ".join(prof.get("reasons", [])[:3]))
+                await _send_challenge(message, st)
+                return None
+            label = await resolve_user_label(message.bot, uid)
+            store.set_user_label(uid, label)
+            await ob.register_plain(message.bot, user, prof)
+            return await handler(message, data)
+
+        # --- уже зарегистрирован: проверяем поведение
+        if not ob.is_challenged(uid):
+            reason, group, key = ob.note_activity(uid, text)
+            if reason and ob.should_alert(f"{reason}:{key or uid}"):
+                from core.logging_channel import format_user_for_log, log_event
+                who = ", ".join(str(u) for u in group[:8])
+                lines = ["⚠️ Категория: <b>Подозрительная активность</b>",
+                         f"👤 User/id: <b>{format_user_for_log(store.get_user_label(uid), uid)}</b>"]
+                if reason == "same_link":
+                    lines += [f"🔗 Ссылка: <code>{key}</code>", f"👥 Аккаунтов за {ob.SAME_LINK_WINDOW_SEC} с: <b>{len(group)}</b> ({who})"]
+                else:
+                    lines.append(f"⚡ Флуд: <b>{ob.FLOOD_MESSAGES}+ сообщений за {ob.FLOOD_WINDOW_SEC} с</b>")
+                lines.append("🛡 Действие: <b>запрошена капча</b>")
+                with contextlib.suppress(Exception):
+                    await log_event(message.bot, "gate_spam", lines)
+        if ob.is_challenged(uid):
+            st = ob.create_state(uid, lang, "", user.language_code or "", existing=True, reason="подозрительная активность")
+            await _send_challenge(message, st)
+            return None
+        return await handler(message, data)
 
 
 _LAST_PROMPT: Dict[int, float] = {}
 _ALLOWED_CALLBACKS = ("sv:", "cap:", "lang:", "support:")
 
 
+def _in_onboarding(uid: int) -> bool:
+    """Новичок ещё выбирает язык (анкета есть, событие «Новый пользователь» не отправлено) — опрос не мешает."""
+    prof = (store.data.get("profiles", {}) or {}).get(str(uid))
+    return bool(prof) and not prof.get("logged")
+
+
 def _survey_locked(user: Any) -> bool:
     """Зарегистрирован, но ещё не ответил на опрос (админы и забаненные — вне замка)."""
     return (ob.SURVEY_REQUIRED and not user.is_bot and not _exempt_admin(user.id) and store.user_exists(user.id)
-            and not ob.has_answered(user.id) and not store.get_ban(user.id))
+            and not ob.has_answered(user.id) and not store.get_ban(user.id) and not _in_onboarding(user.id))
 
 
 class SurveyGateMiddleware(BaseMiddleware):
@@ -154,6 +196,13 @@ async def captcha_cb(call: CallbackQuery) -> None:
     if call.message:
         with contextlib.suppress(Exception):
             await call.message.delete()
+    if st.get("existing"):   # проверка за подозрительную активность: человек уже в боте
+        ob._remember_captcha(uid, True, st)
+        ob._bump("passed")
+        ob.mark_verified(uid)
+        if call.message:
+            await call.message.answer(ob.TEXTS["again"].get(lang, ob.TEXTS["again"]["ru"]))
+        return
     label = await resolve_user_label(call.bot, uid)
     store.set_user_label(uid, label)
     await ob.complete_captcha(call.bot, call.from_user, st)

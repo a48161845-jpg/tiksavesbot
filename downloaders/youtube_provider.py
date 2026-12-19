@@ -642,7 +642,14 @@ def list_qualities(info: Dict[str, Any], max_options: int = 6) -> List[Dict[str,
     return [{"height": h, "label": f"{short_side.get(h, h)}p", "filesize": by_height.get(h)} for h in picked]
 
 
-def _format_for_height(height: Optional[int]) -> str:
+def _format_for_height(height: Optional[int], url: str = "") -> str:
+    if "pinterest" in (url or "").lower() or "pin.it/" in (url or "").lower():
+        # mp4-варианты Pinterest часто без звука; HLS содержит видео и аудио вместе
+        return "best[protocol^=m3u8]/bestvideo[protocol^=m3u8]+bestaudio/best"
+    return _format_for_height_generic(height)
+
+
+def _format_for_height_generic(height: Optional[int]) -> str:
     """
     Строит строку формата yt-dlp: ограничение по высоте (или лучшее, если
     height=None), с раздельной склейкой видео+аудио через ffmpeg, если он
@@ -679,7 +686,7 @@ async def _download_youtube_ytdlp(
         out_template = str(out_dir / f"%(id)s{tag}.%(ext)s")
 
         effective_height = quality_height or max_height
-        fmt = _format_for_height(effective_height)
+        fmt = _format_for_height(effective_height, url)
 
         opts = _base_opts(
             {
@@ -901,7 +908,47 @@ async def _fallback_probe(url: str) -> Dict[str, Any]:
     return fb
 
 
+async def _has_audio(path: Path) -> Optional[bool]:
+    """Есть ли в файле звуковая дорожка. None — проверить нечем (нет ffprobe)."""
+    exe = shutil.which("ffprobe")
+    if not exe and _FFMPEG_PATH:
+        cand = Path(_FFMPEG_PATH).with_name("ffprobe")
+        exe = str(cand) if cand.exists() else ""
+    if not exe:
+        return None
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            exe, "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type",
+            "-of", "csv=p=0", str(path), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        out, _ = await asyncio.wait_for(proc.communicate(), timeout=20)
+        return b"audio" in out
+    except Exception:
+        return None
+
+
 async def download_youtube(
+    url: str,
+    out_dir: Path,
+    max_height: int = YOUTUBE_MAX_HEIGHT,
+    quality_height: Optional[int] = None,
+) -> Tuple[Path, Dict[str, Any]]:
+    path, info = await _download_youtube_core(url, out_dir, max_height=max_height, quality_height=quality_height)
+    low = (url or "").lower()
+    if ("pinterest" in low or "pin.it/" in low) and await _has_audio(path) is False:
+        # Pinterest отдал mp4 без звука — пробуем HLS-вариант того же пина (в нём звук есть)
+        try:
+            fb = await fallback_info(url)
+            alt = await fallback_download(fb, out_dir, max_bytes=_download_hard_cap_bytes(), ffmpeg=_FFMPEG_PATH)
+            if await _has_audio(alt):
+                path.unlink(missing_ok=True)
+                return alt, _fb_dl_info(fb)
+            alt.unlink(missing_ok=True)
+        except Exception:
+            pass  # возможно, в этом пине звука действительно нет
+    return path, info
+
+
+async def _download_youtube_core(
     url: str,
     out_dir: Path,
     max_height: int = YOUTUBE_MAX_HEIGHT,

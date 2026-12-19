@@ -3584,7 +3584,7 @@ Kerakli sifatni tanlang. Faqat ovoz kerak boʻlsa, «Faqat audio (MP3)» variant
 <b>1</b>  Отправь ссылку на TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube или Reddit.
 <b>2</b>  Видео из TikTok отправляется сразу. Для других платформ выбери качество или вариант «Только звук (MP3)».
 <b>3</b>  Подожди немного — готовый файл появится в чате без водяного знака.
-<b>4</b>  Под видео доступны кнопки: «🎵 Музыка» — скачать звук отдельным файлом; «🔎 Найти песню» — узнать название трека и найти его в Spotify, YouTube Music, Apple Music или Яндекс Музыке; «📝 Описание» — получить текст публикации.
+<b>4</b>  Под видео доступны кнопки: «🎵 Музыка» — скачать звук отдельным файлом; «📝 Описание» — получить текст публикации.
 
 <b>Полезно знать</b>
 • Если видео превышает лимит Telegram, бот попробует сжать его.
@@ -3598,7 +3598,7 @@ Kerakli sifatni tanlang. Faqat ovoz kerak boʻlsa, «Faqat audio (MP3)» variant
 <b>1</b>  Send a link from TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube or Reddit.
 <b>2</b>  TikTok videos are sent right away. For other platforms, choose a quality or select “Audio only (MP3)”.
 <b>3</b>  Wait a moment — the finished file will appear in the chat without a watermark.
-<b>4</b>  Buttons below the video let you: “🎵 Music” — download the audio separately; “🔎 Find the song” — identify the track and search for it on Spotify, YouTube Music, Apple Music or Yandex Music; “📝 Description” — get the post text.
+<b>4</b>  Buttons below the video let you: “🎵 Music” — download the audio separately; “📝 Description” — get the post text.
 
 <b>Good to know</b>
 • If a video exceeds Telegram's limit, the bot will try to compress it.
@@ -3612,7 +3612,7 @@ Kerakli sifatni tanlang. Faqat ovoz kerak boʻlsa, «Faqat audio (MP3)» variant
 <b>1</b>  Надішли посилання з TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube або Reddit.
 <b>2</b>  Відео з TikTok надсилається одразу. Для інших платформ обери якість або варіант «Лише звук (MP3)».
 <b>3</b>  Зачекай трохи — готовий файл з’явиться в чаті без водяного знака.
-<b>4</b>  Під відео є кнопки: «🎵 Музика» — завантажити звук окремим файлом; «🔎 Знайти пісню» — дізнатися назву треку й знайти його у Spotify, YouTube Music, Apple Music або Яндекс Музиці; «📝 Опис» — отримати текст допису.
+<b>4</b>  Під відео є кнопки: «🎵 Музика» — завантажити звук окремим файлом; «📝 Опис» — отримати текст допису.
 
 <b>Корисно знати</b>
 • Якщо відео перевищує ліміт Telegram, бот спробує стиснути його.
@@ -3626,7 +3626,7 @@ Kerakli sifatni tanlang. Faqat ovoz kerak boʻlsa, «Faqat audio (MP3)» variant
 <b>1</b>  TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube немесе Reddit сілтемесін жіберіңіз.
 <b>2</b>  TikTok бейнесі бірден жіберіледі. Басқа платформалар үшін сапаны немесе «Тек дыбыс (MP3)» нұсқасын таңдаңыз.
 <b>3</b>  Сәл күтіңіз — су белгісі жоқ дайын файл чатта пайда болады.
-<b>4</b>  Бейненің астындағы түймелер: «🎵 Музыка» — дыбысты бөлек файл ретінде жүктеу; «🔎 Әнді табу» — тректің атауын анықтап, Spotify, YouTube Music, Apple Music немесе Yandex Music-тен іздеу; «📝 Сипаттама» — жазбаның мәтінін алу.
+<b>4</b>  Бейненің астындағы түймелер: «🎵 Музыка» — дыбысты бөлек файл ретінде жүктеу; «📝 Сипаттама» — жазбаның мәтінін алу.
 
 <b>Білгеніңіз жөн</b>
 • Бейне Telegram шегінен асып кетсе, бот оны сығуға тырысады.
@@ -3640,7 +3640,7 @@ Kerakli sifatni tanlang. Faqat ovoz kerak boʻlsa, «Faqat audio (MP3)» variant
 <b>1</b>  TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube yoki Reddit havolasini yuboring.
 <b>2</b>  TikTok videosi darhol yuboriladi. Boshqa platformalarda sifatni yoki «Faqat audio (MP3)» variantini tanlang.
 <b>3</b>  Biroz kuting — tayyor fayl chatda suv belgisiz paydo boʻladi.
-<b>4</b>  Video ostidagi tugmalar: «🎵 Musiqa» — audioni alohida fayl sifatida yuklab olish; «🔎 Qoʻshiqni topish» — trek nomini aniqlash va uni Spotify, YouTube Music, Apple Music yoki Yandex Music’dan qidirish; «📝 Tavsif» — post matnini olish.
+<b>4</b>  Video ostidagi tugmalar: «🎵 Musiqa» — audioni alohida fayl sifatida yuklab olish; «📝 Tavsif» — post matnini olish.
 
 <b>Bilish foydali</b>
 • Video Telegram limitidan oshsa, bot uni siqishga harakat qiladi.
@@ -3654,7 +3654,7 @@ Kerakli sifatni tanlang. Faqat ovoz kerak boʻlsa, «Faqat audio (MP3)» variant
 <b>1</b>  TikTok, YouTube, Instagram, VK, Pinterest, X, Rutube же Reddit шилтемесин жөнөтүңүз.
 <b>2</b>  TikTok видеосу дароо жөнөтүлөт. Башка платформалар үчүн сапатты же «Үн гана (MP3)» вариантын тандаңыз.
 <b>3</b>  Бир аз күтүңүз — даяр файл чатта суу белгисиз пайда болот.
-<b>4</b>  Видеонун астындагы баскычтар: «🎵 Музыка» — үндү өзүнчө файл кылып жүктөө; «🔎 Ырды табуу» — тректин атын аныктап, Spotify, YouTube Music, Apple Music же Yandex Music'тен издөө; «📝 Сүрөттөмө» — посттун текстин алуу.
+<b>4</b>  Видеонун астындагы баскычтар: «🎵 Музыка» — үндү өзүнчө файл кылып жүктөө; «📝 Сүрөттөмө» — посттун текстин алуу.
 
 <b>Пайдалуу маалымат</b>
 • Видео Telegram чегинен ашса, бот аны кысууга аракет кылат.

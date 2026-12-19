@@ -199,27 +199,13 @@ def post_download_kb(lang: str = "ru") -> InlineKeyboardMarkup:
     )
 
 
-def song_kb(lang: str = "ru", song: Optional[dict] = None, req_id: str = "", can_download: bool = False) -> InlineKeyboardMarkup:
-    """Карточка песни: поиск в музыкальных сервисах (URL-кнопки по две в ряд) + «Скачать аудио», если звук ещё не отправлен."""
-    from downloaders.song_search import search_links
-    rows: List[List[InlineKeyboardButton]] = []
-    links = [InlineKeyboardButton(text=label, url=url) for label, url in search_links(song or {})]
-    for i in range(0, len(links), 2):
-        rows.append(links[i:i + 2])
-    if can_download and req_id:
-        rows.append([InlineKeyboardButton(text=tr(lang, "⬇️ Скачать аудио"), callback_data=f"dl:audio:{req_id}")])
-    return InlineKeyboardMarkup(inline_keyboard=rows)
-
-
 def under_video_kb(has_music: bool = False, has_description: bool = False, req_id: str = "", lang: str = "ru",
                    has_song: bool = False) -> InlineKeyboardMarkup:
-    """Кнопки под скачанным видео: Музыка / Найти песню / Описание (если есть) + донат/Premium/поделиться."""
+    """Кнопки под скачанным видео: Музыка / Описание (если есть) + донат/Premium/поделиться."""
     rows: List[List[InlineKeyboardButton]] = []
     row: List[InlineKeyboardButton] = []
     if has_music:
         row.append(InlineKeyboardButton(text=tr(lang, "🎵 Музыка"), callback_data=f"dl:audio:{req_id}"))
-    if has_song:
-        row.append(InlineKeyboardButton(text=tr(lang, "🔎 Найти песню"), callback_data=f"dl:song:{req_id}"))
     if row:
         rows.append(row)
     if has_description:

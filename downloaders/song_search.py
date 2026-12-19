@@ -69,20 +69,6 @@ def search_query(song: Dict[str, Any]) -> str:
     return clean(f"{song.get('title', '')} {song.get('author', '')}")
 
 
-def search_links(song: Dict[str, Any]) -> List[Tuple[str, str]]:
-    """[(подпись кнопки, URL)] — поиск этой песни в музыкальных сервисах."""
-    q = search_query(song)
-    if not q:
-        return []
-    if song.get("original"):
-        # у оригинального звука стриминга обычно нет — поиск на YouTube по автору, вдруг выложен
-        return [("▶️ YouTube", f"https://www.youtube.com/results?search_query={quote_plus(q)}")]
-    return [
-        ("🎵 YouTube Music", f"https://music.youtube.com/search?q={quote_plus(q)}"),
-        ("🟢 Spotify", f"https://open.spotify.com/search/{quote(q)}"),
-        ("🍎 Apple Music", f"https://music.apple.com/search?term={quote_plus(q)}"),
-        ("🟡 Яндекс Музыка", f"https://music.yandex.ru/search?text={quote_plus(q)}"),
-    ]
 
 
 def song_caption(song: Optional[Dict[str, Any]]) -> str:
